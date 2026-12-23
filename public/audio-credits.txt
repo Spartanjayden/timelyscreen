@@ -1,5 +1,4 @@
-Spoken digits 0 through 9 by Jackson, Free Spoken Digit Dataset (FSDD), Jakobovski and contributors.
-Source https://github.com/Jakobovski/free-spoken-digit-dataset/tree/master/recordings
-Files 0_jackson_0.wav through 9_jackson_0.wav, padded with silence and combined in ascending order.
-This audio adaptation is shared under Creative Commons Attribution-ShareAlike 4.0 International.
-https://creativecommons.org/licenses/by-sa/4.0/
+TimelyScreen spoken prompts. Original instructions synthesized with Piper, en_US-libritts_r-medium, speaker 0. Clips were trimmed, padded and combined in one MP3.
+Voice model https://huggingface.co/rhasspy/piper-voices/tree/main/en/en_US/libritts_r/medium
+LibriTTS-R by Heiga Zen and contributors, based on LibriVox recordings, https://www.openslr.org/141/
+Creative Commons Attribution 4.0 International https://creativecommons.org/licenses/by/4.0/
