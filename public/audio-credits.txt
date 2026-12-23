@@ -1,0 +1,5 @@
+Spoken digits 0 through 9 by Jackson, Free Spoken Digit Dataset (FSDD), Jakobovski and contributors.
+Source https://github.com/Jakobovski/free-spoken-digit-dataset/tree/master/recordings
+Files 0_jackson_0.wav through 9_jackson_0.wav, padded with silence and combined in ascending order.
+This audio adaptation is shared under Creative Commons Attribution-ShareAlike 4.0 International.
+https://creativecommons.org/licenses/by-sa/4.0/
