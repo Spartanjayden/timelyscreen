@@ -34,6 +34,22 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
 
   useEffect(() => { if (stage !== 'sound') { window.scrollTo({ top: 0 }); title.current?.focus() } }, [stage])
   useEffect(() => () => { if (url.current) URL.revokeObjectURL(url.current) }, [])
+  // A browser can stall without an error, for example in the background. Say so, instead of going quiet.
+  const [stuck, setStuck] = useState(false)
+  const done = useRef(() => {})
+  useEffect(() => {
+    if (stage !== 'playing') return setStuck(false)
+    let last = -1, still = 0
+    const t = setInterval(() => {
+      const a = audio.current
+      if (!a) return
+      still = a.paused || a.currentTime !== last ? 0 : still + 1
+      last = a.currentTime; setStuck(still >= 4)
+      // Some versions of WebKit reach the end without saying so. Only the closing words are left by then.
+      if (still >= 3 && a.currentTime >= a.duration - 1.5) done.current()
+    }, 1000)
+    return () => clearInterval(t)
+  }, [stage])
   const live = stage === 'loading' || stage === 'playing' || stage === 'saving'
   useEffect(() => {
     if (!live) return
@@ -92,6 +108,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
     setStage('prepare'); onLive(false); router.refresh()
   }
 
+  useEffect(() => { done.current = () => void finish() })
   const player = <audio ref={audio} preload="auto" onTimeUpdate={(e) => stage === 'playing' && setAt(e.currentTarget.currentTime)} onPause={() => stage === 'playing' && setPaused(true)} onPlay={() => setPaused(false)} onEnded={() => stage === 'playing' && finish()} />
   const h1 = (t: string) => <h1 tabIndex={-1} ref={title}>{t}</h1>
   const path = passcodePath(device)
@@ -153,6 +170,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
           <div className="bar" role="progressbar" aria-label="Instructions played" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((at - clock.lead) / (clock.length - clock.lead)) * 100)}><i style={{ width: `${((at - clock.lead) / (clock.length - clock.lead)) * 100}%` }} /></div>
         </>}
         {paused && <p className="note warn" role="status">Paused. Your {name} will wait for you.</p>}
+        {stuck && !paused && <p className="note warn" role="alert"><b>The sound has stopped.</b> Your passcode is saved. If it doesn’t come back in a moment, press “I made a mistake” and we’ll start again.</p>}
         <div className="actions" style={{ justifyContent: 'center' }}>
           <button className="btn alt" onClick={() => (paused ? play() : audio.current!.pause())}>{paused ? 'Resume' : 'Pause'}</button>
           <button className="link" disabled={busy} onClick={stop}>I made a mistake</button>

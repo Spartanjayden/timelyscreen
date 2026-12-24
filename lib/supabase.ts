@@ -3,7 +3,9 @@ import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 
 // The publishable key only identifies the project. Access is decided by the signed-in session.
-export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bfsgeruojmvzxnmqbkpd.supabase.co'
+/** Preview builds never fall back to the live project. Without a test project they run with no accounts at all. */
+export const accountsOff = process.env.VERCEL_ENV === 'preview' && !process.env.NEXT_PUBLIC_SUPABASE_URL
+export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || (accountsOff ? 'https://preview.invalid' : 'https://bfsgeruojmvzxnmqbkpd.supabase.co')
 export const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_o8VY2Zuk0czNHj-PCQAiNQ_fdvuF9uh'
 // No script on the page needs the session, so none can read it.
 export const cookieOptions: CookieOptions = { httpOnly: true, sameSite: 'lax', secure: process.env.VERCEL === '1', path: '/' }

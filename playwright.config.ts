@@ -10,6 +10,8 @@ export const env = {
   STRIPE_API_BASE: 'http://127.0.0.1:3199',
   NEXT_TELEMETRY_DISABLED: '1',
 }
+/** BROWSER=firefox or webkit runs the same tests there. Desktop WebKit is not an iPhone. */
+const browser = (process.env.BROWSER ?? 'chromium') as 'chromium' | 'firefox' | 'webkit'
 export default defineConfig({
   testDir: 'tests/e2e',
   timeout: 90_000,
@@ -17,7 +19,7 @@ export default defineConfig({
   workers: 3,
   fullyParallel: true,
   reporter: [['list']],
-  use: { actionTimeout: 10_000, navigationTimeout: 15_000, baseURL: env.SITE_URL, viewport: { width: 1280, height: 800 }, launchOptions: { args: ['--mute-audio'] } },
+  use: { actionTimeout: 10_000, navigationTimeout: 15_000, baseURL: env.SITE_URL, viewport: { width: 1280, height: 800 }, browserName: browser, launchOptions: browser === 'chromium' ? { args: ['--mute-audio'] } : {} },
   webServer: [
     { command: 'node tests/e2e/stripe-stand-in.mjs', port: 3199, reuseExistingServer: true },
     { command: 'npm run build && npm run start -- -p 3100', url: env.SITE_URL, env, reuseExistingServer: true, timeout: 180_000 },

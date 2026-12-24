@@ -1,7 +1,10 @@
 # Product requirements
 
 ## Who and why
-Adults who already know how to set Screen Time limits, and who remove them on impulse because they know the passcode. They own and manage the device. It is not for restricting other people.
+Adults quitting or cutting down on porn, mostly men of 18 to 35, who already know how to block it and undo the block because they know the passcode. They own and manage the device. It is not for restricting other people. It is web only: no native apps, and nothing for the customer to install.
+
+## Tone
+Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Bold on the public pages, calm and discreet once signed in: neutral email subjects and tab titles.
 
 ## Promise
 1. Guide the owner through the Apple settings they chose, one action at a time.
@@ -19,12 +22,19 @@ Adults who already know how to set Screen Time limits, and who remove them on im
 | --- | --- |
 | No commitment starts before the owner confirms the passcode works | Database |
 | A code that may be on a device is never discarded. Replaced codes are kept and shown at the end | Database |
-| Early retrieval is impossible for customers | Database |
+| Early retrieval needs an emergency request and a 24 hour wait. It cannot be skipped from the app | Database |
 | Retrieval never depends on billing | Database, tested with an ended plan |
 | Accounts and devices with a held code cannot be deleted | Database |
 | No Apple credentials are requested or accepted | Product and wording |
 | A recovery account is always recommended, and skipping it is never suggested | Guide and final checks |
 | Blocked website addresses never reach us | Kept in the browser, cleared at activation |
+| Answers to the setup questions never leave the page | Browser. Tested by watching every request |
+| “Saved” appears only after the server has saved | Guide, tested offline and with slow replies |
+| Practice follows the same rules as the real instructions | Contract test against the database |
+| The first device needs one good practice, or a helper | Passcode step |
+| How strong each recovery choice is, is said before the choice | Choices, and beside every running commitment |
+| Nothing implies that we can see or change a device | Wording |
+| Days are described as committed, never as abstinent | Dashboard |
 
 ## Plans
 | Plan | Price (USD) | Longest commitment | Devices |

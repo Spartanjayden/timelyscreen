@@ -19,7 +19,7 @@ export default function Privacy() {
         <li>What you do on your device. We have no access to it.</li>
         <li>Your card number. Stripe handles that.</li></ul>
       <h2>Who can open a passcode</h2><p>You can, on your date or after an emergency request. The people who answer support cannot see passcodes, and every step they take is logged. Because we have to be able to give your code back, it is encrypted with a key our systems hold. That means whoever administers the database could technically decrypt one. We limit that access to the owner of the service, and use it only to restore a customer’s own code.</p>
-      <h2>How long we keep things</h2><p>A passcode is deleted seven days after you finish with it. Your commitment history stays until you delete your account. Emails we have sent are removed from our queue after 30 days. Support messages stay while your account exists, unless you ask us to remove them.</p>
+      <h2>How long we keep things</h2><p>A passcode is deleted seven days after you finish with it. Your commitment history stays until you delete your account. Emails we have sent are removed from our queue after 30 days. Support messages stay while your account exists. Deleting your account deletes your devices, history and messages.</p>
       <h2>Who helps us run it</h2><p>Supabase stores account data, in Canada. Vercel hosts the website. Stripe takes payments. Each handles data only to provide that service.</p>
       <h2>Cookies</h2><p>We use cookies only to keep you signed in.</p>
       <h2>Your choices</h2><p>You can change your email or delete your account from your account page. To ask for a copy of your data, <a href="/support">write to us</a>. We may need to check that the account is yours.</p>

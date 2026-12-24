@@ -70,3 +70,27 @@ test('every device state', async ({ page }) => {
   }
   await page.goto('/account'); await inspect(page, 'app-account')
 })
+test('requests, payment trouble, support and the split password', async ({ page }) => {
+  const email = await member(page)
+  const id = await addDevice(page, 'My iPhone')
+  const uid = (await db.query('select id from auth.users where email = $1', [email])).rows[0].id
+  const see = async (path: string, name: string) => { await page.goto(path); await inspect(page, name) }
+  await db.query(`with s as (select vault.create_secret('0407') id) update ts_private.devices set days = 365, recovery = 'solo', restrictions = '{"web":true}', secret_id = s.id, issued_at = now(), status = 'extended', extensions = 1, started_at = now() - interval '200 days', unlock_at = now() + interval '165 days', sealed = repeat('x', 200), sealed_until = now() + interval '180 days' from s where devices.id = $1`, [id])
+  await db.query(`insert into ts_private.history(owner_id, device_id, device_name, kind, started_at, ends_at, days, done_days, extensions) select owner_id, id, name, kind, started_at, unlock_at, 372, 7, 1 from ts_private.devices where id = $1`, [id])
+  await see('/devices/' + id, 'state-extended')
+  await db.query(`insert into ts_private.emergencies(device_id, owner_id, reason, token_hash) values ($1, $2, 'health', 'x')`, [id, uid])
+  await see('/devices/' + id, 'emergency-confirm'); await see(`/devices/${id}/emergency?token=abc`, 'emergency-link')
+  await db.query(`update ts_private.emergencies set confirmed_at = now(), release_at = now() + interval '1 day' where device_id = $1`, [id]); await see('/devices/' + id, 'emergency-waiting')
+  await db.query(`insert into ts_private.operators(user_id) values ($1)`, [uid]); 
+  await page.goto('/support'); await page.getByLabel('Your message').fill('Something looks different on my iPhone.'); await page.getByRole('button', { name: 'Send message' }).click(); await expect(page.getByText(/Your reference is/)).toBeVisible()
+  await see('/support', 'support-ticket')
+  await page.goto('/operator'); for (const d of await page.locator('summary', { hasText: email }).all()) await d.click(); await inspect(page, 'operator')
+  await db.query(`update ts_private.emergencies set release_at = now() - interval '1 minute' where device_id = $1`, [id]); await see('/devices/' + id, 'emergency-open')
+  await db.query(`update ts_private.entitlements set status = 'past_due' where user_id = $1`, [uid]); await see('/dashboard', 'dashboard-past-due'); await see('/account', 'account-past-due')
+  await db.query(`update ts_private.entitlements set status = 'canceled', period_end = now() - interval '9 days' where user_id = $1`, [uid]); await see('/dashboard', 'dashboard-cancelled')
+})
+test('the assessment, step by step', async ({ page }) => {
+  await page.goto('/start'); await page.getByRole('button', { name: 'Start' }).click()
+  for (let i = 1; i <= 9; i++) { if (i === 1 || i === 4) await inspect(page, 'start-' + i); await page.locator('.option').first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
+  await inspect(page, 'start-result')
+})

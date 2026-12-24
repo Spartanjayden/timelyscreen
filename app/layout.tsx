@@ -4,6 +4,7 @@ import { Wordmark } from '@/components/logo'
 import { currentUser } from '@/lib/api'
 import { brand } from '@/lib/brand'
 import { siteUrl } from '@/lib/site'
+import { accountsOff } from '@/lib/supabase'
 
 export const viewport: Viewport = { themeColor: '#0e0d0c' }
 export function generateMetadata(): Metadata {
@@ -24,6 +25,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
     <html lang="en">
       <body>
         <a className="skip" href="#main">Skip to content</a>
+        {accountsOff && <p className="note warn small">Preview. Accounts are switched off here, so nothing can touch real customers. Signing up and signing in will not work.</p>}
         <header className="top"><div className="wrap">
           <a className="brand" href={user ? '/dashboard' : '/'}><Wordmark height={26} /></a>
           {user ? <nav className="app" aria-label="Main"><a href="/dashboard">Devices</a><a href="/account">Account</a><a className="opt" href="/support">Help</a></nav> : <>

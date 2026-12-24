@@ -66,13 +66,22 @@ test('a dropped connection while preparing loses nothing', async ({ page }) => {
 test('going offline as the instructions end asks to retry', async ({ page, context }) => {
   const id = await ready(page)
   await hearPasscode(page, { finish: false })
+  await page.locator('audio').evaluate((a: HTMLAudioElement) => { a.currentTime = a.duration - 4 })
   await context.setOffline(true)
-  await page.locator('audio').evaluate((a: HTMLAudioElement) => { a.currentTime = a.duration - 0.5 })
   await expect(page.getByRole('heading', { name: 'Your passcode is safe' })).toBeVisible()
   await context.setOffline(false)
   await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByRole('heading', { name: /last checks/i })).toBeVisible()
   expect((await secrets(id)).status).toBe('awaiting_confirmation')
+})
+test('sound that stalls is reported, with a way out that keeps the code', async ({ page }) => {
+  const id = await ready(page)
+  await hearPasscode(page, { finish: false })
+  await page.locator('audio').evaluate((a: HTMLAudioElement) => { a.playbackRate = 0 })
+  await expect(page.getByText('The sound has stopped.')).toBeVisible()
+  await page.getByRole('button', { name: 'I made a mistake' }).click()
+  await expect(page.getByRole('heading', { name: recover })).toBeVisible()
+  expect((await secrets(id)).held).toBe(true)
 })
 test('pausing holds the instructions', async ({ page }) => {
   await ready(page)

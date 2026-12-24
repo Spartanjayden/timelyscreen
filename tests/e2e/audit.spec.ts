@@ -210,3 +210,44 @@ test('the sealed copy downloads during a commitment and holds nothing readable',
   await endNow(id)
   expect(await page.evaluate((d) => fetch(`/api/devices/${d}/sealed`).then((r) => r.status), id)).toBe(404)
 })
+test.describe('split recovery password', () => {
+  test.describe.configure({ mode: 'serial' })
+  test.afterAll(() => db.query(`update ts_private.settings set value = 'off' where key = 'solo_lock'`))
+  test('nobody is offered the split password while its switch is off', async ({ page }) => {
+    await member(page); await addDevice(page, 'My iPhone')
+    for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Continue' }).click()
+    await expect(page.getByText('Someone I trust')).toBeVisible(); await expect(page.getByText(/split password/)).toHaveCount(0)
+  })
+  test('a split password never leaves the browser whole, and comes back at the end', async ({ page }) => {
+    const sent: string[] = []
+    page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')))
+    await member(page)
+    const id = await addDevice(page, 'My iPhone')
+    await expect(page.getByRole('heading', { name: /What do you want/ })).toBeVisible()
+    await choose(page); await expect(page.getByText(/part 1 of/)).toBeVisible()
+    await db.query(`update ts_private.settings set value = 'on' where key = 'solo_lock'`)
+    await db.query(`update ts_private.devices set recovery = 'solo' where id = $1`, [id]); await page.reload()
+    while (!(await page.getByRole('button', { name: 'Make a password' }).count())) {
+      const t = await heading(page).textContent(); const box = page.getByRole('main').getByRole('checkbox'); if (await box.count()) await box.check()
+      await page.getByRole('button', { name: /^(Done, next|Continue)$/ }).click(); await expect(heading(page)).not.toHaveText(t!)
+    }
+    await page.getByRole('button', { name: 'Make a password' }).click()
+    const [password, mine] = [page.locator('.share').nth(0), page.locator('.share').nth(1)]
+    await expect(mine).toBeVisible()
+    const [whole, half] = [(await password.textContent())!, (await mine.textContent())!]
+    const { rows: [{ ours }] } = await db.query('select s.decrypted_secret ours from ts_private.devices d join vault.decrypted_secrets s on s.id = d.share_id where d.id = $1', [id])
+    expect(ours).toMatch(/^[A-Z2-7]{16}$/)
+    await page.getByRole('main').getByRole('checkbox').check()
+    await page.getByRole('button', { name: 'Continue to the passcode' }).click()
+    await hearPasscode(page)
+    await expect(password).toHaveText(whole)
+    await startCommitment(page)
+    expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
+    await endNow(id); await page.reload()
+    await page.getByRole('button', { name: 'Get my passcode' }).click(); await page.getByRole('button', { name: 'Show the passcode' }).click()
+    await page.getByText('Get the password for my second Apple Account').click()
+    await page.getByLabel('Your half').fill(half)
+    await expect(page.locator('.share')).toHaveText(whole)
+    expect(sent.filter((s) => s.includes(whole) || s.includes(half))).toEqual([])
+  })
+})

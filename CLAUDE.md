@@ -1,0 +1,39 @@
+@AGENTS.md
+
+# DETOXXX
+
+Web app for adults quitting porn: it guides them through Apple's Screen Time settings and holds the passcode until their date. Start with PROJECT_STATUS.md. Infrastructure keeps the old name `timelyscreen` on purpose.
+
+## Never
+- Show, log, store in the browser or put in a URL a passcode, or the instructions that spell one. The only exits are the recording and `reveal`.
+- Weaken the lock in the app layer. Rules live in Postgres (`ts_private.api`), and the web server has no privileged key.
+- Discard a code that may be on a device, or tie returning one to billing.
+- Ask for Apple passwords, or suggest skipping Apple's recovery step.
+- Claim that we can see or change a device, that nothing gets past the lock, or that a feature works on Apple hardware before IPHONE_TEST.md says so.
+- Add invented customers, numbers, testimonials or scores. No analytics or ad scripts.
+- Add a native app. Web only.
+- Run `scripts/reset-local.sh` against anything but the local stack, or edit a migration that has been applied to production.
+
+## Needs the owner's approval
+Production deploys and migrations, spending, domains, live charges, public posts.
+
+## Commands
+| Command | What it does |
+| --- | --- |
+| `npx supabase start`, then `sh scripts/reset-local.sh` | Local database, rebuilt from the migrations |
+| `npm run typecheck`, `npm run test:unit`, `npm run test:db` | Fast checks |
+| `npm run test:e2e` | Browser tests on the production build. `BROWSER=firefox` or `webkit` for the others |
+
+`npm run dev` talks to the **live** database unless `.env.example` is filled in.
+
+## Where things are
+| Path | What |
+| --- | --- |
+| `lib/brand.ts`, `components/logo.tsx`, top of `app/globals.css` | Name, marks, colours. Red means struck out, or the one main action |
+| `lib/guide.ts` | Every Screen Time step, by device, version and choice |
+| `lib/practice.ts` | Must match `ts_private.instructions`. `tests/db/practice.test.ts` compares them |
+| `lib/assess.ts`, `components/assessment.tsx` | Setup questions. Answers must never leave the page |
+| `components/use-op.ts` | Server calls, and the queue behind “Saved” |
+| `supabase/migrations/` | All rules. The newest file replaces `ts_private.api` |
+
+Copy: short, direct, plain. No shame, no jargon, no medical claims.

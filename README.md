@@ -1,16 +1,20 @@
-# TimelyScreen
+# DETOXXX
 
-Adults set Apple Screen Time limits on their own iPhone, iPad or Mac, then let TimelyScreen hold the passcode until a date they choose. Next.js on Vercel, with every rule enforced inside a Supabase Postgres database.
+For adults quitting porn. They set Apple Screen Time limits on their own iPhone, iPad or Mac, then let DETOXXX hold the passcode until a date they choose. Next.js on Vercel, with every rule enforced inside a Supabase Postgres database.
+
+The repository, Supabase project, Vercel project and Stripe lookup keys keep their original name, `timelyscreen`, because renaming them adds risk and changes nothing for customers.
 
 | Document | What it covers |
 | --- | --- |
-| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | What is done, what is blocked, and what to do before launch. Start here. |
+| [PROJECT_STATUS.md](PROJECT_STATUS.md) | Where things stand, and what is needed next. Start here. |
+| [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md) | What is built, live and tested |
 | [FEATURE_PARITY.md](FEATURE_PARITY.md) | Each reference feature, our version of it, and the evidence that it works |
 | [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) | Who it is for, what it promises and what it refuses to promise |
 | [USER_FLOWS.md](USER_FLOWS.md) | Screens, states and recovery paths |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Trust boundaries, data, and how the passcode is made and kept |
 | [TEST_PLAN.md](TEST_PLAN.md) | Automated tests and the checks that need real Apple hardware |
 | [OPERATIONS.md](OPERATIONS.md) | Launch setup, support and emergencies |
+| [IPHONE_TEST.md](IPHONE_TEST.md) | The checks only a person with a spare iPhone can do |
 | [RESEARCH.md](RESEARCH.md) | Sources |
 
 ## Run it locally

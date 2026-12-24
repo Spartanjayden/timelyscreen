@@ -3,14 +3,30 @@
 ## Automated
 | Suite | Covers |
 | --- | --- |
-| `npm run test:unit` | Guide content for each device and version, dates, addresses, redirects, prices, the recording, practice sequences |
-| `npm run test:db` | All 10,000 codes with repeated sequences on a model of Apple's keypad, the full state matrix, races, ownership, plans, expiry, forged and out-of-order webhooks, account deletion, the production upgrade |
-| `npm run test:e2e` | The whole customer journey with real email and the recording played in full, interruptions, two tabs, lost connections, several devices, account and billing paths, every screen at three sizes with accessibility checks |
+| `npm run test:unit` | Guide content for each device and version, the setup questions, split password, sealed copy opened with a real drand round, history, dates, addresses, redirects, prices, the recording, leftover old brand names |
+| `npm run test:db` | All 10,000 codes with repeated sequences on a model of Apple's keypad, practice compared with the real rules, the full state matrix, races, ownership, plans, expiry, emergency requests, support, email queue, webhooks, deletion, the production upgrade |
+| `npm run test:e2e` | The whole customer journey with real email and the recording played in full, one test per audit issue, interruptions, two tabs, lost connections, stalled sound, account and billing paths, every screen and state |
 
-They use the local Supabase stack. End dates are moved in that database only; the app contains no shortcut. Stripe is replaced by `tests/e2e/stripe-stand-in.mjs`, which is **not** proof that real Stripe works. The keypad is a model, which is **not** proof of how a real device behaves.
+`layout.spec.ts` checks every screen at 320, 375, 390, 430, 768, 1024, 1440 and 1920 pixels for overflow, and runs accessibility scans at 390 and 1440. `BROWSER=firefox` or `BROWSER=webkit` runs the browser tests there. They need an audio output: on a server, a PulseAudio null sink is enough.
+
+| Audit issue | Test |
+| --- | --- |
+| 1 Practice easier than the real thing | `tests/db/practice.test.ts` |
+| 2 Demo has no speed choice | `audit.spec.ts` 2 |
+| 3 Practice can be skipped | 3 |
+| 4 Version cannot be changed | 4 |
+| 5 Site list lives in one browser | 5, 5b |
+| 6 Hidden site list | 6, and `service.test.ts` |
+| 7 Support goes nowhere | 7, and `service.test.ts` |
+| 8 “Saved” when it was not | 8 |
+| 9 Background sound promised | 9 |
+| 10 New customers get no email | Queue and templates in `service.test.ts`. **Delivery to a real inbox: not tested, needs a provider** |
+| 11 Prices shown while checkout is closed | `closed.spec.ts` |
+
+**What this does not prove.** End dates are moved in the local database only. Stripe is replaced by `tests/e2e/stripe-stand-in.mjs`, and the keypad is a model. Desktop WebKit is not an iPhone.
 
 ## Needs physical hardware
-None of this has been done. Use a device you own, with your Apple Account signed in, and a one-day commitment. To finish sooner, use `emergency_release` on that device.
+None of this has been done. The short version for the owner is IPHONE_TEST.md. This is the full list. Use a device you own, with your Apple Account signed in, and a one-day commitment. To finish sooner, use `emergency_release` on that device.
 
 Record for each: device, exact version, pass or fail, and a photo of anything that differs.
 

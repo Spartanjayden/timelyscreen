@@ -94,7 +94,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       <section className="versus" aria-labelledby="vs"><div className="wrap">
         <h2 id="vs">Why not just use Screen Time?</h2>
-        <div className="scroll" tabIndex={0} role="region" aria-labelledby="vs"><table>
+        <div className="scroll" tabIndex={0} role="region" aria-label="Comparison table"><table>
           <thead><tr><td /><th scope="col">Screen Time alone</th><th scope="col">A blocker app</th><th scope="col">{brand.name}</th></tr></thead>
           <tbody>{versus.map(([t, ...cells]) => <tr key={t}><th scope="row">{t}</th>{cells.map((c, i) => <td key={i} data-l={['Screen Time', 'Blocker app', brand.name][i]}><span>{c}{t.startsWith('Can it') && i === 2 && <> <a href="/guides/limits">We list every way</a></>}</span></td>)}</tr>)}</tbody>
         </table></div>

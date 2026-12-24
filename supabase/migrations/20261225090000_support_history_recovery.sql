@@ -201,7 +201,8 @@ begin
     union all select secret_id from ts_private.devices where id = target and secret_id is not null
     union all select share_id from ts_private.devices where id = target and share_id is not null) x;
   delete from ts_private.retired_codes where device_id = target;
-  update ts_private.devices set secret_id = null, share_id = null, purge_after = null where id = target;
+  update ts_private.devices set secret_id = null, share_id = null, purge_after = null,
+    sealed = null, sealed_until = null where id = target;
   delete from vault.secrets where id = any(ids);
 end $$;
 
@@ -301,6 +302,8 @@ begin
     end if;
     for d in select * from ts_private.devices where owner_id = uid loop perform ts_private.purge(d.id); end loop;
     delete from ts_private.devices where owner_id = uid;
+    delete from ts_private.support_requests where user_id = uid;
+    delete from ts_private.outbox where recipient = (select email from auth.users where id = uid) and template <> 'ticket_team';
     delete from auth.users where id = uid;
     return 'true';
   end if;

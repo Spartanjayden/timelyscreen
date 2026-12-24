@@ -1,7 +1,7 @@
 # User flows
 
 ## Main path
-Home → sign up → email link → plan → checkout → add device → choose limits, length and recovery → guided settings → sound test → practice → countdown and two spoken sequences → last checks → running → at the end, extend or get the passcode → turn it off → finish → start again or remove.
+Home → optional setup questions → sign up → email link → plan → checkout → add device → choose limits, length and recovery → guided settings → sound test → one good practice (skippable for later devices, or with a helper) → countdown and two spoken sequences → last checks → running → at the end, extend or get the passcode → turn it off → finish → start again or remove.
 
 ## Device states
 | State | Screen | Ways forward |
@@ -12,7 +12,7 @@ Home → sign up → email link → plan → checkout → add device → choose 
 | passcode_issued | Instructions playing. If reopened: “where did it get to?” | played, interrupted |
 | recovery_required | “What do you see there?” | set → last checks, not set → new code, unsure → show the code |
 | awaiting_confirmation | Last checks | activate, interrupted |
-| active, extended | Time left | none until the date |
+| active, extended | Calendar and time left | none until the date, except an emergency request |
 | expired (from the clock, not stored) | Extend or get the passcode | extend, reveal |
 | revealed | Code and how to turn it off | complete |
 | completed | Finished. Code kept for 7 days | restart, remove |
@@ -29,4 +29,6 @@ Home → sign up → email link → plan → checkout → add device → choose 
 | Several devices share one passcode through Apple | A guide step turns off Share Across Devices on each |
 | Plan ends during a commitment | Nothing changes until the date. Then the code is available. Extending needs a plan |
 | Email access lost | The public contact form. See OPERATIONS.md |
-| Safety emergency | The owner or their trusted person resets the passcode through Apple |
+| The sound stalls | The page says so. “I made a mistake” starts again, and the code is kept |
+| The guide cannot save a step | “Not saved”, with a retry. It saves again when the connection returns |
+| Emergency | The owner or their trusted person resets the passcode through Apple, or: request → link by email → 24 hour wait → 48 hours to open it. It can be cancelled at any point |

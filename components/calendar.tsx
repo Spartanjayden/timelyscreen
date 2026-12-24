@@ -6,8 +6,8 @@ export function Calendar({ from, to, now }: { from: string; to: string; now: str
   const total = Math.max(1, Math.round((Date.parse(to) - Date.parse(from)) / day))
   const past = Math.min(total, Math.max(0, Math.floor((Date.parse(now) - Date.parse(from)) / day)))
   return (
-    <ol className={'cal' + (total > 90 ? ' fine' : '')} role="img" aria-label={`${past} of ${total} days crossed off`}>
-      {Array.from({ length: total }, (_, i) => <li key={i} className={i < past ? 'done' : i === past ? 'today' : undefined}>{i + 1}{i < past && <X n={i} />}</li>)}
-    </ol>
+    <div className={'cal' + (total > 90 ? ' fine' : '')} role="img" aria-label={`${past} of ${total} days crossed off`}>
+      {Array.from({ length: total }, (_, i) => <span key={i} className={i < past ? 'done' : i === past ? 'today' : undefined}>{i + 1}{i < past && <X n={i} />}</span>)}
+    </div>
   )
 }
