@@ -69,7 +69,7 @@ Done by reading the code and querying the local database. Not an outside audit.
 Preview builds never fall back to the live database (`accountsOff` in `lib/supabase.ts`). Without a test project of their own, they show the public pages and refuse accounts.
 
 ## Migrations
-`20261223194705_single_use_voice_and_renewals.sql` recreates what production had before the rebuild. `20261224001130_commitment_engine.sql` builds the new engine and carries earlier commitments over with the same id, code and dates. `20261225090000_support_history_recovery.sql` only adds, so the version released before it keeps working. `tests/db/migration.test.ts` replays that upgrade.
+`20261223194705_single_use_voice_and_renewals.sql` recreates what production had before the rebuild. `20261224001130_commitment_engine.sql` builds the new engine and carries earlier commitments over with the same id, code and dates. `20261224070624_support_history_recovery.sql` only adds, so the version released before it keeps working. `tests/db/migration.test.ts` replays that upgrade.
 
 ## Known trade-offs
 - All sign-ins reach Supabase from Vercel's addresses, so its per-address limits are shared between customers. Raise them as traffic grows, and add a captcha if abuse appears.

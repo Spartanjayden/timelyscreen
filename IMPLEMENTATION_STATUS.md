@@ -18,7 +18,7 @@ On December 24, 2026, with a test account added directly to the production datab
 Not tested live: sign-up and password reset by email, payment, extending, and waiting out a full commitment.
 
 ## To release DETOXXX
-1. Approve the release, and apply `20261225090000_support_history_recovery.sql` to production. It only adds, and the live version keeps working with it.
+1. Approve the release, and apply `20261224070624_support_history_recovery.sql` to production. It only adds, and the live version keeps working with it.
 2. Merge the branch to `main`. Follow “Releasing a new version” in OPERATIONS.md.
 
 ## To open to customers, in order

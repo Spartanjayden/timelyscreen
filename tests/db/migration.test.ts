@@ -26,7 +26,7 @@ it('carries every earlier commitment over with its code and dates', async () => 
     await c.query(readFileSync('supabase/migrations/20261224001130_commitment_engine.sql', 'utf8'))
     // A message sent through the released app, and its text, must survive the next upgrade.
     await c.query(`insert into ts_private.support_requests(user_id, email, message) values ($1, 'a@example.test', 'An earlier message')`, [user])
-    await c.query(readFileSync('supabase/migrations/20261225090000_support_history_recovery.sql', 'utf8'))
+    await c.query(readFileSync('supabase/migrations/20261224070624_support_history_recovery.sql', 'utf8'))
     expect((await c.query('select id, unlock_at from ts_private.devices order by id')).rows).toEqual(before)
     expect((await c.query(`select e.body, r.status, r.reference like 'DX-%' ok from ts_private.support_requests r join ts_private.support_events e on e.ticket_id = r.id where r.user_id = $1`, [user])).rows).toEqual([{ body: 'An earlier message', status: 'open', ok: true }])
     expect((await c.query('select device_id from ts_private.history where owner_id = $1 order by 1', [user])).rows.map((r) => r.device_id)).toEqual([running, over].sort())
