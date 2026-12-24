@@ -76,7 +76,7 @@ function Confirm({ device, ops: { op, busy, error } }: { device: Device; ops: Op
       ? ['Passcode recovery is set by someone I trust', `When your ${name} asks for an Apple Account, hand it over. They type their own account and password, and you look away. Do not skip this.`]
       : ['Passcode recovery is set with my Apple Account', `When your ${name} asks for an Apple Account, sign in with your own. This is your way back in if anything ever goes wrong. Do not skip it.`],
     [`My ${name} now asks for a passcode`, `Leave Screen Time, go back in and try to change a restriction. A keypad should appear. Press Cancel.`],
-    ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Open ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}, and check that the switch is on. If it asks for the passcode, it is too late to change, and that is fine if it was already on.`]] : []),
+    ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Open ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}, and check that the switch is on. If it is off, choose “Something is not right” below.`]] : []),
   ]
   const [on, setOn] = useState<number[]>([])
   async function start() {
@@ -110,7 +110,7 @@ function Locked({ device, now }: { device: Device; now: string }) {
     </dl>
     <p className="soft small">This is what you told us you set up. We cannot see your {name}, so check now and then that your limits still work.</p>
     <div>
-      <details><summary>Can I end this early?</summary><p>Not through us. That is the promise you made to yourself. If an ad, an app or a bad evening is pulling at you, wait ten minutes and do something in another room.</p></details>
+      <details><summary>Can I end this early?</summary><p>Not through us. That is the promise you made to yourself. If tonight is hard, wait ten minutes and do something in another room.</p></details>
       <details><summary>I need to change something urgent on my {name}</summary><div className="stack tight"><p>Phone calls and emergency calls always work. Apps in Always Allowed keep working too.</p><p>If you must change a setting for safety, health or work, choose “Forgot Passcode?” where your {name} asks for the Screen Time passcode. {device.recovery === 'partner' ? 'The person you trust can reset it with their Apple Account.' : 'You can reset it with your Apple Account.'}</p><p>If that is not possible, <a href="/support">contact us</a>.</p></div></details>
       <details><summary>What happens at the end?</summary><p>You choose: extend it, or get the passcode. Your limits stay on until you turn them off. If your plan ends first, you can still get the passcode here.</p></details>
     </div>
