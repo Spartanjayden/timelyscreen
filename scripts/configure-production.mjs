@@ -1,0 +1,24 @@
+// Applies the sign-in settings and email templates to a Supabase project. Shows what differs first.
+//   SUPABASE_ACCESS_TOKEN=... node scripts/configure-production.mjs <project-ref> <https://site> [--apply]
+import { readFileSync } from 'node:fs'
+
+const [ref, site, flag] = process.argv.slice(2)
+if (!ref || !site?.startsWith('https://')) throw new Error('Usage: configure-production.mjs <project-ref> <https://site> [--apply]')
+const token = process.env.SUPABASE_ACCESS_TOKEN
+const call = async (method, body) => {
+  const r = await fetch(`https://api.supabase.com/v1/projects/${ref}/config/auth`, { method, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json', ...(token && { authorization: 'Bearer ' + token }) } })
+  if (!r.ok) throw new Error(`${r.status} ${await r.text()}`)
+  return r.json()
+}
+const template = (n) => readFileSync(new URL(`../supabase/templates/${n}.html`, import.meta.url), 'utf8')
+const want = {
+  site_url: site, uri_allow_list: site + '/**', password_min_length: 10, mailer_autoconfirm: false, mailer_secure_email_change_enabled: true,
+  mailer_subjects_confirmation: 'Confirm your TimelyScreen account', mailer_templates_confirmation_content: template('confirmation'),
+  mailer_subjects_recovery: 'Reset your TimelyScreen password', mailer_templates_recovery_content: template('recovery'),
+  mailer_subjects_email_change: 'Confirm your new email address', mailer_templates_email_change_content: template('email_change'),
+}
+const have = await call('GET')
+const diff = Object.fromEntries(Object.entries(want).filter(([k, v]) => have[k] !== v))
+for (const [k, v] of Object.entries(diff)) console.log(k, ':', String(have[k]).slice(0, 60).replace(/\n/g, ' '), '->', String(v).slice(0, 60).replace(/\n/g, ' '))
+if (!Object.keys(diff).length) console.log('Already up to date.')
+else if (flag === '--apply') { await call('PATCH', diff); console.log('Applied.') } else console.log('Nothing changed. Add --apply to save.')

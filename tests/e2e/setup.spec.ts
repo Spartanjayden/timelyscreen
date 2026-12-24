@@ -1,0 +1,160 @@
+import { expect, test } from '@playwright/test'
+import { addDevice, choose, db, endNow, hearPasscode, member, readCode, startCommitment, walkGuide } from './helpers'
+
+const recover = 'Let’s see where your iPhone got to'
+async function ready(page: Parameters<typeof member>[0], name = 'My iPhone') {
+  await member(page)
+  const id = await addDevice(page, name)
+  await choose(page)
+  await walkGuide(page)
+  return id
+}
+const secrets = async (id: string) => (await db.query(`select (select count(*)::int from ts_private.retired_codes where device_id = d.id) retired, d.secret_id is not null held, d.status from ts_private.devices d where id = $1`, [id])).rows[0]
+
+test('closing the page mid-way keeps the code and carries on', async ({ page }) => {
+  const id = await ready(page)
+  const heard = await hearPasscode(page, { finish: false })
+  page.on('dialog', (d) => d.accept())
+  await page.goto('/dashboard')
+  await page.getByRole('link', { name: /Pick up where I left off/ }).click()
+  await expect(page.getByRole('heading', { name: recover })).toBeVisible()
+  expect(await secrets(id)).toEqual({ retired: 0, held: true, status: 'passcode_issued' })
+  await page.getByText('“Change Screen Time Passcode”').click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await startCommitment(page)
+  await endNow(id); await page.reload()
+  await page.getByRole('button', { name: 'Get my passcode' }).click()
+  expect(await readCode(page)).toBe(heard.code)
+})
+test('a mistake starts again with a new code and keeps the old one', async ({ page }) => {
+  const id = await ready(page)
+  const one = await hearPasscode(page, { finish: false })
+  await page.getByRole('button', { name: 'I made a mistake' }).click()
+  await expect(page.getByRole('heading', { name: recover })).toBeVisible()
+  await page.getByText(/or an unfinished keypad/).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your sound' })).toBeVisible()
+  const two = await hearPasscode(page)
+  expect(two.code).not.toBe(one.code)
+  await startCommitment(page)
+  await endNow(id); await page.reload()
+  await page.getByRole('button', { name: 'Get my passcode' }).click()
+  expect(await readCode(page)).toBe(two.code)
+  await page.getByText('It does not work').click()
+  await expect(page.getByText(one.code)).toBeVisible()
+})
+test('someone unsure can have the code back before anything starts', async ({ page }) => {
+  await ready(page)
+  const heard = await hearPasscode(page)
+  await page.getByRole('button', { name: 'Something is not right' }).click()
+  await page.getByText('I am not sure, or I want to stop').click()
+  await page.getByRole('button', { name: 'Show my passcode' }).click()
+  await expect(page.getByText('No commitment has started')).toBeVisible()
+  expect(await readCode(page)).toBe(heard.code)
+})
+test('a dropped connection while preparing loses nothing', async ({ page }) => {
+  const id = await ready(page)
+  // The server creates the code, but the reply never arrives.
+  await page.route('**/instructions?*', async (r) => { await r.fetch({ headers: { ...(await r.request().allHeaders()), 'sec-fetch-site': 'same-origin' } }); await r.abort() })
+  await page.getByRole('button', { name: 'Play test sound' }).click()
+  await page.getByRole('button', { name: 'Yes, clearly' }).click()
+  await page.getByRole('button', { name: 'Skip practice' }).click()
+  await page.getByRole('button', { name: /^Start the/ }).click()
+  await expect(page.getByRole('heading', { name: recover })).toBeVisible()
+  expect((await secrets(id)).held).toBe(true)
+})
+test('going offline as the instructions end asks to retry', async ({ page, context }) => {
+  const id = await ready(page)
+  await hearPasscode(page, { finish: false })
+  await context.setOffline(true)
+  await page.locator('audio').evaluate((a: HTMLAudioElement) => { a.currentTime = a.duration - 0.5 })
+  await expect(page.getByRole('heading', { name: 'Your passcode is safe' })).toBeVisible()
+  await context.setOffline(false)
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByRole('heading', { name: /last checks/i })).toBeVisible()
+  expect((await secrets(id)).status).toBe('awaiting_confirmation')
+})
+test('pausing holds the instructions', async ({ page }) => {
+  await ready(page)
+  await hearPasscode(page, { finish: false })
+  await page.getByRole('button', { name: 'Pause' }).click()
+  await expect(page.getByText('Your iPhone will wait for you')).toBeVisible()
+  const at = () => page.locator('audio').evaluate((a: HTMLAudioElement) => a.currentTime)
+  const t = await at(); await page.waitForTimeout(1200); expect(await at()).toBe(t)
+  await page.getByRole('button', { name: 'Resume' }).click()
+  await expect.poll(at).toBeGreaterThan(t)
+})
+test('two tabs cannot create two codes', async ({ page, context }) => {
+  const id = await ready(page)
+  const other = await context.newPage()
+  await other.goto(page.url())
+  await hearPasscode(page, { finish: false })
+  await other.getByRole('button', { name: 'Play test sound' }).click()
+  await other.getByRole('button', { name: 'Yes, clearly' }).click()
+  await other.getByRole('button', { name: 'Skip practice' }).click()
+  await other.getByRole('button', { name: /^Start the/ }).click()
+  await expect(other.getByRole('heading', { name: recover })).toBeVisible()
+  expect(await secrets(id)).toEqual({ retired: 0, held: true, status: 'passcode_issued' })
+  await expect(page.getByRole('heading', { name: /Open the passcode screen/ })).toBeVisible()
+})
+test('several devices, each with its own state and choices', async ({ page }) => {
+  await member(page)
+  await addDevice(page, 'Phone')
+  const ipad = await addDevice(page, 'Old iPad', 'iPad', '26 or earlier')
+  await page.getByRole('checkbox', { name: /Time in certain apps/ }).check()
+  await page.getByRole('checkbox', { name: /Hours of the day/ }).check()
+  await choose(page, { partner: true, days: '30 days' })
+  const titles = await walkGuide(page)
+  expect(titles).toContain('Turn on Downtime')
+  await hearPasscode(page)
+  await expect(page.getByText('Passcode recovery is set by someone I trust')).toBeVisible()
+  await expect(page.getByText('Blocking is on for my limits')).toBeVisible()
+  await startCommitment(page)
+  await addDevice(page, 'Work Mac', 'Mac')
+  await page.goto('/dashboard')
+  await expect(page.locator('.device')).toHaveCount(3)
+  await expect(page.locator('.device', { hasText: 'Old iPad' })).toContainText('29 days')
+  await page.goto('/devices/' + ipad)
+  await page.getByText('Device settings').click()
+  await expect(page.getByText('You can remove this device after its commitment ends')).toBeVisible()
+  await page.getByLabel('Name', { exact: true }).fill('Family iPad')
+  await page.getByRole('button', { name: 'Save name' }).click()
+  await expect(page.getByText('Saved.')).toBeVisible()
+})
+test('choices can be changed before the passcode, and need at least one limit', async ({ page }) => {
+  await member(page)
+  await addDevice(page, 'My iPhone')
+  await page.getByRole('checkbox', { name: /Adult websites/ }).uncheck()
+  await page.getByRole('checkbox', { name: /Installing apps/ }).uncheck()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByText('Choose at least one thing to restrict.')).toBeVisible()
+  await page.getByRole('checkbox', { name: /Deleting apps/ }).check()
+  await choose(page)
+  await walkGuide(page)
+  await page.getByRole('button', { name: 'Go back to my choices' }).click()
+  await expect(page.getByRole('checkbox', { name: /Deleting apps/ })).toBeChecked()
+  await choose(page, { days: '14 days' })
+  await expect(page.getByText(/part 1 of/)).toBeVisible()
+})
+test('practice accepts the right taps', async ({ page }) => {
+  test.setTimeout(150_000)
+  await page.goto('/demo')
+  await page.getByRole('button', { name: 'Start practice' }).click()
+  const key = (t: string) => {
+    if (t.includes('delete')) return 'Backspace'
+    let m = t.match(/^Tap (\d)\./); if (m) return m[1]
+    m = t.match(/with ([A-Z]),/); if (m) return String(['ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'].findIndex((k) => k.includes(m![1])) + 2)
+    m = t.match(/(\d+) ([+−]) (\d+)/); if (m) return String(m[2] === '+' ? +m[1] + +m[3] : +m[1] - +m[3])
+    return null
+  }
+  let last = ''
+  const over = page.getByRole('heading', { name: 'You got it both times.' })
+  const end = Date.now() + 100_000
+  while (Date.now() < end && !(await over.isVisible())) {
+    const now = await page.evaluate(() => { const c = document.querySelector('.cue'); return c ? c.textContent + '|' + c.getAttribute('data-n') : '' })
+    const text = now.split('|')[0]
+    if (text && now !== last) { last = now; const k = key(text); if (k) await page.keyboard.press(k) }
+    await page.waitForTimeout(150)
+  }
+  await expect(over).toBeVisible()
+})

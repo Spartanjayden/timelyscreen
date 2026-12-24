@@ -1,0 +1,181 @@
+'use server'
+import { revalidatePath } from 'next/cache'
+import { redirect } from 'next/navigation'
+import { api, currentUser } from './api'
+import { safePath } from './format'
+import { lookupKey, plans } from './plans'
+import { siteUrl } from './site'
+import { billingOpen, stripe } from './stripe'
+import { supabase } from './supabase'
+import type { Device, Result } from './types'
+
+export type FormState = { error?: string; notice?: string; email?: string }
+const text = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
+
+// -------------------------------------------------------------- account access
+
+const authMessages: Record<string, string> = {
+  invalid_credentials: 'That email and password do not match. Try again, or reset your password.',
+  email_not_confirmed: 'Confirm your email first. Check your inbox, or request a new link below.',
+  over_email_send_rate_limit: 'We have sent several emails already. Wait a few minutes, then try again.',
+  over_request_rate_limit: 'Too many attempts. Wait a few minutes, then try again.',
+  weak_password: 'Choose a stronger password. Use at least 10 characters and avoid common phrases.',
+  same_password: 'Choose a password you have not used here before.',
+  email_address_invalid: 'Check your email address and try again.',
+  signup_disabled: 'New accounts are closed at the moment.',
+}
+const authError = (e: { code?: string }) => authMessages[e.code ?? ''] ?? 'Something went wrong. Please try again in a moment.'
+
+export async function signUp(_: FormState, form: FormData): Promise<FormState> {
+  const email = text(form, 'email'), password = String(form.get('password') ?? '')
+  if (password.length < 10) return { email, error: 'Use at least 10 characters for your password.' }
+  if (form.get('adult') !== 'on') return { email, error: 'Confirm that you are an adult setting up your own device.' }
+  const db = await supabase()
+  const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: siteUrl() + '/auth/confirm' } })
+  if (error) return { email, error: authError(error) }
+  if (data.session) redirect(safePath(form.get('next')))
+  redirect('/signup?sent=' + encodeURIComponent(email))
+}
+export async function resend(_: FormState, form: FormData): Promise<FormState> {
+  const email = text(form, 'email')
+  const db = await supabase()
+  const { error } = await db.auth.resend({ type: 'signup', email, options: { emailRedirectTo: siteUrl() + '/auth/confirm' } })
+  return error ? { email, error: authError(error) } : { email, notice: 'We sent a new link. The newest email is the one that works.' }
+}
+export async function signIn(_: FormState, form: FormData): Promise<FormState> {
+  const email = text(form, 'email')
+  const db = await supabase()
+  const { error } = await db.auth.signInWithPassword({ email, password: String(form.get('password') ?? '') })
+  if (error) return { email, error: authError(error) }
+  redirect(safePath(form.get('next')))
+}
+export async function signOut() {
+  const db = await supabase()
+  await db.auth.signOut({ scope: 'local' })
+  redirect('/')
+}
+export async function forgot(_: FormState, form: FormData): Promise<FormState> {
+  const email = text(form, 'email')
+  const db = await supabase()
+  const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: siteUrl() + '/auth/confirm?next=/reset' })
+  if (error) return { email, error: authError(error) }
+  return { email, notice: 'If that address has an account, a reset link is on its way. It works once and expires in an hour.' }
+}
+export async function setPassword(_: FormState, form: FormData): Promise<FormState> {
+  const password = String(form.get('password') ?? '')
+  if (password.length < 10) return { error: 'Use at least 10 characters.' }
+  const db = await supabase()
+  const { error } = await db.auth.updateUser({ password })
+  if (error) return { error: authError(error) }
+  await db.auth.signOut({ scope: 'others' })
+  if (form.get('then') === 'dashboard') redirect('/dashboard')
+  return { notice: 'Password changed. Other browsers have been signed out.' }
+}
+export async function setEmail(_: FormState, form: FormData): Promise<FormState> {
+  const db = await supabase()
+  const { error } = await db.auth.updateUser({ email: text(form, 'email') }, { emailRedirectTo: siteUrl() + '/auth/confirm?next=/account' })
+  return error ? { error: authError(error) } : { notice: 'Check both your old and new inbox. The change takes effect once you confirm in each.' }
+}
+export async function deleteAccount(_: FormState, form: FormData): Promise<FormState> {
+  const user = await currentUser()
+  if (!user) redirect('/login')
+  if (text(form, 'confirm').toLowerCase() !== user.email?.toLowerCase()) return { error: 'Type your email address exactly to confirm.' }
+  const db = await supabase()
+  const { data: ids } = await db.rpc('ts_billing_ids')
+  const { data: held } = await db.rpc('ts_api', { op: 'overview', args: {} })
+  if (held?.devices.some((d: Device) => !['draft', 'configuring', 'ready_for_passcode', 'completed'].includes(d.status)))
+    return { error: 'We still hold a passcode for one of your devices. Finish with that device first, or you could be locked out of its settings.' }
+  // Stop future payments before the account that owns them disappears.
+  if (ids?.subscription) {
+    if (!billingOpen()) return { error: 'We could not cancel your subscription just now. Please contact support.' }
+    try {
+      await stripe().subscriptions.cancel(ids.subscription)
+    } catch {
+      return { error: 'We could not cancel your subscription just now, so nothing was deleted. Please try again.' }
+    }
+  }
+  const r = await api('delete_account')
+  if (!r.ok) return { error: r.message }
+  await db.auth.signOut({ scope: 'local' })
+  redirect('/?deleted=1')
+}
+export async function support(_: FormState, form: FormData): Promise<FormState> {
+  const message = text(form, 'message').slice(0, 4000), email = text(form, 'email')
+  if (message.length < 10) return { email, error: 'Tell us a little more so that we can help.' }
+  const user = await currentUser()
+  if (user) {
+    const r = await api('support', { message })
+    return r.ok ? { notice: 'Your message was saved. We will reply to your account email.' } : { error: r.message }
+  }
+  const { error } = await (await supabase()).rpc('ts_contact', { sender: email, body: message })
+  if (error) return { email, error: error.code === 'P0001' ? error.message : 'We could not save your message. Please try again.' }
+  return { notice: 'Your message was saved. We will reply to the address you gave us.' }
+}
+
+// -------------------------------------------------------------- devices
+
+const deviceOps = ['rename', 'configure', 'progress', 'ready', 'played', 'interrupted', 'resolve', 'activate', 'extend', 'complete', 'restart', 'remove'] as const
+export async function deviceAction(op: (typeof deviceOps)[number], id: string, args: object = {}): Promise<Result<Device>> {
+  if (!deviceOps.includes(op)) return { ok: false, code: 'invalid', message: 'Unknown action.' }
+  const r = await api<Device>(op, { ...args, id })
+  if (r.ok && op !== 'progress') revalidatePath('/dashboard')
+  return r
+}
+export const revealCode = async (id: string) => api<{ code: string; earlier: string[] }>('reveal', { id })
+export async function addDevice(_: FormState, form: FormData): Promise<FormState> {
+  const r = await api<Device>('create', { name: text(form, 'name'), kind: text(form, 'kind'), os: text(form, 'os') })
+  if (!r.ok) return { error: r.message }
+  redirect('/devices/' + r.data.id)
+}
+
+// -------------------------------------------------------------- billing
+
+export async function checkout(_: FormState, form: FormData): Promise<FormState> {
+  const plan = plans.find((p) => p.id === form.get('plan'))
+  if (!plan) return { error: 'Choose a plan.' }
+  const user = await currentUser()
+  if (!user) redirect('/signup?next=' + encodeURIComponent('/pricing?plan=' + plan.id))
+  if (!billingOpen()) return { error: 'Checkout is not open yet.' }
+  const db = await supabase()
+  const { data: ids, error } = await db.rpc('ts_billing_ids')
+  if (error) return { error: 'We could not check your current plan. Please try again.' }
+  let url: string | null = null
+  try {
+    const s = stripe()
+    if (ids?.subscription && plan.months) {
+      // Changing between subscriptions happens in the portal, so nobody ends up paying twice.
+      url = (await s.billingPortal.sessions.create({ customer: ids.customer, return_url: siteUrl() + '/account' })).url
+    } else {
+      const { data: [price] } = await s.prices.list({ lookup_keys: [lookupKey(plan.id)], active: true, limit: 1 })
+      if (!price) throw new Error('missing price')
+      const metadata = { user_id: user.id }
+      url = (await s.checkout.sessions.create({
+        mode: plan.months ? 'subscription' : 'payment',
+        line_items: [{ price: price.id, quantity: 1 }],
+        client_reference_id: user.id,
+        metadata,
+        ...(ids?.customer ? { customer: ids.customer } : { customer_email: user.email }),
+        ...(plan.months ? { subscription_data: { metadata } } : { payment_intent_data: { metadata }, ...(!ids?.customer && { customer_creation: 'always' as const }) }),
+        success_url: siteUrl() + '/dashboard?checkout=done',
+        cancel_url: siteUrl() + '/pricing',
+      })).url
+    }
+  } catch (e) {
+    console.error('checkout failed', (e as { code?: string }).code ?? 'unknown')
+  }
+  if (!url) return { error: 'Checkout could not be opened. You have not been charged. Please try again.' }
+  redirect(url)
+}
+export async function portal(): Promise<void> {
+  const db = await supabase()
+  const { data: ids } = await db.rpc('ts_billing_ids')
+  let url = '/account?billing=unavailable'
+  if (ids?.customer && billingOpen()) {
+    try {
+      url = (await stripe().billingPortal.sessions.create({ customer: ids.customer, return_url: siteUrl() + '/account' })).url
+    } catch {
+      console.error('portal failed')
+    }
+  }
+  redirect(url)
+}

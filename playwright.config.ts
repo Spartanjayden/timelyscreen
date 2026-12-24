@@ -1,0 +1,25 @@
+import { defineConfig } from '@playwright/test'
+
+// Runs the production build against the local Supabase stack and a stand-in for Stripe's API.
+// Start the stack first: npx supabase start
+export const env = {
+  NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', // the public default of every local stack
+  SITE_URL: 'http://localhost:3100',
+  STRIPE_SECRET_KEY: 'sk_test_local_stand_in',
+  STRIPE_API_BASE: 'http://127.0.0.1:3199',
+  NEXT_TELEMETRY_DISABLED: '1',
+}
+export default defineConfig({
+  testDir: 'tests/e2e',
+  timeout: 90_000,
+  expect: { timeout: 10_000 },
+  workers: 3,
+  fullyParallel: true,
+  reporter: [['list']],
+  use: { actionTimeout: 10_000, navigationTimeout: 15_000, baseURL: env.SITE_URL, viewport: { width: 1280, height: 800 }, launchOptions: { args: ['--mute-audio'] } },
+  webServer: [
+    { command: 'node tests/e2e/stripe-stand-in.mjs', port: 3199, reuseExistingServer: true },
+    { command: 'npm run build && npm run start -- -p 3100', url: env.SITE_URL, env, reuseExistingServer: true, timeout: 180_000 },
+  ],
+})

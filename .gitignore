@@ -8,3 +8,7 @@ out/
 next-env.d.ts
 .DS_Store
 *.log
+test-results/
+playwright-report/
+supabase/.temp/
+supabase/.branches/

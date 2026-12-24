@@ -1,0 +1,32 @@
+# User flows
+
+## Main path
+Home → sign up → email link → plan → checkout → add device → choose limits, length and recovery → guided settings → sound test → practice → countdown and two spoken sequences → last checks → running → at the end, extend or get the passcode → turn it off → finish → start again or remove.
+
+## Device states
+| State | Screen | Ways forward |
+| --- | --- | --- |
+| draft | Choices | configure, remove |
+| configuring | Guide | next, back, change choices, remove |
+| ready_for_passcode | Sound, practice, countdown | issue, change choices, remove |
+| passcode_issued | Instructions playing. If reopened: “where did it get to?” | played, interrupted |
+| recovery_required | “What do you see there?” | set → last checks, not set → new code, unsure → show the code |
+| awaiting_confirmation | Last checks | activate, interrupted |
+| active, extended | Time left | none until the date |
+| expired (from the clock, not stored) | Extend or get the passcode | extend, reveal |
+| revealed | Code and how to turn it off | complete |
+| completed | Finished. Code kept for 7 days | restart, remove |
+
+## When things go wrong
+| Situation | What happens |
+| --- | --- |
+| Page closed or refreshed during instructions | The code is kept. The dashboard offers “Pick up where I left off” |
+| Connection lost while the recording downloads | Nothing plays. The code exists, so the recovery question is asked |
+| Connection lost when the instructions end | “Your passcode is safe”, with a retry |
+| A wrong tap, or passcodes that do not match | “I made a mistake” → new code. The old one is kept |
+| Two tabs start at once | One code is created. The second tab is sent to recovery |
+| The device refuses the code at the end | Earlier codes are offered, newest first |
+| Several devices share one passcode through Apple | A guide step turns off Share Across Devices on each |
+| Plan ends during a commitment | Nothing changes until the date. Then the code is available. Extending needs a plan |
+| Email access lost | The public contact form. See OPERATIONS.md |
+| Safety emergency | The owner or their trusted person resets the passcode through Apple |
