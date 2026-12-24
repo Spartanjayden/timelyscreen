@@ -1,9 +1,10 @@
 // A small stand-in for the parts of Stripe's API that the app calls. It takes no money and proves
 // only our side of the exchange: requests, redirects and signed webhooks. It is not Stripe.
+// It also writes down the ad events that would go to Meta.
 import { createHmac, randomUUID } from 'node:crypto'
 import { createServer } from 'node:http'
 
-const app = 'http://localhost:3100', sessions = new Map(), calls = []
+const app = 'http://localhost:3100', sessions = new Map(), calls = [], ads = []
 const secret = 'whsec_local_test_only'
 export async function deliver(event) {
   const body = JSON.stringify(event), t = Math.floor(Date.now() / 1000)
@@ -18,6 +19,8 @@ createServer(async (req, res) => {
   let raw = ''; for await (const c of req) raw += c
   const body = new URLSearchParams(raw)
   if (url.pathname.startsWith('/v1/')) calls.push({ method: req.method, path: url.pathname, body: Object.fromEntries(body) })
+  if (url.pathname.startsWith('/meta/')) { ads.push({ path: url.pathname, ...JSON.parse(raw) }); return json(res, { events_received: 1 }) }
+  if (url.pathname === '/ads') return json(res, ads)
   if (url.pathname === '/calls') return json(res, calls)
   if (url.pathname === '/v1/prices') { const key = url.searchParams.get('lookup_keys[0]'); return json(res, { object: 'list', data: [{ id: 'price_' + key, lookup_key: key }] }) }
   if (url.pathname === '/v1/checkout/sessions') {
@@ -29,10 +32,11 @@ createServer(async (req, res) => {
   if (url.pathname.startsWith('/v1/subscriptions/')) return json(res, { id: url.pathname.split('/').pop(), status: 'canceled' })
   if (url.pathname === '/pay' || url.pathname === '/portal') { res.setHeader('content-type', 'text/html'); return res.end(`<h1>Stand-in ${url.pathname.slice(1)}</h1><a href="/paid?id=${url.searchParams.get('id')}">Pay</a>`) }
   if (url.pathname === '/paid') {
+    const pick = (k) => Object.fromEntries([...s].filter(([n]) => n.startsWith(k + '[')).map(([n, v]) => [n.slice(k.length + 1, -1), v]))
     const s = sessions.get(url.searchParams.get('id')), user = s.get('client_reference_id'), customer = s.get('customer') ?? 'cus_' + user
     const plan = s.get('line_items[0][price]').replace('price_timelyscreen_', '')
     if (s.get('mode') === 'subscription') await deliver(event('customer.subscription.created', { id: 'sub_' + user, customer, status: 'active', metadata: { user_id: user }, cancel_at_period_end: false, cancel_at: null, items: { data: [{ price: { lookup_key: 'timelyscreen_' + plan }, current_period_end: Math.floor(Date.now() / 1000) + 2592000 }] } }))
-    await deliver(event('checkout.session.completed', { id: url.searchParams.get('id'), mode: s.get('mode'), customer, client_reference_id: user, payment_status: 'paid', payment_intent: s.get('mode') === 'payment' ? 'pi_' + user : null }))
+    await deliver(event('checkout.session.completed', { id: url.searchParams.get('id'), mode: s.get('mode'), customer, client_reference_id: user, payment_status: 'paid', metadata: pick('metadata'), amount_total: 2000, currency: 'usd', customer_details: { email: s.get('customer_email'), address: { country: 'US' } }, payment_intent: s.get('mode') === 'payment' ? 'pi_' + user : null }))
     res.writeHead(303, { location: s.get('success_url') }); return res.end()
   }
   res.writeHead(404).end('{}')

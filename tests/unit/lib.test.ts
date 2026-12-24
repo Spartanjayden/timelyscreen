@@ -104,36 +104,40 @@ describe('practice', () => {
 })
 describe('the setup a visitor builds', () => {
   it('explains every choice and stays editable', () => {
-    const p = recommend({ limit: ['adult'], block: ['reddit', 'x'], devices: ['iphone', 'mac'], when: 'night', features: ['account'], length: '30', person: 'yes', firm: 'firm' })
-    expect(p).toMatchObject({ kind: 'iphone', days: 30, recovery: 'partner', sites: ['reddit.com', 'x.com', 'twitter.com'], restrictions: { web: true, sites: true, install: true, schedule: ['23:00', '07:00'], account: true } })
+    const p = recommend({ limit: ['adult'], block: ['reddit', 'x'], devices: ['iphone', 'mac'], when: 'night', features: ['remove'], length: '30' })
+    expect(p).toMatchObject({ kind: 'iphone', days: 30, sites: ['reddit.com', 'x.com', 'twitter.com'], restrictions: { web: true, sites: true, install: true, schedule: ['23:00', '07:00'], account: true, remove: true } })
     expect(p.reasons.every((r) => r.title && r.why)).toBe(true)
   })
-  it('turns on only what was asked for, plus the block on new apps', () => {
-    expect(recommend({ limit: ['social'], when: 'never' }).restrictions).toEqual({ install: true, limits: 30 })
-    expect(recommend({ limit: ['night'], when: 'never' }).restrictions).toEqual({ install: true })
-    expect(recommend({ limit: ['night'] }).restrictions).toEqual({ install: true, schedule: ['23:00', '07:00'] })
-    expect(recommend({ limit: ['sites'] }).restrictions).toEqual({ web: true, sites: true, install: true })
+  it('turns on only what was asked for, plus what every lockdown blocks', () => {
+    expect(recommend({ limit: ['social'], when: 'never' }).restrictions).toEqual({ install: true, account: true, limits: 30 })
+    expect(recommend({ limit: ['night'], when: 'never' }).restrictions).toEqual({ install: true, account: true })
+    expect(recommend({ limit: ['night'] }).restrictions).toEqual({ install: true, account: true, schedule: ['23:00', '07:00'] })
+    expect(recommend({ limit: ['sites'] }).restrictions).toEqual({ web: true, sites: true, install: true, account: true })
     expect(recommend({ limit: ['sites'] }).reasons[0].why).toMatch(/Apple keeps its list of blocked sites under this filter/)
   })
   it('asks for preferences, never for behaviour or feelings', () => {
     expect(questions.map((q) => q.ask + q.note + q.options.join()).join()).not.toMatch(/wrong|hardest|usually|tried|stress|bored|alone\b|quit|porn|adult site/i)
   })
   it('gives something sensible when everything is skipped', () => {
-    expect(recommend({})).toMatchObject({ kind: 'iphone', days: 7, recovery: null, sites: [], restrictions: { web: true, install: true } })
+    expect(recommend({})).toMatchObject({ kind: 'iphone', days: 7, sites: [], restrictions: { web: true, install: true, account: true } })
   })
-  it('never gives the easy mode to someone who asked for the hard one', () => {
-    for (const person of ['no', '?', undefined]) {
-      expect(recommend({ person, firm: 'firm' })).toMatchObject({ recovery: null, strictClosed: true })
-      expect(recommend({ person, firm: 'firm' }, ['mac:27'])).toMatchObject({ recovery: null, strictClosed: true })
-      expect(recommend({ person, firm: 'firm' }, ['iphone:27'])).toMatchObject({ recovery: 'skip', restrictions: { install: true, account: true } })
-    }
-    expect(recommend({ person: 'no', firm: 'easy' }, ['iphone:27']).recovery).toBe('own')
-    expect(recommend({ person: 'yes', firm: 'firm' }, ['iphone:27']).recovery).toBe('partner')
+  it('never asks which weaker setup they would like', () => {
+    expect(questions).toHaveLength(6)
+    expect(JSON.stringify(questions) + JSON.stringify(recommend({}))).not.toMatch(/recovery|Standard|Accountability|Strict\b|trust/)
   })
   it('never scores or diagnoses anyone', () => {
     const all = JSON.stringify(questions) + JSON.stringify(recommend(Object.fromEntries(questions.map((q) => [q.key, q.many ? q.options.map((o) => o[0]) : q.options[0][0]]))))
     expect(all).not.toMatch(/addict|score|severity|sever|%|scientific|proven|dopamine|shame/i)
   })
+})
+it('starts a lockdown’s guide with a passcode that is no secret, and changes it at the end', () => {
+  for (const kind of ['iphone', 'ipad', 'mac'] as const) for (const os of ['27', '26'] as const) {
+    const steps = buildGuide({ kind, os, restrictions: all, rules: 3 }), old = buildGuide({ kind, os, restrictions: all, rules: 2 })
+    expect(steps[1].title).toBe('Set a temporary passcode: 1234'); expect(steps).toHaveLength(old.length)
+    expect(JSON.stringify(steps)).not.toMatch(/commitment/); expect(JSON.stringify(old)).not.toContain('1234')
+    expect(passcodePath({ kind, os, rules: 3 }).at(-1)).toBe('Change Screen Time Passcode')
+    expect(passcodePath({ kind, os, rules: 2 }).at(-1)).toBe('Lock Screen Time Settings')
+  }
 })
 it('drops the website list with the website filter', () => {
   expect(change({ web: true, sites: true, install: true }, 'web', false)).toEqual({ install: true })
@@ -176,6 +180,8 @@ it('seals a copy that opens with the public round, and with nothing else', async
   expect(round).toBe(beacon.round); expect(text).not.toContain('0407')
   const client = (b: object) => ({ options: { disableBeaconVerification: false, noCache: true }, chain: () => ({ baseUrl: '', info: async () => chain }), get: async () => b, latest: async () => b }) as never
   expect((await timelockDecrypt(text, client(beacon))).toString()).toBe('Your Screen Time passcode is 0407')
+  const both = await seal('0407', (chain.genesis_time + (beacon.round - 1) * chain.period) * 1000, 'Dx7-test')
+  expect(both.text).not.toContain('Dx7'); expect((await timelockDecrypt(both.text, client(beacon))).toString()).toBe('Your Screen Time passcode is 0407\nThe password of your second Apple Account is Dx7-test')
   const later = await seal('0407', Date.now() + 864e5)
   await expect(timelockDecrypt(later.text, client(beacon))).rejects.toThrow()
 }, 20_000)

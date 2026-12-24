@@ -21,11 +21,15 @@ export const currentUser = cache(async () => {
   return data.user
 })
 
-/** Where Strict can be chosen now, such as "iphone:27". Nowhere, if we cannot tell. */
-export async function strictOffers(): Promise<string[]> {
+/**
+ * Where a lockdown can be started now, such as "iphone:27". Nowhere, if we cannot tell. `modes` is
+ * true only while the earlier modes are switched back on, and `selling` when there is anything to buy.
+ */
+export const offers = cache(async () => {
   const { data } = await (await supabase()).rpc('ts_offers').then((r) => r, () => ({ data: null }))
-  return Array.isArray(data?.strict) ? data.strict : []
-}
+  const lockdown: string[] = Array.isArray(data?.lockdown) ? data.lockdown : [], modes = data?.modes === true
+  return { lockdown, modes, selling: modes || lockdown.length > 0 }
+})
 
 export async function requireOverview(next: string) {
   if (!(await currentUser())) redirect('/login?next=' + encodeURIComponent(next))

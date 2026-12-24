@@ -52,14 +52,14 @@ describe('Strict', () => {
     const u = await person('annual'); const { id } = await device(u)
     const ask = (x = {}) => code(api(u, 'configure', { id, ...strict, ...x }))
     const offers = () => call(null, 'select public.ts_offers()')
-    expect(await offers()).toEqual({ strict: ['iphone:27'] })
+    expect(await offers()).toMatchObject({ strict: ['iphone:27'] })
     expect(await ask({ os: '26' })).toBe('strict_closed')
     for (const [off, on] of [
       [() => setting('strict', 'off'), () => setting('strict', 'on')],
       [() => setting('strict_versions', ''), () => setting('strict_versions', 'iphone:27')],
       [() => setting('mail_from', ''), () => setting('mail_from', 'DETOXX <hello@example.test>')],
       [() => admin.query('delete from ts_private.operators'), () => admin.query('insert into ts_private.operators values ($1)', [operator])],
-    ] as const) { await off(); expect(await ask()).toBe('strict_closed'); expect(await offers()).toEqual({ strict: [] }); await on() }
+    ] as const) { await off(); expect(await ask()).toBe('strict_closed'); expect(await offers()).toMatchObject({ strict: [] }); await on() }
     // Refused means refused: nothing weaker was saved in its place.
     expect(await one(u, id)).toMatchObject({ status: 'draft', recovery: null })
     expect(await ask()).toBe('ok')

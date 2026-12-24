@@ -14,6 +14,7 @@ The repository, Supabase project, Vercel project and Stripe lookup keys keep the
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Trust boundaries, data, and how the passcode is made and kept |
 | [TEST_PLAN.md](TEST_PLAN.md) | Automated tests and the checks that need real Apple hardware |
 | [OPERATIONS.md](OPERATIONS.md) | Launch setup, support and emergencies |
+| [LAUNCH.md](LAUNCH.md) | What is left before customers can join, in order |
 | [IPHONE_TEST.md](IPHONE_TEST.md) | The checks only a person with a spare iPhone can do |
 | [META_AD_READINESS.md](META_AD_READINESS.md) | Meta's advertising rules, tracking risks, and what to do before paying for ads |
 | [SOCIAL_AND_AD_DRAFTS.md](SOCIAL_AND_AD_DRAFTS.md) | Unpublished page texts, posts and ads |

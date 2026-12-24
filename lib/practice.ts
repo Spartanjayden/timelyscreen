@@ -56,7 +56,7 @@ export function script(code: number[], useLetters: boolean, times: number) {
   let used: string[] = []
   return Array.from({ length: times }, () => weave(used = code.map((d, i) => cueApart(d, useLetters, used[i])), useLetters))
 }
-/** Two entries, then a third when the lock is going to be checked, as it is in Strict. */
+/** Two entries, then a third when the lock is going to be checked, as it is in every lockdown. */
 export function sample(useLetters: boolean, check = false) {
   const code = Array.from({ length: 4 }, () => rnd(10))
   return { passes: [...script(code, useLetters, 2), ...(check ? script(code, useLetters, 1) : [])], code: code.join('') }

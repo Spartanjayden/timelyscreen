@@ -16,6 +16,7 @@ const next: Partial<Record<Recovery, string>> = {
   own: 'At this point your device asks for an Apple Account. In the real one, you sign in with your own.',
   partner: 'At this point your device asks for an Apple Account. In the real one, hand it to the person you trust and look away.',
   skip: 'At this point your device asks for an Apple Account. In the real one, tap Cancel, then Skip.',
+  second: 'At this point your device asks for an Apple Account. In the real one, you look back at this screen, and add your second account.',
 }
 
 /** A made-up code, on a keypad in the page. Nothing here is sent anywhere, or can touch a device. */
@@ -33,7 +34,7 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, onDone, onOu
   const code = useRef('')
   const run = useRef(0)
   const ctx = useRef<AudioContext | null>(null)
-  const live = typeof part === 'number', check = recovery === 'skip'
+  const live = typeof part === 'number', check = recovery === 'skip' || recovery === 'second'
   useEffect(() => () => { run.current++; void ctx.current?.close() }, [])
 
   const tap = useCallback((k: string) => {
@@ -69,7 +70,7 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, onDone, onOu
       code.current = s.code
       let missed = 0
       for (const p of s.passes.keys()) {
-        if (p === 2) { setText(next.skip!); setCount((n) => n + 1); const said = play('skip'); setPart('between'); await wait(said + 0.5); if (!mine()) return }
+        if (p === 2) { setText(next[recovery!]!); setCount((n) => n + 1); const said = play(recovery === 'skip' ? 'skip' : 'done'); setPart('between'); await wait(said + 0.5); if (!mine()) return }
         setPart((p + 1) as Part)
         setText(['Listen, then tap.', 'Now enter it a second time, with new instructions.', 'Once more, to check the lock.'][p])
         const intro = play(['first', 'second', 'proof'][p])

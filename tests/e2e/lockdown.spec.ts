@@ -1,0 +1,201 @@
+import { expect, test, type Page } from '@playwright/test'
+import { db, endNow, hearPasscode, listen, member, password as login, readCode, signIn, skipTo, walkGuide } from './helpers'
+import { inspect } from './inspect'
+
+// What a new customer gets. lockdown.before.ts opens one version, in the local database only.
+const later = (id: string, hours = 12) => db.query(`update ts_private.devices set started_at = started_at - $2 * interval '1 hour', unlock_at = unlock_at - $2 * interval '1 hour' where id = $1`, [id, hours])
+const old = /\bStandard\b|Accountability|\bStrict\b|\bMode\b/
+
+async function start(page: Page, length?: string) {
+  await page.goto('/devices/new')
+  await page.getByLabel(/^Name/).fill('My iPhone')
+  await expect(page.getByText('You’ll create a second Apple Account.')).toBeVisible()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'What do you want to block on My iPhone?' })).toBeVisible()
+  const id = page.url().split('/').pop()!, next = page.getByRole('button', { name: 'Continue' })
+  await expect(page.getByRole('checkbox', { name: /Apple Account/ })).toBeDisabled()
+  await expect(page.getByRole('checkbox', { name: /Apple Account/ })).toBeChecked()
+  await next.click()
+  if (length) await page.getByRole('button', { name: length, exact: true }).click()
+  await next.click()
+  await expect(page.getByText('We store your passcode and the second account’s password')).toBeVisible()
+  await page.getByRole('checkbox', { name: /This is my own device/ }).check()
+  await page.getByRole('button', { name: 'Start setting up' }).click()
+  await expect(page.getByRole('heading', { name: /second Apple Account/ })).toBeVisible()
+  return id
+}
+async function account(page: Page) {
+  await page.getByRole('button', { name: 'Show the password' }).click()
+  const secret = (await page.getByTestId('password').textContent())!
+  for (const box of await page.locator('.options input[type=checkbox]').all()) await box.check()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  return secret
+}
+async function check(page: Page) {
+  await page.getByRole('button', { name: /My iPhone|iPhone accepted it/ }).click()
+  await page.getByRole('button', { name: 'Check the lock' }).click()
+  await page.getByText('20 seconds', { exact: true }).click()
+  const reply = page.waitForResponse('**/proof?*')
+  await page.getByRole('button', { name: /Start the 20 second/ }).click()
+  const r = await reply, heard = listen(await r.body(), r.headers(), false, true)
+  await skipTo(page, 1)
+  await page.getByRole('button', { name: 'Yes, it opened' }).click()
+  await expect(page.getByRole('heading', { name: 'Save your spare' })).toBeVisible()
+  return heard.code
+}
+async function activate(page: Page) {
+  const file = page.waitForEvent('download')
+  await page.getByRole('link', { name: 'Download the sealed file' }).click(); await file
+  await expect(page.getByRole('heading', { name: 'Final checks' })).toBeVisible()
+  const go = page.getByRole('button', { name: 'Activate lockdown' })
+  await expect(go).toBeDisabled()
+  for (const box of await page.locator('.options input[type=checkbox]').all()) await box.check()
+  await go.click()
+  await expect(page.getByRole('heading', { name: 'Your lockdown is active' })).toBeVisible()
+}
+const setUp = async (page: Page) => {
+  await member(page); const id = await start(page), secret = await account(page)
+  await walkGuide(page)
+  return { id, secret }
+}
+
+test('a version that is not open says so, next to one that is', async ({ page }) => {
+  await page.goto('/pricing')
+  await expect(page.getByText('lockdowns work on iPhone (iOS 27 or later)')).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Choose / }).first()).toBeVisible()
+  await member(page); await page.goto('/devices/new')
+  await expect(page.getByText('Not available yet.')).toHaveCount(0)
+  await page.getByText('26 or earlier', { exact: true }).click()
+  await expect(page.getByText('Not available yet.')).toBeVisible(); await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+  await page.getByText('27 or later', { exact: true }).click(); await page.getByText('Mac', { exact: true }).click()
+  await expect(page.getByText('We can’t lock a Mac on version 27 or later yet.')).toBeVisible()
+})
+test('no public page offers the earlier modes', async ({ page }) => {
+  for (const p of ['/', '/start', '/pricing', '/support', '/privacy', '/terms', '/guides', '/guides/recovery', '/guides/limits', '/guides/first-days', '/guides/ending']) {
+    await page.goto(p); expect(await page.locator('main').innerText(), p).not.toMatch(old)
+  }
+})
+test('one person sets it up, cannot undo it at 2 AM, and gets everything back', async ({ page, browser }) => {
+  test.setTimeout(300_000)
+  const urls: string[] = [], logs: string[] = [], bodies: string[] = []
+  page.on('request', (r) => urls.push(r.url())); page.on('console', (m) => logs.push(m.text()))
+  const email = await member(page)
+  await page.goto('/start'); await page.getByRole('button', { name: 'Start' }).click()
+  for (const pick of ['Adult content', 'Reddit', 'iPhone', 'Overnight', 'Stopping new apps', 'A month']) { await page.locator('.option', { hasText: pick }).first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
+  expect(await page.locator('main').innerText()).not.toMatch(old)
+  await page.getByRole('button', { name: 'Use this setup' }).click()
+  await expect(page).toHaveURL('/devices/new')
+  let shown = ''
+  const id = await start(page)
+  const secret = await test.step('the second account comes first, with a password from us', async () => {
+    await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
+    await inspect(page, 'lockdown-account')
+    await page.getByRole('button', { name: 'Show the password' }).click()
+    shown = (await page.getByTestId('password').textContent())!
+    expect(shown).toMatch(/^Dx7(-[b-z2-9]{4}){4}$/)
+    await page.reload()
+    const again = await account(page); expect(again).toBe(shown)
+    return again
+  })
+  const steps = await walkGuide(page)
+  expect(steps).toEqual(expect.arrayContaining(['Set a temporary passcode: 1234', 'Set Installing Apps to Blocked', 'Set Account Changes to Don’t Allow']))
+  const heard = await test.step('the voice replaces the temporary passcode', async () => {
+    await page.getByRole('button', { name: 'Play test sound' }).click()
+    await page.reload()
+    return hearPasscode(page, { title: /Add your second Apple Account/ })
+  })
+  await test.step('the password is there for the recovery step, then the lock is proved', async () => {
+    await expect(page.getByTestId('password')).toHaveCount(0)
+    await page.getByRole('button', { name: 'Show the password' }).click()
+    await expect(page.getByTestId('password')).toHaveText(secret)
+    await inspect(page, 'lockdown-recovery')
+    expect(await check(page)).toBe(heard.code)
+    await inspect(page, 'lockdown-spare')
+    const text = await page.evaluate(async (i) => (await fetch(`/api/devices/${i}/sealed`)).text(), id)
+    expect(text).not.toContain(secret); expect(text).not.toContain(heard.code)
+    await page.reload(); await inspect(page, 'lockdown-final')
+    for (const box of await page.locator('.options input[type=checkbox]').all()) await box.check()
+    await page.getByRole('button', { name: 'Activate lockdown' }).click()
+    await expect(page.getByRole('heading', { name: 'Your lockdown is active' })).toBeVisible()
+    await inspect(page, 'lockdown-active')
+  })
+  await later(id)
+  page.on('response', async (r) => { bodies.push(await r.text().catch(() => '')) })
+  await test.step('2 AM: nothing here gives it back', async () => {
+    await page.reload(); await page.goto('/dashboard'); await inspect(page, 'lockdown-dashboard'); expect(await page.locator('main').innerText()).not.toMatch(old)
+    await page.goto('/devices/' + id); expect(await page.locator('main').innerText()).not.toMatch(old)
+    const other = await (await browser.newContext()).newPage()
+    await signIn(other, email); await other.getByRole('link', { name: 'My iPhone', exact: true }).click()
+    await expect(other.getByRole('heading', { name: 'Your lockdown is active' })).toBeVisible(); await other.close()
+    const key = { apikey: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', 'content-type': 'application/json' }
+    const auth = await (await fetch('http://127.0.0.1:54321/auth/v1/token?grant_type=password', { method: 'POST', headers: key, body: JSON.stringify({ email, password: login }) })).json()
+    const ask = async (op: string, args = {}) => (await (await fetch('http://127.0.0.1:54321/rest/v1/rpc/ts_api', { method: 'POST', headers: { ...key, authorization: 'Bearer ' + auth.access_token }, body: JSON.stringify({ op, args: { id, ...args } }) })).json()).hint
+    expect(await ask('reveal')).toBe('still_locked')
+    for (const [op, args] of [['account', {}], ['account_ready', { confirmed: true }], ['setup_wrong', {}], ['change_mind', {}], ['emergency', { reason: 'fault', note: 'Something is broken' }], ['proof', {}], ['issue', { voice: '2' }], ['interrupted', {}], ['resolve', { answer: 'show' }], ['extend', { days: 1 }], ['complete', { confirmed: true }], ['restart', {}], ['remove', { confirmed: true }], ['delete_account', {}]] as const)
+      expect([op, await ask(op, args)]).toEqual([op, expect.stringMatching(/./)])
+  })
+  await test.step('the one way to stop takes three days, and can be cancelled', async () => {
+    await page.getByText('Get help or stop early').click()
+    await page.getByText('I’ve changed my mind').click(); await inspect(page, 'lockdown-stop')
+    await page.getByRole('button', { name: 'Start the three day wait' }).click()
+    await expect(page.getByRole('heading', { name: 'You asked to stop early' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /open my passcode/ })).toHaveCount(0)
+    await page.getByText('Something is wrong').click(); await page.getByText('Work or travel').click()
+    await page.getByLabel(/Tell us in a sentence/).fill('My bank app is blocked')
+    await page.getByRole('button', { name: 'Ask a person to look' }).click()
+    await expect(page.getByRole('heading', { name: 'A person will read your request' })).toBeVisible(); await inspect(page, 'lockdown-urgent')
+    await page.getByRole('button', { name: 'Cancel and keep going' }).click()
+    await expect(page.getByText('Get help or stop early')).toBeVisible()
+  })
+  await db.query(`update ts_private.entitlements set status = 'canceled', period_end = now() - interval '1 day' where user_id = (select id from auth.users where email = $1)`, [email])
+  await test.step('nothing leaked while it ran', async () => {
+    expect(bodies.length).toBeGreaterThan(0)
+    expect(bodies.some((b) => b.includes(secret))).toBe(false)
+    for (const list of [urls, logs]) expect(list.some((x) => x.includes(secret))).toBe(false)
+    expect(await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie]))).not.toContain(secret)
+  })
+  await test.step('on the date both come back, without a plan', async () => {
+    await endNow(id); await page.reload()
+    await expect(page.getByRole('heading', { name: 'Your lockdown is complete' })).toBeVisible(); await inspect(page, 'lockdown-ended')
+    await page.getByRole('button', { name: 'Get my passcode' }).click()
+    expect(await readCode(page)).toBe(heard.code)
+    await expect(page.getByTestId('password')).toHaveText(secret); await inspect(page, 'lockdown-revealed')
+  })
+})
+test('stopping halfway asks about 1234, and nothing is lost', async ({ page }) => {
+  test.setTimeout(240_000)
+  const { id, secret } = await setUp(page)
+  const one = await hearPasscode(page, { finish: false })
+  await page.getByRole('button', { name: 'I made a mistake' }).click()
+  await expect(page.getByText('Does 1234 still open it?')).toBeVisible(); await inspect(page, 'lockdown-interrupted')
+  await page.getByText('Yes', { exact: true }).click(); await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your sound' })).toBeVisible()
+  const two = await hearPasscode(page, { title: /Add your second Apple Account/ })
+  expect(two.code).not.toBe(one.code); expect(await check(page)).toBe(two.code)
+  await page.getByRole('button', { name: 'Something is not right' }).click()
+  await page.getByText('I am not sure, or I want to stop').click()
+  await page.getByRole('button', { name: 'Show my passcode' }).click()
+  await expect(page.getByText('No lockdown has started.')).toBeVisible()
+  expect(await readCode(page)).toBe(two.code); await expect(page.getByTestId('password')).toHaveText(secret)
+  // Starting again: the account exists already, so they change its password instead of making another.
+  await page.getByRole('checkbox', { name: /The passcode is off/ }).check(); await page.getByRole('button', { name: 'Finish' }).click()
+  await page.getByRole('checkbox', { name: /I no longer need/ }).check(); await page.getByRole('button', { name: 'Start a new lockdown' }).click()
+  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('checkbox', { name: /This is my own device/ }).check(); await page.getByRole('button', { name: 'Start setting up' }).click()
+  await page.getByRole('button', { name: 'Show the password' }).click()
+  await expect(page.getByRole('heading', { name: 'Use your second Apple Account again' })).toBeVisible()
+  await expect(page.getByTestId('password')).not.toHaveText(secret); await expect(page.getByText(secret)).toBeVisible()
+  expect(page.url()).toContain(id)
+})
+test('keeping going stops where the saved file opens', async ({ page }) => {
+  test.setTimeout(240_000)
+  const { id } = await setUp(page)
+  await hearPasscode(page, { title: /Add your second Apple Account/ }); await check(page); await activate(page)
+  await endNow(id); await page.reload()
+  await page.getByRole('button', { name: 'Extend my lockdown' }).click()
+  await expect(page.getByText(/You can add up to \d+ days, because your sealed file opens after that/)).toBeVisible()
+  await expect(page.getByRole('button', { name: '30 days', exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: '1 day', exact: true }).click()
+  await page.getByRole('button', { name: 'Extend by 1 day' }).click()
+  await expect(page.getByRole('heading', { name: 'Your lockdown is active' })).toBeVisible()
+})

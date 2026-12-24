@@ -4,7 +4,7 @@ export const brand = {
   line: 'Lose the passcode.',
   preview: 'DETOXX. Set the limit. Lose the passcode.',
   title: 'DETOXX | Screen Time Limits That Stick',
-  description: 'Block distracting websites, limit apps and keep your Screen Time commitments with a randomized passcode. Nothing to install.',
+  description: 'Block distracting websites, limit apps and protect your Screen Time settings with a randomized passcode. Nothing to install.',
 } as const
 
 /** The four letters, drawn from Archivo (SIL Open Font License), on a 100-unit cap height. */

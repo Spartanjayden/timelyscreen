@@ -42,11 +42,11 @@ DETOXX uses the settings already on your iPhone, iPad and Mac. No app, no profil
 4. Easy to set. Harder to undo.
 5. A Screen Time code you didn't pick
 
-Hold 2 and 4 until test B is done, or show them only with text that explains the modes.
+Hold 2 and 4 until the results in IPHONE_TEST.md are filled in and a version is open.
 
 ## Five primary texts
 1. Screen Time limits are easy to undo when you know the code. DETOXX has you set one you didn't choose, then holds it until your date. Nothing to install. Try the demo free.
-2. Block the sites. Cap the apps. Close the phone at eleven. DETOXX walks you through Apple's own settings, then keeps the passcode until the date you pick. You choose how firm it is, and we show how each option can be undone.
+2. Block the sites. Cap the apps. Close the phone at eleven. DETOXX walks you through Apple's own settings, then keeps the passcode until the date you pick. Stopping early means asking and waiting three days. We list what it can’t stop.
 3. No app. No profile. No access to your screen. Just the Screen Time settings you already have, and a passcode that somebody else holds.
 4. Four sums, a few wrong turns, one passcode. The DETOXX demo takes about two minutes and asks for no account. See how much of the code you remember.
 5. Limits for social media, distracting websites, adult content and late nights, using what is built into iPhone, iPad and Mac. No blocker stops everything, and we list what ours can't do. From $10 a month, billed yearly.

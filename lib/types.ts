@@ -3,7 +3,7 @@ export type Status =
   | 'recovery_required' | 'active' | 'extended' | 'expired' | 'revealed' | 'completed'
 export type Kind = 'iphone' | 'ipad' | 'mac'
 export type Os = '27' | '26'
-export type Recovery = 'own' | 'partner' | 'solo' | 'skip'
+export type Recovery = 'own' | 'partner' | 'solo' | 'skip' | 'second'
 /** What the customer chose to restrict. Website addresses are never sent to the server. */
 export type Restrictions = {
   web?: boolean
@@ -34,12 +34,19 @@ export type Device = {
   hasShare: boolean
   sealedUntil: string | null
   /** Everything below is missing until the newest migration has run. */
-  rules?: 1 | 2
+  rules?: 1 | 2 | 3
+  /** The second Apple Account, in a lockdown. Its password is never part of this. */
+  hasAccount?: boolean
+  accountReady?: boolean
+  /** Whether the passcode and password read back, asked just before a lockdown starts. */
+  held?: boolean | null
+  /** Days that can be added before the sealed file opens. */
+  canAdd?: number | null
   provedAt?: string | null
   proofs?: number
   spareSaved?: boolean
   exits?: { fixUntil: string | null; mindFrom: string | null; endsFirst: boolean; helpOpensAlone: boolean } | null
-  emergency: { stage: 'confirm' | 'waiting' | 'open' | 'review'; kind?: 'help' | 'mind'; requestedAt?: string; releaseAt?: string; closesAt?: string } | null
+  emergency: { stage: 'confirm' | 'waiting' | 'open' | 'review'; kind?: 'help' | 'mind' | 'stop'; urgent?: boolean; requestedAt?: string; releaseAt?: string; closesAt?: string } | null
 }
 export type Account = {
   plan: PlanId | null
@@ -54,8 +61,8 @@ export type Account = {
 export type PlanId = 'monthly' | 'semiannual' | 'annual' | 'lifetime'
 export type Past = { id: string; device: string; kind: Kind; startedAt: string; endsAt: string; days: number; doneDays: number; extensions: number; endedEarlyAt: string | null }
 export type Ticket = { id: string; reference: string; topic: string; status: 'open' | 'answered' | 'closed'; createdAt: string; updatedAt: string; events: { at: string; author: 'customer' | 'team'; body: string }[] }
-export type Overview = { now: string; account: Account; devices: Device[]; history?: Past[]; practiced?: boolean; mail?: boolean; soloLock?: boolean; strict?: string[]; strictFirst?: boolean; operator?: boolean }
-export type Code = { code: string; earlier: string[]; share?: string | null }
+export type Overview = { now: string; account: Account; devices: Device[]; history?: Past[]; practiced?: boolean; mail?: boolean; soloLock?: boolean; strict?: string[]; strictFirst?: boolean; lockdown?: string[]; lockdownFirst?: boolean; modes?: boolean; operator?: boolean }
+export type Code = { code: string; earlier: string[]; share?: string | null; account?: string; earlierAccounts?: string[] }
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; code: string; message: string }
 
 export const kindName: Record<Kind, string> = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac' }

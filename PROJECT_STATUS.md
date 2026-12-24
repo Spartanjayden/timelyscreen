@@ -2,31 +2,31 @@
 
 Updated December 24, 2026.
 
-**DETOXX is live at https://timelyscreen.vercel.app, but strangers cannot join yet**, because no email provider is connected. Checkout is closed.
+**The lockdown is built and tested on the development branch, and waits for approval. The live site still shows the version before it. Strangers cannot join either yet**, because no email provider is connected. What is left, in order: LAUNCH.md.
 
 | | State |
 | --- | --- |
-| Branch | `claude/ecstatic-shannon-e7bm2z` |
-| Live site and database | Released December 24, 2026, and checked with a test account that has since been deleted |
-| Tested on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
-| Tested on an iPhone | **No** |
+| Development branch | `claude/ecstatic-shannon-e7bm2z`. One lockdown, below |
+| Live site and database | https://timelyscreen.vercel.app, released December 24, 2026, with the three earlier modes |
+| Tested by us on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
+| Tested on an iPhone | The owner reports that everything passed. The versions and Apple's waiting time in round 2 are not written down yet, so every version is still closed |
 
-## Phase 3: a commitment that holds at 2 AM
-**Can someone alone lock this for 30 days, keep their Apple Account, and not undo it in 30 seconds? On our side, yes. On Apple's side, nobody knows yet.** If someone skips Apple's recovery step while signed in, can their own Apple Account still reset the code? Sources disagree, so IPHONE_TEST.md test B has to answer it.
+## Phase 5: one lockdown
+**Can someone alone, who knows their own Apple password, lock this at 1 PM and not undo it at 2 AM? On our side, yes. On Apple's, it depends on round 2 of IPHONE_TEST.md:** how long Apple makes them wait to reset the second account's password with their own phone.
 
-- **Three modes:** Standard (own Apple Account, easy to undo), Accountability (a trusted person) and Strict (recovery skipped). Each says how it can be undone, before payment.
-- **Strict is built and switched off.** Someone who asks for it is told so and chooses for themselves. They are never given Standard instead.
-- **Three ways out:** first hour for a setup mistake, 72 hours for a change of mind, and a person for a real problem. Commitments that already exist keep their old terms.
-- **Voice:** the last two digits no longer come back to back, and it carries on through Apple's recovery screen. Whether people really forget the code is untested. `/voice-test` is ready for about 12 people.
-- **In production** since December 24, 2026, with Strict off.
+- **One product.** No modes. Everyone gets a random passcode by voice, a second Apple Account for recovery, a lock check, a sealed file, and a date that the server keeps.
+- **We hold the second account's password,** encrypted. It is shown at two setup steps, then only with the passcode. We never ask for the everyday one.
+- **One way to stop early:** ask, and wait 72 hours. A person can open it sooner for a real problem. Nothing opens by itself after 24 hours any more, so **someone has to read urgent requests every day**.
+- **The saved file no longer undercuts an extension.** A lockdown can only be extended up to the day its file opens.
+- **Closed by default.** Each device type and version opens in `settings.lockdown`. Until then we say so before payment, and offer nothing weaker.
+- **Earlier commitments** keep their terms, screens and ways out.
 
 ## Phase 4: DETOXX
 - **New name and position:** DETOXX, digital self-control software for websites, apps, social media and late nights. Same design, same lock.
 - **Setup questions** now ask about preferences: what, when, how long, how firmly.
 - **Every public page** has its own title, description and link preview.
-- **No tracking was added.** META_AD_READINESS.md explains why it should stay that way.
+- **Meta measurement is built and off.** The owner asked for the pixel and the Conversions API on December 24, 2026, after our advice against them. It covers visits, sign-ups, checkouts and purchases, never anything about setup or a lockdown. It has only met a stand-in. META_AD_READINESS.md has the details.
 - **Drafts** for the Facebook Page, Instagram and ads are in SOCIAL_AND_AD_DRAFTS.md. Nothing is published.
-- **Still to do:** the new emails need `scripts/configure-production.mjs` and an email provider. The `mail_from` name is in OPERATIONS.md.
 
 ## Built
 Brand, homepage, setup questions, guide, practice, dashboard, support desk, emergency requests, sealed copy, and all eleven audit issues except real email delivery. FEATURE_PARITY.md has the evidence for each.
@@ -36,36 +36,21 @@ The split password was built, never offered, and is now withdrawn.
 ## Test results, December 24, 2026
 | Suite | Result |
 | --- | --- |
-| Unit | 27 passed |
-| Database | 82 passed |
-| Browser, Chromium | 54 passed. |
-| Browser, Firefox | 53 passed |
-| Browser, desktop WebKit | 53 passed, four of them only on a retry. This Linux build crashes or loses sound at times, so listen for it on the iPhone |
-| The version before this one, on the new database | 45 passed, so the migration could go in first |
+| Unit | 28 passed |
+| Database | 101 passed |
+| Browser: Chromium, Firefox and desktop WebKit | 59 passed in each, for accounts, payment, the earlier modes and Meta events |
+| Browser: the lockdown | 5 passed in each. The page that says nothing is open yet: Chromium only |
+| The live version, on the new database | 54 passed, so the migration can go in first |
 
-Three more run only with Supabase's default emails, and are skipped in each browser run. Stripe is a stand-in in all of these.
+Found and fixed on the way: a homepage line that ran off small phones, and Meta's cookie surviving a “no” in WebKit. Once anyone has a lockdown, the site cannot go back to the version before it (OPERATIONS.md).
 
-## Seen as a visitor from an ad
-- **Works:** the idea is clear from the first screen, the demo can be tried without an account, and prices and limits are plain.
-- **Holds people back:** nobody can sign up yet, there is no proof from real customers, there is no trial, and setup needs about 20 minutes and ideally a second screen.
-- **Do not buy ads** until email, checkout and the iPhone test are done. The full list is in META_AD_READINESS.md.
-
-## Only the owner can do these
-| What | Why it matters | How long |
-| --- | --- | --- |
-| **Spare iPhone, test B** (IPHONE_TEST.md) | Decides whether Strict can exist | 20 minutes |
-| About 12 people for `/voice-test` | Before we say that the code is hard to remember | 13 minutes each |
-| Domain and email provider | Nobody new can join without them | An hour, plus waiting for DNS |
-| Backups: a paid Supabase plan | Losing the database would mean losing customers' codes. Needed before the first real customer | Minutes |
-| Stripe test key | Checkout has only met a stand-in | Minutes |
-| Stripe's written approval | Their rules restrict adult content and do not mention tools for blocking it | Days |
-| Test Supabase project (free) | Previews have accounts switched off until then | A yes |
-| Support inbox, legal and trademark review | Terms and launch | Varies |
+Three more browser tests run only with Supabase's default emails, and are skipped here. Stripe and Meta are stand-ins in all of these.
 
 ## Known gaps
-- Every Screen Time path is written from Apple's pages and has not been checked on a device.
-- “About 20 minutes” for setup is an estimate.
+- Every Screen Time path is written from Apple's pages. We have not seen the phones' screens, so IPHONE_TEST.md asks for any that differ.
+- Someone determined can remember the code, record the voice, save the password, use another device or erase this one.
+- That the lock opened, and that the second account was entered, are the customer's word. We cannot see the device.
+- Apple may refuse a second account or a reused phone number, and does not publish its limits.
+- “About 20 minutes” for setup is an estimate, made before the second account was added.
+- Whether people forget the code is untested. `/voice-test` is ready for about 12 people.
 - Spoken instructions are English only, and there is no visual alternative. A helper route exists.
-- In Strict, that the lock opened and that recovery was skipped are the customer's word. We cannot see the device.
-- Someone can lie about a problem and be out after 24 hours, once per commitment. The alternative is a real emergency that waits for us to wake up.
-- Opal and Fortify could not be viewed.

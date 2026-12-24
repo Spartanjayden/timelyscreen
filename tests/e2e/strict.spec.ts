@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { addDevice, choose, db, endNow, hearPasscode, listen, member, password, readCode, signIn, skipTo, startCommitment, walkGuide } from './helpers'
 
 // Strict stays off until an iPhone has shown that it holds, so it is opened here for one device type,
@@ -13,19 +13,8 @@ test.afterAll(() => db.query(real))
 
 /** A commitment made twelve hours ago: decided at 2 PM, regretted at 2 AM. */
 const later = (id: string, hours = 12) => db.query(`update ts_private.devices set started_at = started_at - $2 * interval '1 hour', unlock_at = unlock_at - $2 * interval '1 hour' where id = $1`, [id, hours])
-const answers = async (page: Page) => {
-  await page.goto('/start'); await page.getByRole('button', { name: 'Start' }).click()
-  for (const pick of ['Adult content', 'Reddit', 'iPhone', 'Overnight', 'Stopping changes', 'A month', 'As hard as possible', 'I’d rather do this on my own']) {
-    await page.locator('.option', { hasText: pick }).first().click(); await page.getByRole('button', { name: 'Continue' }).click()
-  }
-  await expect(page.getByRole('heading', { name: 'Here’s your setup.' })).toBeVisible()
-}
 
-test('while Strict is closed, buyers are told before they pay, and nobody is given Standard instead', async ({ page }) => {
-  await page.goto('/pricing')
-  await expect(page.getByText('A strict mode for people doing this alone isn’t ready.')).toBeVisible()
-  await answers(page)
-  await expect(page.getByText('We can’t offer that yet.')).toBeVisible()
+test('while Strict is closed, nobody is given Standard instead', async ({ page }) => {
   await member(page)
   await addDevice(page, 'My iPhone')
   for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Continue' }).click()
@@ -37,15 +26,12 @@ test('while Strict is closed, buyers are told before they pay, and nobody is giv
 test('someone alone who wants it as hard as possible gets Strict, and it can’t be undone at 2 AM', async ({ page, browser }) => {
   test.setTimeout(240_000)
   await open()
-  await answers(page)
-  await expect(page.getByRole('radio', { name: 'Strict' })).toBeChecked()
-  await page.getByRole('button', { name: 'Use this setup' }).click()
   const email = await member(page)
   const id = await addDevice(page, 'My iPhone')
   await test.step('every change that Strict makes is said out loud', async () => {
     const next = page.getByRole('button', { name: 'Continue' })
-    await next.click(); await next.click()
-    await expect(page.getByRole('radio', { name: 'Strict' })).toBeChecked()
+    await next.click(); await page.getByRole('button', { name: '30 days', exact: true }).click(); await next.click()
+    await page.getByRole('radio', { name: 'Strict' }).check()
     await expect(page.getByText('yours is now 7 days instead of 30 days')).toBeVisible()
     await next.click()
     await expect(page.getByText('Wait three days, erase the device, or use another one.')).toBeVisible()

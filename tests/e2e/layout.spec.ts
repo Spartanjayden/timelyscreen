@@ -1,28 +1,7 @@
-import AxeBuilder from '@axe-core/playwright'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { addDevice, db, member, passPractice } from './helpers'
+import { inspect } from './inspect'
 
-// Every screen at phone, tablet and laptop sizes: nothing overflows, and no accessibility faults.
-// Set SHOTS to a folder to keep a picture of each.
-const sizes = [['320', 320, 640], ['375', 375, 667], ['390', 390, 844], ['430', 430, 932], ['768', 768, 1024], ['1024', 1024, 768], ['1440', 1440, 900], ['1920', 1920, 1080]] as const
-async function inspect(page: Page, name: string) {
-  for (const [size, width, height] of sizes) {
-    await page.setViewportSize({ width, height })
-    const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(wide, `${name} overflows at ${size}`).toBeLessThanOrEqual(0)
-    if (process.env.SHOTS && (width === 390 || width === 1440)) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${size}.png`, fullPage: true })
-  }
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 })
-    // A resize can slide a button out from under the pointer. Its fade starts a frame later, so redraw, then wait it out.
-    await page.evaluate(async () => {
-      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
-      await Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition && /color/.test(a.transitionProperty)).map((a) => a.finished))
-    })
-    const { violations } = await new AxeBuilder({ page }).analyze()
-    expect(violations.map((v) => `${name} at ${width}: ${v.id} ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
-  }
-}
 test('public pages', async ({ page }) => {
   for (const p of ['/', '/start', '/pricing', '/login', '/signup', '/signup?sent=a@example.test', '/forgot', '/reset', '/demo', '/voice-test', '/guides', '/guides/recovery', '/guides/limits', '/guides/first-days', '/guides/social-sites', '/guides/more-help', '/support', '/terms', '/privacy', '/nothing-here']) {
     await page.goto(p)
@@ -101,6 +80,6 @@ test('requests, payment trouble, support and the split password', async ({ page 
 })
 test('the assessment, step by step', async ({ page }) => {
   await page.goto('/start'); await page.getByRole('button', { name: 'Start' }).click()
-  for (let i = 1; i <= 8; i++) { if (i === 1 || i === 8) await inspect(page, 'start-' + i); await page.locator('.option').first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
+  for (let i = 1; i <= 6; i++) { if (i === 1 || i === 6) await inspect(page, 'start-' + i); await page.locator('.option').first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
   await inspect(page, 'start-result')
 })

@@ -1,4 +1,11 @@
 const dev = process.env.NODE_ENV === 'development'
+// Meta's script may load on three public pages, and only when measurement is switched on. See lib/meta.ts.
+const meta = Boolean(process.env.META_PIXEL_ID)
+const policy = (ads) => ({ key: 'Content-Security-Policy', value: [
+  "default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}${ads ? ' https://connect.facebook.net' : ''}`, "style-src 'self' 'unsafe-inline'",
+  `img-src 'self' data:${ads ? ' https://www.facebook.com' : ''}`, "font-src 'self'", `connect-src 'self'${ads ? ' https://www.facebook.com https://connect.facebook.net' : ''}`, "media-src 'self' blob:", "object-src 'none'",
+  "base-uri 'self'", "form-action 'self' https://checkout.stripe.com https://billing.stripe.com", "frame-ancestors 'none'",
+].join('; ') })
 export default {
   poweredByHeader: false,
   devIndicators: false,
@@ -9,15 +16,11 @@ export default {
     return [{
       source: '/:path*',
       headers: [
-        { key: 'Content-Security-Policy', value: [
-          "default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}`, "style-src 'self' 'unsafe-inline'",
-          "img-src 'self' data:", "font-src 'self'", "connect-src 'self'", "media-src 'self' blob:", "object-src 'none'",
-          "base-uri 'self'", "form-action 'self' https://checkout.stripe.com https://billing.stripe.com", "frame-ancestors 'none'",
-        ].join('; ') },
+        policy(false),
         { key: 'X-Content-Type-Options', value: 'nosniff' },
         { key: 'Referrer-Policy', value: 'same-origin' },
         { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
       ],
-    }]
+    }, ...(meta ? ['/', '/pricing', '/demo'].map((source) => ({ source, headers: [policy(true)] })) : [])]
   },
 }

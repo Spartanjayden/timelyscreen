@@ -3,8 +3,8 @@ import { useActionState, useEffect, useId, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { FormState } from '@/lib/actions'
 
-type Props = { action: (s: FormState, f: FormData) => Promise<FormState>; label: string; hidden?: Record<string, string>; email?: string | true; danger?: boolean; alt?: boolean; children?: React.ReactNode }
-export function ActionForm({ action, label, hidden = {}, email, danger, alt, children }: Props) {
+type Props = { action: (s: FormState, f: FormData) => Promise<FormState>; label: string; hidden?: Record<string, string>; email?: string | true; danger?: boolean; alt?: boolean; off?: boolean; children?: React.ReactNode }
+export function ActionForm({ action, label, hidden = {}, email, danger, alt, off, children }: Props) {
   const [s, run, pending] = useActionState(action, {})
   return (
     <form action={run} className="stack">
@@ -13,7 +13,7 @@ export function ActionForm({ action, label, hidden = {}, email, danger, alt, chi
       {children}
       <div role="alert">{s.error && <p className="note bad">{s.error}</p>}</div>
       <div role="status">{s.notice && <p className="note">{s.notice}</p>}</div>
-      <div><button className={'btn' + (danger ? ' danger' : alt ? ' alt' : '')} disabled={pending}>{pending ? 'One moment…' : label}</button></div>
+      <div><button className={'btn' + (danger ? ' danger' : alt ? ' alt' : '')} disabled={pending || off}>{pending ? 'One moment…' : label}</button></div>
     </form>
   )
 }

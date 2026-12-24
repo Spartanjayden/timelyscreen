@@ -21,7 +21,7 @@ export function typed(cues: string[]) {
   return cues.reduce((s, c) => (c === 'x' ? s.slice(0, -1) : s + answer(c)), '')
 }
 /** Nobody can open the result before `opens`: not the customer, and not us. */
-export async function seal(code: string, opens: number) {
+export async function seal(code: string, opens: number, account?: string | null) {
   const round = roundAt(opens, chain)
-  return { round, text: await timelockEncrypt(round, Buffer.from('Your Screen Time passcode is ' + code), offline) }
+  return { round, text: await timelockEncrypt(round, Buffer.from('Your Screen Time passcode is ' + code + (account ? '\nThe password of your second Apple Account is ' + account : '')), offline) }
 }

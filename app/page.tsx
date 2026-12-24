@@ -1,3 +1,4 @@
+import { Ads } from '@/components/ads'
 import type { Metadata } from 'next'
 import './home.css'
 import { Keys } from '@/components/keys'
@@ -23,10 +24,10 @@ const night = [
 ]
 const steps = [
   ['Pick what goes', 'Adult content, social media, certain sites, late nights. Your time, your rules.'],
-  ['Pick your date', 'One day to one year. If it’s your first time, go short. Then choose how hard it should be to undo. We show you how each mode can be.'],
-  ['Set it up on your iPhone', 'One screen at a time, with a picture of what to tap. It’s all in Apple’s own settings.'],
+  ['Pick your date', 'Your first lockdown is a week at most. After that, up to a year.'],
+  ['Set it up on your iPhone', 'One screen at a time, with a picture of what to tap. It’s all in Apple’s own settings. You also make a second Apple Account, so that your everyday one can’t reset the lock.'],
   ['Enter a code by ear', 'A voice gives you sums, letters and digits you delete again. Four digits stay. You were too busy to notice which.'],
-  ['We hold the code', 'Encrypted, on a timer you can’t shorten from your phone at 1 AM.'],
+  ['We hold the code', 'Encrypted, with the second account’s password, on a timer you can’t shorten from your phone at 1 AM.'],
   ['Your date arrives', 'Take the code back, or keep going.'],
 ]
 const goes = [
@@ -41,7 +42,7 @@ const goes = [
 const versus = [
   ['What you install', 'Nothing', 'An app', 'Nothing'],
   ['Who knows the code', 'You do', 'Depends on the app', 'Held until your date'],
-  ['Undoing it at 1 AM', 'Type the code', 'Often: switch off its permission, or delete it', 'No code to type. How hard it is depends on the mode you choose'],
+  ['Undoing it at 1 AM', 'Type the code', 'Often: switch off its permission, or delete it', 'No code to type. Ask us, and wait three days'],
   ['Sees your browsing', 'Stays on your device', 'Depends on the app', 'No'],
   ['Can it be beaten?', 'Yes, in seconds', 'Yes', 'Yes, with effort.'],
 ]
@@ -50,7 +51,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
   const user = await currentUser()
   const account = user ? (await requireOverview('/')).account : null
   return (
-    <main id="main" className="flush home">
+    <main id="main" className="flush home"><Ads page="/" />
       <section className="poster">
         <div className="wrap">
           {deleted && <p className="note" role="status">Your account and devices were deleted.</p>}
@@ -106,11 +107,11 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       <section className="know" aria-labelledby="know-h"><div className="wrap">
         <h2 id="know-h">We don’t want to know.</h2>
-        <Seen as="ul" className="cut"><li><Struck>What you browse</Struck></li><li><Struck>Which sites you block</Struck></li><li><Struck>Your Apple password</Struck></li></Seen>
+        <Seen as="ul" className="cut"><li><Struck>What you browse</Struck></li><li><Struck>Which sites you block</Struck></li><li><Struck>Your main Apple login</Struck></li></Seen>
         <div className="two">
-          <div><h3>What we keep</h3><p>Your email, a nickname for each device, the kinds of limits you chose, your dates, and the code, encrypted.</p></div>
+          <div><h3>What we keep</h3><p>Your email, a nickname for each device, the kinds of limits you chose, your dates, and two things encrypted: the code, and the password we made for your second Apple Account.</p></div>
           <div><h3>What we can’t see</h3><p>Your screen, your history, your list of sites. We have no access to your device at all.</p></div>
-          <div><h3>Opening a code early</h3><p>Only you can ask, through your own account. Changing your mind takes three days, a real problem goes to a person, both go on record, and the people who answer support never see a code.</p></div>
+          <div><h3>Opening a code early</h3><p>Only you can ask, through your own account. It takes three days, unless something is wrong and a person agrees to open it sooner. Every request goes on record, and the people who answer support never see a code.</p></div>
         </div>
         <p><a href="/privacy">Read the whole privacy page</a>. It’s short.</p>
       </div></section>

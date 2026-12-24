@@ -1,8 +1,11 @@
 'use server'
 import { revalidatePath } from 'next/cache'
+import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { api, currentUser } from './api'
+import { after } from 'next/server'
+import { api, currentUser, offers } from './api'
 import { safePath } from './format'
+import { tell, visitor } from './meta'
 import { lookupKey, plans } from './plans'
 import { siteUrl } from './site'
 import { billingOpen, stripe } from './stripe'
@@ -31,9 +34,12 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const email = text(form, 'email'), password = String(form.get('password') ?? '')
   if (password.length < 10) return { email, error: 'Use at least 10 characters for your password.' }
   if (form.get('adult') !== 'on') return { email, error: 'Confirm that you are an adult setting up your own device.' }
-  const db = await supabase()
-  const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: siteUrl() + '/auth/confirm' } })
+  const db = await supabase(), who = await visitor()
+  // Kept with the account until the address is confirmed, which may happen in another browser.
+  const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: siteUrl() + '/auth/confirm', ...(who && { data: { ads: who } }) } })
   if (error) return { email, error: authError(error) }
+  const id = data.user?.identities?.length ? data.user.id : null // none: the address already has an account
+  if (who && id) after(() => tell('Lead', { id: 'lead-' + id, page: '/signup', who, email, user: id }))
   if (data.session) redirect(safePath(form.get('next')))
   redirect('/signup?sent=' + encodeURIComponent(email))
 }
@@ -135,15 +141,22 @@ export async function operate(_: FormState, form: FormData): Promise<FormState> 
   return { notice: 'Done.' }
 }
 
+/** Ad measurement, on or off for this browser. The button removes Meta's own cookies. */
+export async function chooseAds(form: FormData): Promise<void> {
+  (await cookies()).set('ads', form.get('ads') === 'yes' ? 'yes' : 'no', { httpOnly: true, sameSite: 'lax', secure: process.env.VERCEL === '1', path: '/', maxAge: 180 * 86400 })
+}
+
 // -------------------------------------------------------------- devices
 
-const deviceOps = ['version', 'practiced', 'proved', 'setup_wrong', 'change_mind', 'emergency', 'emergency_confirm', 'emergency_cancel', 'rename', 'configure', 'progress', 'ready', 'played', 'interrupted', 'resolve', 'activate', 'extend', 'complete', 'restart', 'remove'] as const
+const deviceOps = ['account_ready', 'stop', 'version', 'practiced', 'proved', 'setup_wrong', 'change_mind', 'emergency', 'emergency_confirm', 'emergency_cancel', 'rename', 'configure', 'progress', 'ready', 'played', 'interrupted', 'resolve', 'activate', 'extend', 'complete', 'restart', 'remove'] as const
 export async function deviceAction(op: (typeof deviceOps)[number], id: string, args: object = {}): Promise<Result<Device>> {
   if (!deviceOps.includes(op)) return { ok: false, code: 'invalid', message: 'Unknown action.' }
   const r = await api<Device>(op, { ...args, id })
   if (r.ok && op !== 'progress') revalidatePath('/dashboard')
   return r
 }
+/** The password for the second Apple Account. The database stops showing it once a lockdown starts. */
+export const accountPassword = async (id: string) => api<{ password: string; earlier: string[] }>('account', { id })
 export const revealCode = async (id: string) => api<Code>('reveal', { id })
 export async function addDevice(_: FormState, form: FormData): Promise<FormState> {
   const r = await api<Device>('create', { name: text(form, 'name'), kind: text(form, 'kind'), os: text(form, 'os') })
@@ -159,10 +172,13 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
   const user = await currentUser()
   if (!user) redirect('/signup?next=' + encodeURIComponent('/pricing?plan=' + plan.id))
   if (!billingOpen()) return { error: 'Checkout is not open yet.' }
+  // Nobody pays for something they could not use today.
+  if (!(await offers()).selling) return { error: 'New lockdowns are not open yet, so there is nothing to buy. You have not been charged.' }
   const db = await supabase()
   const { data: ids, error } = await db.rpc('ts_billing_ids')
   if (error) return { error: 'We could not check your current plan. Please try again.' }
   let url: string | null = null
+  const who = await visitor()
   try {
     const s = stripe()
     if (ids?.subscription && plan.months) {
@@ -172,16 +188,19 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
       const { data: [price] } = await s.prices.list({ lookup_keys: [lookupKey(plan.id)], active: true, limit: 1 })
       if (!price) throw new Error('missing price')
       const metadata = { user_id: user.id }
-      url = (await s.checkout.sessions.create({
+      const session = await s.checkout.sessions.create({
         mode: plan.months ? 'subscription' : 'payment',
         line_items: [{ price: price.id, quantity: 1 }],
         client_reference_id: user.id,
-        metadata,
+        // The webhook reports the purchase, and only if these say that the visitor allowed it.
+        metadata: { ...metadata, ...(who && { ads: 'yes', plan: plan.id, ...who }) },
         ...(ids?.customer ? { customer: ids.customer } : { customer_email: user.email }),
         ...(plan.months ? { subscription_data: { metadata } } : { payment_intent_data: { metadata }, ...(!ids?.customer && { customer_creation: 'always' as const }) }),
         success_url: siteUrl() + '/dashboard?checkout=done',
         cancel_url: siteUrl() + '/pricing',
-      })).url
+      })
+      url = session.url
+      if (who) after(() => tell('InitiateCheckout', { id: 'start-' + session.id, page: '/pricing', who, email: user.email, user: user.id, data: { currency: 'USD', value: plan.cents / 100, content_name: plan.id } }))
     }
   } catch (e) {
     console.error('checkout failed', (e as { code?: string }).code ?? 'unknown')

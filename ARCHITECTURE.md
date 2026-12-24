@@ -37,11 +37,14 @@ Stripe ── signed webhook ─────────▶ pass-through ──�
 Codes are deleted seven days after completion, on the next visit, or when the device is restarted or removed.
 
 ## Recovery
-- **Three modes**, stored in `devices.recovery`: `own` (Standard), `partner` (Accountability), `skip` (Strict).
+- **Lockdown** (`devices.rules = 3`, `recovery = 'second'`). The only thing new customers can start. The server sets the recovery type and ignores what the browser sends. It is refused unless the device type and version are in `settings.lockdown`, email works and there is an operator.
+- **Second account password.** `account` makes it in the database, in the vault (`devices.account_id`), and shows it until activation. After that only `reveal` returns it, with the passcode. `restart` keeps the last one in `retired_codes` (`kind = 'password'`), because the account at Apple may still use it.
+- **Stopping early** is `stop`: 72 hours, then open for 12. An urgent one can be released sooner by an operator, and then stays open for 48. `extend` never goes past `sealed_until`.
+- **Earlier modes**, off for new setups while `settings.modes` is off: `own` (Standard), `partner` (Accountability), `skip` (Strict).
 - **Strict** is refused by `ts_private.api` unless `settings.strict` is on, the device type and version are in `settings.strict_versions`, email works and there is an operator. It needs app installs and account changes blocked, and seven days at most until one full Strict run is finished. `activate` needs `proof` and `proved` (the voice opened the lock once more) and a sealed file downloaded since the last proof. Whether the lock really opened, and what was tapped at Apple's screen, is the customer's word: we cannot see the device.
-- **Ways out**, in `devices.rules`. 1 is the single 24 hour request, kept for commitments agreed under it. 2 is `setup_wrong` (first hour), `change_mind` (72 hours, open for 12, then 72 hours before the next) and `emergency` (a person decides, opens by itself after 24 hours once per commitment).
+- **Ways out**, in `devices.rules`. 1 is the single 24 hour request. 1 and 2 are kept for commitments agreed under them. 3 is a lockdown, above. 2 is `setup_wrong` (first hour), `change_mind` (72 hours, open for 12, then 72 hours before the next) and `emergency` (a person decides, opens by itself after 24 hours once per commitment).
 - **Split password** (`lib/split.ts`). No longer offered. What was stored can still be read back. The browser makes a password for a second Apple Account and splits it. We store one half, encrypted. The password and the other half are never sent. The database refuses the feature while the switch is off.
-- **Sealed copy** (`lib/seal.ts`). When a code is made, the web server encrypts it for a future round of drand, a public randomness service, 14 days past the planned end. Nobody can open it sooner. It is dropped if the commitment starts too late or is extended.
+- **Sealed copy** (`lib/seal.ts`). When a code is made, the web server encrypts it for a future round of drand, a public randomness service, 14 days past the planned end. Nobody can open it sooner. It holds the passcode and, in a lockdown, the second account's password. In a lockdown it is required and kept; for earlier modes it is dropped if the commitment starts too late or is extended.
 - **Emergency request.** The database holds the wait, not the app. An operator can shorten it only after the owner has confirmed, with a written reason, and never sees the code.
 
 ## Email

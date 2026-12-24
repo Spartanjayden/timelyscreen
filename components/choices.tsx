@@ -19,7 +19,7 @@ export function loadSites(id: string): string[] {
     return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
   } catch { return [] }
 }
-const saveSites = (id: string, v: string[]) => { try { v.length ? localStorage.setItem(siteKey(id), JSON.stringify(v)) : localStorage.removeItem(siteKey(id)); return true } catch { return false } }
+export const saveSites = (id: string, v: string[]) => { try { v.length ? localStorage.setItem(siteKey(id), JSON.stringify(v)) : localStorage.removeItem(siteKey(id)); return true } catch { return false } }
 export const forgetSites = (id: string) => { try { localStorage.removeItem(siteKey(id)); localStorage.removeItem(oldKey(id)) } catch {} }
 
 /**
@@ -70,7 +70,7 @@ export function SiteList({ id }: { id: string }) {
   )
 }
 
-const lengths = [1, 7, 14, 30, 90, 180, 365]
+const lengths = [1, 7, 14, 30, 60, 90]
 export function DayPicker({ days, max, onChange, verb = 'start' }: { days: number; max: number; onChange: (n: number) => void; verb?: string }) {
   const [now, setNow] = useState<number | null>(null)
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t) }, [])
@@ -100,7 +100,7 @@ export function change(r: Restrictions, k: keyof Restrictions, v: unknown): Rest
   if (k === 'web' && !v) delete rest.sites
   return v ? { ...rest, [k]: v } : rest
 }
-export function Limits({ r, onChange, name, sites }: { r: Restrictions; onChange: (r: Restrictions) => void; name: string; sites?: React.ReactNode }) {
+export function Limits({ r, onChange, name, sites, locked }: { /** In a lockdown, account changes are always blocked. */ locked?: boolean; r: Restrictions; onChange: (r: Restrictions) => void; name: string; sites?: React.ReactNode }) {
   const set = (k: keyof Restrictions, v: unknown) => onChange(change(r, k, v))
   const quiet = r.schedule
   const box = (k: 'web' | 'install' | 'remove' | 'account', title: string, note: string) => (
@@ -121,7 +121,8 @@ export function Limits({ r, onChange, name, sites }: { r: Restrictions; onChange
       {quiet && <div className="nested"><div className="pair">
         {(['From', 'Until'] as const).map((l, i) => <label className="field" key={l}>{l}<input type="time" required value={quiet[i]} onChange={(e) => e.target.value && set('schedule', i ? [quiet[0], e.target.value] : [e.target.value, quiet[1]])} /></label>)}
       </div></div>}
-      {box('account', 'Changes to your Apple Account', `Stops signing out on this ${name} to get around limits.`)}
+      {locked ? <label className="option"><input type="checkbox" checked disabled /><span><b>Changes to your Apple Account</b><em>Always on</em><small>Signing out is a known way around the lock, so every lockdown closes it.</small></span></label>
+        : box('account', 'Changes to your Apple Account', `Stops signing out on this ${name} to get around limits.`)}
     </div>
   )
 }
@@ -145,13 +146,13 @@ export function Choices({ device, maxDays, strict = [], strictFirst = true, onDo
   const [picked, setR] = useState<Restrictions>(fresh ? presets[0].r : device.restrictions)
   const [os, setOs] = useState<Os>(device.os)
   const [wanted, setDays] = useState(Math.min(device.days ?? 7, maxDays || 1))
-  const [recovery, setRecovery] = useState<Recovery | null>(device.recovery === 'solo' ? null : device.recovery)
+  const [recovery, setRecovery] = useState<Recovery | null>(device.recovery === 'solo' || device.recovery === 'second' ? null : device.recovery)
   const [terms, setTerms] = useState(false)
   const [drafted, setDrafted] = useState(false)
   useEffect(() => {
     const d = fresh ? loadDraft() : null
     if (!d) return
-    setR(d.restrictions); setDays(Math.min(d.days, maxDays || 1)); setRecovery(d.recovery); setDrafted(true)
+    setR(d.restrictions); setDays(Math.min(d.days, maxDays || 1)); setDrafted(true)
     if (d.restrictions.sites && !loadSites(device.id).length) saveSites(device.id, d.sites)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

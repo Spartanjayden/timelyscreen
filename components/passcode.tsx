@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { checkPath, passcodePath } from '@/lib/guide'
+import { checkPath, passcodePath, temporary } from '@/lib/guide'
 import { leads } from '@/lib/pace'
 import { kindName, type Device } from '@/lib/types'
 import { Practice } from './practice'
@@ -21,11 +21,13 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
   const audio = useRef<HTMLAudioElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const url = useRef('')
-  // `check` plays the same passcode once more, to open the lock before a Strict commitment starts.
+  // `check` plays the same passcode once more, to open the lock before a lockdown or a Strict commitment starts.
   const [stage, setStage] = useState<Stage>(check ? 'prepare' : 'sound')
   const [heard, setHeard] = useState(false)
   const [slow, setSlow] = useState(false)
-  const [lead, setLead] = useState(30)
+  // In a lockdown they type the temporary passcode on the way, so it takes a little longer.
+  const change = !check && device.rules === 3
+  const [lead, setLead] = useState(change ? 60 : 30)
   const [clock, setClock] = useState<Clock>({ lead: 30, second: 0, length: 1 })
   const [at, setAt] = useState(0)
   const [paused, setPaused] = useState(false)
@@ -163,7 +165,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
           {h1(check ? 'Check the lock' : 'Get ready for the real one')}
           <p>When you press start, you have {lead} seconds to open this on your {name}:</p>
           <Crumbs path={path} />
-          <p>{check ? 'Stop when it asks for the Screen Time passcode. The voice will say when to begin. Don’t change anything on that page.' : 'Stop when the empty keypad appears. The voice will say when to begin.'}</p>
+          <p>{check ? 'Stop when it asks for the Screen Time passcode. The voice will say when to begin. Don’t change anything on that page.' : change ? `Choose Change Screen Time Passcode again, and enter ${temporary}. Stop at the empty keypad that asks for a new passcode. The voice will say when to begin.` : 'Stop when the empty keypad appears. The voice will say when to begin.'}</p>
           <fieldset><legend>Time to get there</legend><div className="segment">{leads.map((n) => <label key={n}><input type="radio" name="lead" checked={lead === n} onChange={() => setLead(n)} />{n} seconds</label>)}</div></fieldset>
           <fieldset><legend>Pace</legend><div className="segment">{[false, true].map((v) => <label key={String(v)}><input type="radio" name="pace" checked={slow === v} onChange={() => setSlow(v)} />{v ? 'Slower' : 'Normal'}</label>)}</div></fieldset>
           <ul>
@@ -184,6 +186,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
           {h1(check ? `Open this page on your ${name}` : `Open the passcode screen on your ${name}`)}
           <div className="clock nums" role="timer"><b>{Math.max(1, Math.ceil(clock.lead - at))}</b><span className="soft">seconds until the first instruction</span></div>
           <div style={{ justifySelf: 'center' }}><Crumbs path={path} /></div>
+          {change && <p>Enter {temporary}, then stop at the empty keypad.</p>}
         </> : <>
           {h1(at < clock.second ? 'Listen and tap' : 'Now the second time')}
           <p>{at < clock.second ? `Look at your ${name}, not at this screen.` : `Your ${name} asks for the same passcode again. The instructions are different.`}</p>

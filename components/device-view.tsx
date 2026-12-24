@@ -1,41 +1,45 @@
 'use client'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { revealCode } from '@/lib/actions'
 import { dayCount } from '@/lib/format'
 import { nextMilestone } from '@/lib/history'
-import { checkPath, passcodePath } from '@/lib/guide'
+import { checkPath, passcodePath, temporary } from '@/lib/guide'
 import { kindName, osName, type Account, type Code as Codes, type Device } from '@/lib/types'
 import { Calendar } from './calendar'
 import { Choices, DayPicker, forgetSites } from './choices'
 import { listOf, recoveries } from './describe'
 import { Emergency } from './emergency'
 import { GuideRunner } from './guide-runner'
+import { Activate, LockdownChoices, Running, SecondAccount } from './lockdown'
 import { JoinPassword } from './split-password'
 import { PasscodeSetup } from './passcode'
+import { SaveSpare } from './spare'
 import { Crumbs, DeviceScreen, Problem, Track } from './ui'
 import { useOp } from './use-op'
 import { Remaining, When } from './when'
 
-type Props = { device: Device; account: Account; now: string; practiced?: boolean; strict?: string[]; strictFirst?: boolean; mail?: boolean }
+type Props = { device: Device; account: Account; now: string; practiced?: boolean; strict?: string[]; strictFirst?: boolean; lockdown?: string[]; lockdownFirst?: boolean; modes?: boolean; mail?: boolean }
 type Ops = ReturnType<typeof useOp>
 
-export function DeviceView({ device, account, now, practiced = false, strict, strictFirst, mail }: Props) {
+export function DeviceView({ device, account, now, practiced = false, strict, strictFirst, lockdown = [], lockdownFirst = true, modes = false, mail }: Props) {
   const ops = useOp(device.id)
   const [live, setLive] = useState(false)
   const [edit, setEdit] = useState(false)
-  const s = device.status
+  // Commitments made with the earlier modes keep their own screens. Everything new is a lockdown.
+  const s = device.status, lock = device.rules === 3
   // While instructions play, nothing may replace this screen.
   if (live || s === 'ready_for_passcode' && !edit) return <><PasscodeSetup device={device} ops={ops} onLive={setLive} practiced={practiced} />{!live && <div className="narrow" style={{ marginTop: 28 }}><button className="link" onClick={() => setEdit(true)}>Go back to my choices</button></div>}</>
-  if (s === 'draft' || edit) return account.entitled ? <Choices device={device} maxDays={account.maxDays} strict={strict} strictFirst={strictFirst} onDone={() => setEdit(false)} /> : <NoPlan />
+  if (s === 'draft' || edit) return !account.entitled ? <NoPlan /> : !modes || lock && s !== 'draft' ? <LockdownChoices device={device} maxDays={account.maxDays} open={lockdown} first={lockdownFirst} onDone={() => setEdit(false)} /> : <Choices device={device} maxDays={account.maxDays} strict={strict} strictFirst={strictFirst} onDone={() => setEdit(false)} />
+  if (s === 'configuring' && lock && !device.accountReady) return <SecondAccount device={device} onEdit={() => setEdit(true)} />
   if (s === 'configuring') return <GuideRunner device={device} onEdit={() => setEdit(true)} />
   return (
     <div className="narrow stack">
       {(s === 'passcode_issued' || s === 'recovery_required') && <Recover device={device} ops={ops} />}
-      {s === 'awaiting_confirmation' && <Confirm device={device} ops={ops} />}
-      {(s === 'active' || s === 'extended') && <Locked device={device} now={now} ops={ops} mail={mail} />}
+      {s === 'awaiting_confirmation' && (lock ? <Activate device={device} ops={ops} /> : <Confirm device={device} ops={ops} />)}
+      {(s === 'active' || s === 'extended') && (lock ? <Running device={device} now={now} ops={ops} mail={mail} /> : <Locked device={device} now={now} ops={ops} mail={mail} />)}
       {s === 'expired' && <Ended device={device} account={account} ops={ops} />}
       {s === 'revealed' && <Revealed device={device} ops={ops} />}
-      {s === 'completed' && <Completed device={device} ops={ops} />}
+      {s === 'completed' && <Completed device={device} ops={ops} modes={modes} />}
       <Settings device={device} ops={ops} />
     </div>
   )
@@ -51,7 +55,7 @@ const NoPlan = () => (
 function Recover({ device, ops: { op, busy, error } }: { device: Device; ops: Ops }) {
   const [answer, setAnswer] = useState('')
   const name = kindName[device.kind]
-  const path = passcodePath(device)
+  const path = passcodePath(device), lock = device.rules === 3
   async function go() {
     if (device.status === 'passcode_issued' && !(await op('interrupted', {}, false))?.ok) return
     await op('resolve', { answer })
@@ -62,12 +66,16 @@ function Recover({ device, ops: { op, busy, error } }: { device: Device; ops: Op
     <h1>Let’s see where your {name} got to</h1>
     <p>The instructions stopped before we knew the result. We still have the passcode, so you cannot be locked out. If they are playing in another tab, go back to that tab.</p>
     <p>On your {name}, open:</p>
-    <Crumbs path={path.slice(0, -1)} />
-    <fieldset><legend>What do you see there?</legend><div className="options">
+    <Crumbs path={lock ? checkPath(device.kind) : path.slice(0, -1)} />
+    {lock ? <fieldset><legend>Does {temporary} still open it?</legend><div className="options">
+      {item('not_set', 'Yes', 'The temporary passcode is still there. We will start the voice again with a new one.')}
+      {item('set', `No, ${temporary} is refused`, 'Your device took the new passcode. We will carry on from there.')}
+      {item('show', 'I am not sure, or I want to stop', 'We will show you what we hold now, so that you can remove the passcode. Nothing has started.')}
+    </div></fieldset> : <fieldset><legend>What do you see there?</legend><div className="options">
       {item('not_set', `“${path.at(-1)}”, or an unfinished keypad`, `No passcode is set. Cancel any open keypad, and we will start again with a new code.`)}
       {item('set', '“Change Screen Time Passcode”', 'Your device accepted the passcode. We will carry on from there.')}
       {item('show', 'I am not sure, or I want to stop', 'We will show you the passcode now, so that you can remove it. No commitment has started.')}
-    </div></fieldset>
+    </div></fieldset>}
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={!answer || busy} onClick={go}>{busy ? 'One moment…' : answer === 'show' ? 'Show my passcode' : 'Continue'}</button></div>
   </>
@@ -127,17 +135,6 @@ function Confirm({ device, ops: { op, busy, error, ...rest } }: { device: Device
   </>
 }
 
-function SaveSpare({ device, done }: { device: Device; done: () => void }) {
-  // The server notes the download. Look again shortly after, so that the page never claims it first.
-  const [asked, setAsked] = useState(false)
-  useEffect(() => {
-    if (!asked || device.spareSaved) return
-    const t = setInterval(done, 1500), stop = setTimeout(() => clearInterval(t), 20000)
-    return () => { clearInterval(t); clearTimeout(stop) }
-  }, [asked, device.spareSaved, done])
-  return <div className="actions"><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download onClick={() => setAsked(true)}>{device.spareSaved ? 'Download it again' : 'Download the sealed file'}</a>{device.spareSaved && <span role="status"><b>Downloaded.</b> Check that you can find it.</span>}</div>
-}
-
 const day = 864e5
 function Locked({ device, now, ops, mail }: { device: Device; now: string; ops: Ops; mail?: boolean }) {
   const name = kindName[device.kind], t = Date.parse(now), started = Date.parse(device.startedAt!)
@@ -171,21 +168,23 @@ function Locked({ device, now, ops, mail }: { device: Device; now: string; ops: 
 
 function Ended({ device, account, ops: { op, run, busy, error, router } }: { device: Device; account: Account; ops: Ops }) {
   const [extend, setExtend] = useState(false)
-  const [days, setDays] = useState(Math.min(device.days ?? 7, account.maxDays || 1))
+  // In a lockdown, the same passcode never outlasts the sealed file. The server decides how many days that leaves.
+  const lock = device.rules === 3, room = device.canAdd ?? 0, max = lock ? Math.min(room, account.maxDays) : account.maxDays
+  const [days, setDays] = useState(Math.min(device.days ?? 7, max || 1))
   if (extend) return <>
     <h1>How much longer?</h1>
-    <DayPicker days={days} max={account.maxDays} onChange={setDays} verb="extend" />
-    <p>Your passcode stays the same, so there is nothing to change on your {kindName[device.kind]}. The new time starts now.{device.sealedUntil && <> If you saved the sealed file, it still opens on <When at={device.sealedUntil} day />.</>}</p>
+    <DayPicker days={days} max={max} onChange={setDays} verb="extend" />
+    <p>Your passcode stays the same, so there is nothing to change on your {kindName[device.kind]}. The new time starts now.{lock ? <> You can add up to {dayCount(max)}, because your sealed file opens after that. For longer, get your passcode and start a new lockdown.</> : device.sealedUntil && <> If you saved the sealed file, it still opens on <When at={device.sealedUntil} day />.</>}</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={busy} onClick={() => op('extend', { days })}>{busy ? 'Saving…' : `Extend by ${dayCount(days)}`}</button><button className="link" onClick={() => setExtend(false)}>Back</button></div>
   </>
   return <>
-    <div className="stack tight"><p className="soft">{device.name}</p><h1>Your commitment is complete</h1></div>
+    <div className="stack tight"><p className="soft">{device.name}</p><h1>Your {lock ? 'lockdown' : 'commitment'} is complete</h1></div>
     <p>It ended on <b><When at={device.unlockAt!} /></b>. Your limits are still on. What would you like to do now?</p>
     <div className="stack">
-      <div className="stack tight"><h2>Keep going</h2><p className="soft">Extend with the same passcode. There is nothing to set up again.</p>
-        {account.entitled ? <div><button className="btn" onClick={() => setExtend(true)}>Extend my commitment</button></div> : <p className="note">Your plan has ended. <a href="/pricing">Choose a plan</a> to extend. You do not need one to get your passcode.</p>}</div>
-      <div className="stack tight"><h2>Get my passcode</h2><p className="soft">Use it to change or remove your limits. Once you have seen it, this commitment is over and cannot be extended.</p>
+      <div className="stack tight"><h2>Keep going</h2><p className="soft">{lock && room < 1 ? 'Your sealed file is about to open, so this passcode can’t be kept any longer. Get it below, then start a new lockdown.' : lock ? `Add up to ${dayCount(room)} with the same passcode. There is nothing to set up again.` : 'Extend with the same passcode. There is nothing to set up again.'}</p>
+        {lock && room < 1 ? null : account.entitled ? <div><button className="btn" onClick={() => setExtend(true)}>Extend my {lock ? 'lockdown' : 'commitment'}</button></div> : <p className="note">Your plan has ended. <a href="/pricing">Choose a plan</a> to extend. You do not need one to get your passcode.</p>}</div>
+      <div className="stack tight"><h2>Get my passcode{lock && ' and password'}</h2><p className="soft">Use the passcode to change or remove your limits. Once you have seen it, this {lock ? 'lockdown' : 'commitment'} is over and cannot be extended.</p>
         <Problem>{error}</Problem>
         <div><button className="btn alt" disabled={busy} onClick={() => run(async () => revealCode(device.id), false).then((r) => r?.ok && router.refresh())}>{busy ? 'One moment…' : 'Get my passcode'}</button></div></div>
     </div>
@@ -199,6 +198,8 @@ function Code({ device, ops: { run, busy, error } }: { device: Device; ops: Ops 
     <p className="code nums" aria-label={'Passcode ' + code.code.split('').join(' ')} data-testid="code">{code.code}</p>
     <div><button className="link" onClick={() => setCode(null)}>Hide it</button></div>
     {code.earlier.length > 0 && <details><summary>It does not work</summary><p>During setup you started again {code.earlier.length === 1 ? 'once' : `${code.earlier.length} times`}. Your device may have kept an earlier code. Try {code.earlier.length === 1 ? 'this one' : 'these, newest first'}: <b className="nums">{code.earlier.join(', ')}</b>.</p></details>}
+    {code.account && <div className="stack tight"><p>Your second Apple Account’s password:</p><p className="nums" data-testid="password" translate="no" style={{ fontSize: '1.35rem', fontWeight: 700, overflowWrap: 'anywhere' }}>{code.account}</p>
+      {!!code.earlierAccounts?.length && <p className="small soft">Before that, it was <span className="nums" translate="no">{code.earlierAccounts.join(', ')}</span>.</p>}</div>}
     {code.share && <JoinPassword ours={code.share} />}
   </div>
 }
@@ -207,32 +208,35 @@ function Revealed({ device, ops }: { device: Device; ops: Ops }) {
   const { op, busy } = ops
   const name = kindName[device.kind], path = passcodePath(device).slice(0, -1)
   const [off, setOff] = useState(false)
+  const lock = device.rules === 3
   return <>
     <div className="stack tight"><p className="soft">{device.name}</p><h1>Your Screen Time passcode</h1></div>
-    {!device.startedAt && <p>No commitment has started. Use this code to remove the passcode from your {name}.</p>}
+    {!device.startedAt && <p>{lock ? `No lockdown has started. Use this code to remove the passcode from your ${name}. If it’s refused, try ${temporary}.` : `No commitment has started. Use this code to remove the passcode from your ${name}.`}</p>}
     <Code device={device} ops={ops} />
     <h2>Turn the passcode off</h2>
     <Crumbs path={path} />
     <ol><li>Tap Change Screen Time Passcode.</li><li>Tap Turn Off Screen Time Passcode.</li><li>Enter the code above.</li></ol>
     <DeviceScreen kind={device.kind} screen={{ title: 'Change passcode', rows: [{ label: 'Change Screen Time Passcode', link: true }, { label: 'Turn Off Screen Time Passcode', link: true, tap: true }, { label: 'Cancel', link: true }] }} />
     <p className="soft">Turning it off leaves your limits in place, but anyone can change them. Adjust or remove them in Screen Time as you like. If the code is refused several times, wait for as long as your {name} asks before you try again.</p>
+    {lock && <p className="note small">Keep the second account and its password if you might do this again. We delete our copies of the passcode and the password seven days after you finish.</p>}
     <label className="check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /><span>The passcode is off on my {name}.</span></label>
     <div className="actions"><button className="btn" disabled={!off || busy} onClick={() => op('complete', { confirmed: true })}>Finish</button></div>
   </>
 }
 
-function Completed({ device, ops }: { device: Device; ops: Ops }) {
+function Completed({ device, ops, modes }: { device: Device; ops: Ops; modes: boolean }) {
   const { op, busy } = ops
   const [sure, setSure] = useState(false)
+  const what = device.rules === 3 ? 'passcode and password' : 'passcode'
   return <>
     <div className="stack tight"><p className="soft">{device.name}</p><h1>All finished</h1></div>
     <p>You can start again whenever you like, with new choices and a new passcode.</p>
     {device.hasCode && device.purgeAfter && <>
-      <p>We keep the old passcode until <b><When at={device.purgeAfter} day /></b>, in case you still need it. Then it is deleted.</p>
-      <details><summary>I still need the old passcode</summary><Code device={device} ops={ops} /></details>
+      <p>We keep the old {what} until <b><When at={device.purgeAfter} day /></b>, in case you still need {device.rules === 3 ? 'them. Then they are' : 'it. Then it is'} deleted.</p>
+      <details><summary>I still need the old {what}</summary><Code device={device} ops={ops} /></details>
       <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>I no longer need the old passcode. Delete it when I start again.</span></label>
     </>}
-    <div className="actions"><button className="btn" disabled={busy || (device.hasCode && !sure)} onClick={() => op('restart')}>Start a new commitment</button><a className="link" href="/dashboard">Back to devices</a></div>
+    <div className="actions"><button className="btn" disabled={busy || (device.hasCode && !sure)} onClick={() => op('restart')}>Start a new {modes ? 'commitment' : 'lockdown'}</button><a className="link" href="/dashboard">Back to devices</a></div>
   </>
 }
 

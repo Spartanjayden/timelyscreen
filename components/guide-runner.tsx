@@ -76,7 +76,7 @@ function Screens({ device, count }: { device: Device; count: number }) {
     } catch (e) { if ((e as Error).name !== 'AbortError') setSaid('Copying was not allowed. Sign in on your other screen, and choose this device from your list.') }
   }
   return <div className="note stack tight">
-    <p><b>{count} short steps, then the passcode.</b> Set aside about 20 minutes. You can stop and come back.</p>
+    <p><b>{count} short steps, then the passcode.</b> Set aside about 20 minutes for this part. You can stop and come back.</p>
     {device.kind === 'mac' ? <p>You can do all of this on your Mac. Keep this window next to System Settings.</p> : <>
       <p>Read this on a different screen than your {name}, such as a computer, tablet or borrowed phone. You’ll be going back and forth between here and Settings.</p>
       <div><button className="link" onClick={link}>Send this page to another screen</button></div>

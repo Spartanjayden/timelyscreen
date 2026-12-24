@@ -128,7 +128,7 @@ export async function passPractice(page: Page, real = false) {
   await page.getByRole('button', { name: 'Continue with a helper' }).click()
 }
 /** Runs the real passcode step. `fast` jumps the player ahead from outside, as the app has no such shortcut. */
-export async function hearPasscode(page: Page, { fast = true, finish = true, practice = false } = {}) {
+export async function hearPasscode(page: Page, { fast = true, finish = true, practice = false, title = /last checks/i } = {}) {
   await page.getByRole('button', { name: 'Play test sound' }).click()
   await page.getByRole('button', { name: 'Yes, clearly' }).click()
   await passPractice(page, practice)
@@ -140,7 +140,7 @@ export async function hearPasscode(page: Page, { fast = true, finish = true, pra
   await expect(page.getByRole('heading', { name: /Open the passcode screen/ })).toBeVisible()
   if (finish) {
     if (fast) await skipTo(page, 1)
-    await expect(page.getByRole('heading', { name: /last checks/i })).toBeVisible({ timeout: 180_000 })
+    await expect(page.getByRole('heading', { name: title })).toBeVisible({ timeout: 180_000 })
   }
   return heard
 }

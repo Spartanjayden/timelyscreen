@@ -4,6 +4,7 @@ import './globals.css'
 import { Wordmark } from '@/components/logo'
 import { currentUser } from '@/lib/api'
 import { brand } from '@/lib/brand'
+import { pixelId } from '@/lib/meta'
 import { siteUrl } from '@/lib/site'
 import { accountsOff } from '@/lib/supabase'
 
@@ -38,7 +39,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
         {children}
         <footer><div className="wrap">
           <Wordmark height={20} />
-          <div className="links"><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/support">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></div>
+          <div className="links"><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/support">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>{pixelId && <a href="/privacy#ads">Ad choices</a>}</div>
           <p>For adults, on their own devices. Independent, and not affiliated with Apple. Not medical care.</p>
         </div></footer>
       </body>

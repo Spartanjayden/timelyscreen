@@ -6,18 +6,21 @@ Digital self-control for adults: a web app that guides them through Apple's Scre
 
 ## Never
 - Show, log, store in the browser or put in a URL a passcode, or the instructions that spell one. The only exits are the recording and `reveal`.
+- Treat the second Apple Account's password any less carefully. Its only exits are `account` (before activation) and `reveal`.
 - Weaken the lock in the app layer. Rules live in Postgres (`ts_private.api`), and the web server has no privileged key.
-- Discard a code that may be on a device, or tie returning one to billing.
-- Ask for Apple passwords, or suggest skipping Apple's recovery step anywhere but in Strict.
-- Turn on Strict, or add a version to it, before IPHONE_TEST.md test B has passed there and backups, email and support are in place. Never give someone Standard in its place.
+- Discard a code or account password that may be in use, or tie returning one to billing.
+- Ask for anyone's everyday Apple password. We hold only the password that we made for the second account.
+- Suggest skipping Apple's recovery step, except for the temporary 1234 passcode at the start of the guide.
+- Open a version in `settings.lockdown` before IPHONE_TEST.md has passed there, LAUNCH.md is done and the owner has agreed. Never offer something weaker in its place, or switch `modes` back on.
 - Change the way out of a commitment that is already running (`devices.rules`).
 - Claim that we can see or change a device, that nothing gets past the lock, or that a feature works on Apple hardware before IPHONE_TEST.md says so.
-- Add invented customers, numbers, testimonials or scores. No analytics or ad scripts, and no page that differs for ad reviewers (META_AD_READINESS.md).
+- Add invented customers, numbers, testimonials or scores. No page that differs for ad reviewers.
+- Send Meta anything beyond what `lib/meta.ts` sends now, load its script on another page, or add any other tracker. Setup answers, blocks, devices, lockdowns and support never go (META_AD_READINESS.md).
 - Add a native app. Web only.
 - Run `scripts/reset-local.sh` against anything but the local stack, or edit a migration that has been applied to production.
 
 ## Needs the owner's approval
-Production deploys and migrations, spending, domains, live charges, public posts.
+Production deploys and migrations, opening a version, spending, domains, live charges, public posts.
 
 ## Commands
 | Command | What it does |
@@ -33,7 +36,9 @@ Production deploys and migrations, spending, domains, live charges, public posts
 | --- | --- |
 | `lib/brand.ts`, `components/logo.tsx`, top of `app/globals.css` | Name, marks, colours. Red means struck out, or the one main action |
 | `scripts/build-brand.mjs` | Draws every logo, icon and social image |
+| `lib/meta.ts`, `components/visit.tsx` | Meta pixel and Conversions API, off without `META_PIXEL_ID` |
 | `lib/seo.ts` | Title, description and preview of each public page |
+| `components/lockdown.tsx` | Every screen of a lockdown. The earlier modes have their own in `choices.tsx` and `device-view.tsx` |
 | `lib/guide.ts` | Every Screen Time step, by device, version and choice |
 | `lib/practice.ts` | Must match `ts_private.script`. `tests/db/practice.test.ts` compares them |
 | `lib/assess.ts`, `components/assessment.tsx` | Setup questions. Answers must never leave the page |

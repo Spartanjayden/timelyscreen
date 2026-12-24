@@ -22,12 +22,13 @@ Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Cop
 | --- | --- |
 | No commitment starts before the owner confirms the passcode works | Database |
 | A code that may be on a device is never discarded. Replaced codes are kept and shown at the end | Database |
-| Changing your mind takes 72 hours. A setup mistake can be undone in the first hour. A real problem goes to a person. None can be skipped from the app | Database |
+| Stopping early takes 72 hours. A person can open it sooner for a real problem, never for a change of mind | Database |
 | Retrieval never depends on billing | Database, tested with an ended plan |
 | Accounts and devices with a held code cannot be deleted | Database |
-| No Apple credentials are requested or accepted | Product and wording |
-| Skipping Apple’s recovery step is suggested only in Strict, which is closed until proven on a device | Database, guide and final checks |
-| Nobody who asks for Strict is given Standard without choosing it | `strict`, unit suite |
+| No everyday Apple password is requested or accepted. We hold only the password we made for the second account, unreadable while a lockdown runs | Database, product and wording |
+| Skipping Apple’s recovery step is suggested only for the temporary 1234 passcode | Guide |
+| Untested devices are refused before payment, and nothing weaker is offered | Database, `lockdown` suites |
+| Nothing starts before our code has opened the lock and the sealed file is downloaded, and the same passcode never outlasts that file | Database |
 | Blocked website addresses never reach us | Kept in the browser, cleared at activation |
 | Answers to the setup questions never leave the page | Browser. Tested by watching every request |
 | “Saved” appears only after the server has saved | Guide, tested offline and with slow replies |

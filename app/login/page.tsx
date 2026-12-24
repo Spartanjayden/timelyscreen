@@ -5,7 +5,7 @@ import { currentUser } from '@/lib/api'
 import { safePath } from '@/lib/format'
 import { page } from '@/lib/seo'
 
-export const metadata = page('Sign in', 'Sign in to see your devices and commitments.', '/login')
+export const metadata = page('Sign in', 'Sign in to see your devices and lockdowns.', '/login')
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; link?: string }> }) {
   const { next, link } = await searchParams
   if (await currentUser()) redirect(safePath(next))

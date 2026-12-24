@@ -4,7 +4,7 @@ December 24, 2026. **Do not run paid ads yet.** The pages are ready for review, 
 
 ## The short answer
 - **The wording is no longer the main risk. Tracking and the closed shop are.** We found no Meta rule against a website blocker, or against naming adult content filtering.
-- **Install no Meta Pixel or Conversions API.** Use campaigns that send people to the site, and Meta's own count of clicks. The reasons are under “Measurement”.
+- **The Meta pixel and Conversions API are built, and switched off.** We advised against them, and the owner chose to have them. What they send, and the risks, are under “Measurement”.
 - **Every visitor sees the same site.** There is no reviewer detection, hidden page or misleading redirect. Adult content filtering is named on the homepage, in the setup questions and in the FAQ.
 
 ## What Meta says, and where we stand
@@ -19,9 +19,9 @@ Read as Meta's own help text on December 24, 2026, through its advertising conne
 | [Addiction treatment](https://www.facebook.com/business/help/383110896305204) | Drug and alcohol treatment needs certification | Does not apply. We are not treatment |
 | [Landing pages and ad quality](https://www.facebook.com/business/help/1767120243598011) | Ads must not mislead, sensationalise or lead to a page that does not work | **A closed checkout is a problem.** Open it before buying ads |
 | [Subscriptions](https://www.facebook.com/business/help/4718253321552152) | Price and terms must be clear | Prices, renewal, cancelling and a 7-day refund are shown |
-| [Prohibited information](https://www.facebook.com/business/help/361948878201809) | No health or sensitive data in web addresses, event names, parameters or audiences. The advertiser is responsible even with Meta's filters on | We send nothing. Keep it so |
+| [Prohibited information](https://www.facebook.com/business/help/361948878201809) | No health or sensitive data in web addresses, event names, parameters or audiences. The advertiser is responsible even with Meta's filters on | We send only the events listed under “Measurement” |
 | [Data source categories](https://www.facebook.com/business/help/1402913027039332) and [limits](https://www.facebook.com/business/help/511197658391698) | Meta can put a site in a category and restrict its events. A category set by Meta can be reviewed, not edited | If it happens, use Meta's review process. Never work around it |
-| [Automatic events](https://www.facebook.com/business/help/1292598407460746) | A pixel can report button clicks and page views, and Meta may add more events by itself | On our pages, a button's label can be someone's answer. See below |
+| [Automatic events](https://www.facebook.com/business/help/1292598407460746) | A pixel can report button clicks and page views, and Meta may add more events by itself | We turn this off in the code. Leave it off in Events Manager too. See below |
 | [Rejected ads](https://www.facebook.com/business/help/1210227555661027) and [blocked sites](https://www.facebook.com/business/help/286567199351533) | You can ask for another review. Repeated violations restrict the account | Ask once with facts. Do not resubmit slight variations |
 | [Cloaking](https://transparency.meta.com/policies/community-standards/spam/) | Showing Meta something different from what people see | We do not and will not |
 
@@ -34,7 +34,7 @@ Home, setup questions, demo, pricing, all guides, help, privacy, terms, sign-in,
 | --- | --- |
 | “XXX” in the name read as adult content | DETOXX, with two crossed Xs as the mark |
 | Homepage and guides were written for one sensitive habit | Written for websites, apps, social media and late nights. Adult content is one plainly named feature |
-| Setup asked about goals, failures and habits | Eight questions about what to limit, when, for how long and how firmly. Answers still never leave the page |
+| Setup asked about goals, failures and habits | Six questions about what to limit, when, for and for how long. Answers still never leave the page |
 | Shared links from inner pages had incomplete previews | Every public page has its own title, description, address and preview |
 | Headlines jumped when the font arrived | Layout shift on the homepage fell from 0.25 to 0.004 |
 | One guide address named specific sites | Renamed. The old address leads to the same guide |
@@ -42,28 +42,30 @@ Home, setup questions, demo, pricing, all guides, help, privacy, terms, sign-in,
 On a simulated slow phone the homepage's main content appears in 0.7 seconds, with 265 KB downloaded. That is a local test, not a measurement of the live site.
 
 ## Measurement
-**Today nothing leaves the site.** The site's security policy allows only our own server, and Stripe's page for payment. There is no analytics, recording or advertising code. A test opens every public page with ad parameters and fails on any outside request or cookie.
+Dataset **Detox** (`1943755686619795`) in the ShantamTester business. Off until `META_PIXEL_ID` and `META_CAPI_TOKEN` are set in Vercel. Tested with a stand-in, never yet with Meta.
 
-**What would leak if a pixel were added**
+| Event | When | Sent by |
+| --- | --- | --- |
+| PageView | Home, pricing, demo | Browser and server, one shared id, so it counts once |
+| PageView | Setup questions, sign-up | Server only. Meta's script never loads next to answers, an email or a password |
+| ViewContent | Pricing | Browser and server |
+| Lead | Sign-up form sent | Server |
+| CompleteRegistration | Email confirmed | Server |
+| InitiateCheckout | Stripe's page opened, with plan and price | Server |
+| Purchase | Stripe says the first payment was made, with plan and amount | Server. Renewals are not sent |
 
-| Where | What it gives away |
-| --- | --- |
-| Buttons and choices | “Adult content”, chosen sites and strictness are on-page labels, which automatic events can read |
-| Web addresses | `/devices/…` shows that someone is a customer. `/support?topic=emergency` shows why they wrote. Guide addresses show interests |
-| Page titles and referrers | The same facts. We already send no referrer to other sites |
-| Forms | Email, support messages and emergency reasons |
-| Server events | The same data by another route. Hashing an email still identifies a person to Meta |
-| Ad parameters | Meta adds a click identifier (`fbclid`) to links. Our host's request logs can contain it. We do not read or store it |
-| Error logs | Our own error messages hold codes, not customer content |
+- **To match people,** server events carry the IP address, browser type and Meta's cookie or click id. From sign-up on, they add the email, account number and country as SHA-256 hashes. A hash still identifies someone to Meta.
+- **Never sent:** setup answers, blocked sites, devices, lockdowns, recovery, early requests, support, or anything from a signed-in page. The browser half is also skipped when the address, or the page before it, could give one of these away.
+- **Choice:** in the EEA, UK, Switzerland, Canada, Brazil and any unknown country, nothing happens before a yes. Elsewhere it is on, with “Ad choices” in the footer. Global Privacy Control counts as a no.
 
-Never send Meta any of these: setup answers, categories, filter choices, blocked sites, devices, commitments, passcodes, recovery choices, emergencies, support messages, or anything from a signed-in page. Upload no customer lists.
+**In Events Manager, keep these off,** because each would collect more than the privacy page says: automatic advanced matching, automatic events, and events added with the Event Setup Tool.
 
-**Recommendation, in order**
-1. Start with a **traffic** campaign. Use Meta's reports for reach, clicks and cost. This needs no code and no change to our privacy promise.
-2. If that is not enough, count visits per campaign ourselves: one daily total for each campaign name on a fixed list. No cookie, no person, no click identifier. Compare it with **daily total** sign-ups, never person by person. This needs your approval and a line in the privacy page.
-3. Do not add a pixel. If you ever want one, get legal advice first. It would break the current promises of “no tracking” and of never sharing what people use DETOXX for with anyone who sells ads.
+**Risks that remain**
+- Meta learns who visited, joined or paid for DETOXX. For a product that filters adult content, that alone can be sensitive. Some places have strict rules for it, so **have a lawyer read the privacy page before switching this on**.
+- Meta may put the site in a restricted category, and then limit or refuse its events.
+- Upload no customer lists.
 
-**The cost:** Meta cannot optimise for sign-ups or purchases without conversion data, so expect ads to be less efficient.
+**To switch it on:** LAUNCH.md, step 9.
 
 Name campaigns neutrally, such as `launch-a`. Names can appear in web addresses.
 
@@ -71,8 +73,9 @@ Name campaigns neutrally, such as `launch-a`. Names can appear in web addresses.
 | Risk | What to do |
 | --- | --- |
 | Meta may still see an adult or health product, through “detox”, the Xs or the adult content feature | Keep ads about limits and passcodes. Ask for a review if needed. Expect some rejections |
-| **The promise can outrun the product.** Someone alone gets Standard, which their own Apple Account can undo in minutes. “Limits that stick” is only as true as the chosen mode | Say it in ads' main text. Best of all, finish test B in IPHONE_TEST.md before advertising |
-| Nothing has been tested on a real iPhone | IPHONE_TEST.md |
+| **The promise can outrun the product.** The second Apple Account's password can be reset with Apple, and how fast decides how firm the lock is | Fill in round 2 of IPHONE_TEST.md before advertising “limits that stick” |
+| The owner says the iPhone test passed, but the results are not written down yet | IPHONE_TEST.md |
+| Setup now needs a second Apple Account, which will put some people off | Say it on the pricing page, as we do. Watch where people stop asking for help |
 | People open ads inside Facebook's or Instagram's own browser, where sound, sign-in and saved progress may behave differently | Try the whole journey there on an iPhone before spending |
 | “DETOXX” is close to a common word | Trademark check before spending on the name |
 | Search engines and social apps may show the old name for a while | Refresh the preview with Meta's Sharing Debugger after release |

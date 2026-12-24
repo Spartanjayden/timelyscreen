@@ -18,7 +18,9 @@ export type Step = {
   confirm?: string
   sites?: boolean
 }
-type Setup = { kind: Kind; os: Os; restrictions: Restrictions }
+type Setup = { kind: Kind; os: Os; restrictions: Restrictions; rules?: number }
+/** Set at the start of a lockdown's guide, and replaced by the real one. It protects nothing, so it is no secret. */
+export const temporary = '1234'
 
 const time = (t: string) => {
   const [h, m] = t.split(':').map(Number)
@@ -28,17 +30,18 @@ export const minutesText = (n: number) =>
   [Math.floor(n / 60) && `${Math.floor(n / 60)} hr`, n % 60 && `${n % 60} min`].filter(Boolean).join(' ')
 
 /** The exact place to start entering a new Screen Time passcode. */
-export function passcodePath({ kind, os }: Pick<Setup, 'kind' | 'os'>) {
+export function passcodePath({ kind, os, rules }: Pick<Setup, 'kind' | 'os' | 'rules'>) {
   const root = kind === 'mac' ? 'System Settings' : 'Settings'
-  return os === '27' ? [root, 'Screen Time', 'Passcode & Management', 'Lock Screen Time Settings'] : [root, 'Screen Time', 'Lock Screen Time Settings']
+  const last = rules === 3 ? 'Change Screen Time Passcode' : 'Lock Screen Time Settings'
+  return os === '27' ? [root, 'Screen Time', 'Passcode & Management', last] : [root, 'Screen Time', last]
 }
 
 /** A page that asks for the passcode when it opens, and changes nothing by itself. */
 export const checkPath = (kind: Kind) => [kind === 'mac' ? 'System Settings' : 'Settings', 'Screen Time', 'Content & Privacy Restrictions']
 
 /** Builds the settings walkthrough for one device from the choices its owner made. */
-export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
-  const mac = kind === 'mac', now = os === '27'
+export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] {
+  const mac = kind === 'mac', now = os === '27', lock = rules === 3, span = lock ? 'lockdown' : 'commitment'
   const root = mac ? 'System Settings' : 'Settings'
   const device = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac' }[kind]
   const search = `Use the search field in ${root} and type the name of the setting. Apple moves these between versions.`
@@ -62,7 +65,18 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
       expect: 'You see the Screen Time page with several options.',
       help: [`If you cannot find it, scroll to the top of ${root} and search for “Screen Time”.`, 'If Screen Time is managed by a family organizer, school or employer, stop here. Ask them instead.'],
     },
-    {
+    lock ? {
+      title: `Set a temporary passcode: ${temporary}`,
+      path: passcodePath({ kind, os }),
+      detail: `Enter ${temporary}, then enter it again. When your ${device} asks for an Apple Account, don’t type one yet: tap Cancel, then Skip. If you already have a Screen Time passcode, change it to ${temporary}.`,
+      why: 'Apple only shows some of its blocking switches once a passcode exists. The voice replaces this one at the end, so there’s nothing to hide about it.',
+      screen: now
+        ? { title: 'Passcode & Management', back: 'Screen Time', rows: [{ label: 'Lock Screen Time Settings', tap: true, link: true }] }
+        : home('Lock Screen Time Settings'),
+      expect: `The page now says “Change Screen Time Passcode”. From here on, enter ${temporary} whenever a setting asks.`,
+      help: [`Can’t skip the Apple Account? Close that screen, and check whether “Change Screen Time Passcode” is there. If it isn’t, stop and write to us. Don’t enter your everyday account.`, 'If you do not know your current Screen Time passcode, use “Forgot Passcode?” and reset it with your Apple Account before you continue.'],
+      confirm: `${temporary} is the Screen Time passcode on this device right now.`,
+    } : {
       title: 'Make sure there is no Screen Time passcode yet',
       path: passcodePath({ kind, os }).slice(1, -1),
       detail: 'You will set a new one later with our voice guide. An existing passcode has to come off first.',
@@ -95,7 +109,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
     {
       title: 'Keep essential apps available',
       path: ['Screen Time', 'Always Allowed'],
-      why: 'You won’t be able to change this list during your commitment. Getting it right now is what keeps the lock from becoming a problem.',
+      why: `You won’t be able to change this list during your ${span}. Getting it right now is what keeps the lock from becoming a problem.`,
       detail: 'Add anything you need for safety, health, work or signing in, such as Maps, your bank and your authenticator app.',
       screen: { title: 'Always Allowed', back: 'Screen Time', rows: [{ label: now ? 'Add Apps' : 'Choose Apps', tap: true, link: true }, { label: 'Phone', value: 'Allowed' }, { label: 'Messages', value: 'Allowed' }, { label: 'Maps', value: 'Allowed' }] },
       expect: 'Everything you cannot do without is listed as allowed.',
@@ -209,7 +223,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
       title: 'Turn on Block at End of Limit, then tap Add',
       screen: { title: 'Social', back: 'Back', rows: [{ label: 'Time', value: `${t}, every day` }, { label: 'Block at End of Limit', on: true, tap: true }] },
       expect: 'Your limit appears in the App Limits list.',
-      help: ['Without this switch the limit is only a reminder that you can dismiss.', 'If the switch is missing, it appears once a Screen Time passcode is set. We will remind you to check it at the end.'],
+      help: ['Without this switch the limit is only a reminder that you can dismiss.', lock ? 'If the switch is missing, check that your temporary passcode is set, then open this page again.' : 'If the switch is missing, it appears once a Screen Time passcode is set. We will remind you to check it at the end.'],
       confirm: 'My limits are listed.',
     })
   }
@@ -237,7 +251,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
       title: `Set it from ${from} to ${to}`,
       screen: { title: 'Downtime', back: 'Screen Time', rows: [{ label: 'From', value: from, tap: true }, { label: 'To', value: to, tap: true }, { label: 'Block at Downtime', on: true }] },
       expect: `Downtime runs from ${from} to ${to}.`,
-      help: ['Turn on Block at Downtime if you see it. If not, it appears once a passcode is set.', 'Calls and anything in Always Allowed still work.'],
+      help: [lock ? 'Turn on Block at Downtime too. If it’s missing, check that your temporary passcode is set.' : 'Turn on Block at Downtime if you see it. If not, it appears once a passcode is set.', 'Calls and anything in Always Allowed still work.'],
       confirm: 'My Downtime hours are right.',
     })
   }
@@ -252,7 +266,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
       why: r.install ? 'A new browser is the quickest way around a website filter. This closes that door.' : 'It keeps the apps that help you from disappearing on impulse.',
       screen: { title: now ? 'App Store' : 'iTunes & App Store Purchases', back: 'Back', rows: label.map((l) => ({ label: l, value, tap: true })) },
       expect: `${label.join(' and ')} ${label.length > 1 ? 'both show' : 'shows'} ${value}.`,
-      help: [now ? 'If you do not see App Store here, open Content & Privacy Restrictions and look for app installation settings.' : 'Content & Privacy Restrictions must be on at the top of the previous page.', 'You will not be able to add apps until your commitment ends. Choose a shorter commitment if that worries you.', search],
+      help: [now ? 'If you do not see App Store here, open Content & Privacy Restrictions and look for app installation settings.' : 'Content & Privacy Restrictions must be on at the top of the previous page.', `You will not be able to add apps until your ${span} ends. Choose a shorter one if that worries you.`, search],
       confirm: `${label.join(' and ')} ${label.length > 1 ? 'are' : 'is'} set to ${value}.`,
     })
   }

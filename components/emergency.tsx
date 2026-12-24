@@ -59,3 +59,38 @@ function Help({ device, ops: { op, busy, error }, mail }: { device: Device; ops:
     <p className="small soft">Can’t wait a day, for safety or health? Send the request, then <a href="/support?topic=emergency">write to us</a>. We can shorten the wait.</p>
   </div>
 }
+
+const kinds = [['other', 'I’ve changed my mind'], ['safety', 'Someone’s safety'], ['health', 'Health or care'], ['work', 'Work or travel'], ['fault', 'Something isn’t working']]
+/** The one way out of a lockdown before its date. The wait and the window are the database's. */
+export function StopEarly({ device, ops, mail }: { device: Device; ops: Ops; mail?: boolean }) {
+  const { op, run, busy, error, router } = ops
+  const [reason, setReason] = useState('')
+  const [note, setNote] = useState('')
+  const [sure, setSure] = useState(false)
+  const e = device.emergency, x = device.exits
+  const cancel = <button className="btn alt" disabled={busy} onClick={() => op('emergency_cancel')}>Cancel and keep going</button>
+  if (e?.stage === 'open') return <section className="note warn stack tight"><h2>You can open your passcode</h2><p>This ends the lockdown now. The offer closes on <b><When at={e.closesAt!} /></b>. If you do nothing, the lockdown carries on.</p>
+    <label className="check"><input type="checkbox" checked={sure} onChange={(v) => setSure(v.target.checked)} /><span>I’ve thought about it, and I want to end this lockdown.</span></label>
+    <Problem>{error}</Problem>
+    <div className="actions"><button className="btn" disabled={!sure || busy} onClick={() => run(() => revealCode(device.id), false).then((r) => r?.ok && router.refresh())}>{busy ? 'One moment…' : 'End it and open my passcode'}</button>{cancel}</div></section>
+  const urgent = !!reason && reason !== 'other'
+  const about = (list: string[][]) => <>
+    <fieldset><legend>What has happened?</legend><div className="segment">{list.map(([v, l]) => <label key={v}><input type="radio" name="reason" checked={reason === v} onChange={() => setReason(v)} />{l}</label>)}</div></fieldset>
+    {urgent && <label className="field">Tell us in a sentence<textarea value={note} maxLength={1000} style={{ minHeight: 80 }} onChange={(v) => setNote(v.target.value)} /><small>Leave out anything private you’d rather not share. We delete this text after 30 days.</small></label>}
+  </>
+  const send = (label: string) => <button className="btn alt" disabled={!reason || urgent && note.trim().length < 10 || busy} onClick={async () => { if ((await op('stop', { reason, note }))?.ok) { setReason(''); setNote('') } }}>{busy ? 'One moment…' : label}</button>
+  if (e) return <section className="note stack tight"><h2>{e.urgent ? 'A person will read your request' : 'You asked to stop early'}</h2>
+    <p>{e.urgent && 'They can open your passcode sooner. If nobody has, you '}{!e.urgent && 'You '}can open it yourself from <b><When at={e.releaseAt!} /></b>, for 12 hours. If you do nothing, your lockdown carries on.</p>
+    {e.urgent ? <p>{mail ? 'We’ll reply by email.' : <>Our reply appears on your <a href="/support">help page</a>.</>} Calls and the apps you allowed still work. If someone is in danger, call your local emergency number.</p>
+      : <details><summary>Something is wrong</summary><div className="stack">{about(kinds.slice(1))}<p className="small soft">A person reads it, and can open your passcode sooner. The wait you’ve started keeps running.</p><div>{send('Ask a person to look')}</div></div></details>}
+    <Problem>{error}</Problem><div className="actions">{cancel}</div></section>
+  const blocked = reason === 'other' && (x?.endsFirst || x?.mindFrom)
+  return <details id="emergency"><summary>Get help or stop early</summary><div className="stack">
+    <p>Phone calls and emergency calls always work, and so do the apps you allowed. If someone is in danger, call your local emergency number.</p>
+    <p>To stop early, ask here. Three days later, you get 12 hours in which you can open your passcode. You can cancel at any time. If something is wrong, a person reads your request too, and can open it sooner.</p>
+    {about(kinds)}
+    {blocked ? <p>{x?.endsFirst ? 'Your date comes before the three days would be up. You’re nearly there.' : <>You asked not long ago. You can ask again from <b><When at={x!.mindFrom!} /></b>.</>}</p>
+      : <div>{send(urgent ? 'Send the request' : 'Start the three day wait')}</div>}
+    <Problem>{error}</Problem>
+  </div></details>
+}

@@ -3,11 +3,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { questions, recommend, saveDraft, type Answers, type Plan } from '@/lib/assess'
 import { kindName, type Kind } from '@/lib/types'
-import { DayPicker, Limits, Modes, problemWith } from './choices'
+import { DayPicker, Limits, problemWith } from './choices'
+import { closedFor } from './describe'
 import { Problem } from './ui'
 
-/** Eight optional questions. Answers live in this component and are gone when it closes. */
-export function Assessment({ then, strict }: { then: string; strict: string[] }) {
+/** Six optional questions. Answers live in this component and are gone when it closes. */
+export function Assessment({ then, open }: { then: string; open: string[] }) {
   const router = useRouter()
   const [at, setAt] = useState(-1)
   const [a, setA] = useState<Answers>({})
@@ -17,12 +18,12 @@ export function Assessment({ then, strict }: { then: string; strict: string[] })
   useEffect(() => { if (at >= 0) { window.scrollTo({ top: 0, behavior: 'instant' }); title.current?.focus() } }, [at])
   const q = questions[at]
   function go(n: number, answers = a) {
-    if (n === questions.length) setPlan(recommend(answers, strict))
+    if (n === questions.length) setPlan(recommend(answers))
     setAt(n)
   }
   if (at < 0) return <div className="narrow stack">
     <h1 className="big">Let’s build your lock.</h1>
-    <p>Eight quick questions, about a minute. You get a setup made from your preferences, and you can change all of it.</p>
+    <p>Six quick questions, about a minute. You get a setup made from your preferences, and you can change all of it.</p>
     <p className="note"><b>Your answers never leave this page.</b> Nothing is sent to us or to anyone else. Only the setup you end up with is kept in this browser, so it’s here after you sign up.</p>
     <div className="actions"><button className="btn" onClick={() => go(0)}>Start</button><a className="link" href={then}>Skip this, I know what I want</a></div>
   </div>
@@ -40,26 +41,23 @@ export function Assessment({ then, strict }: { then: string; strict: string[] })
     </div>
   }
   if (!plan) return null
-  const open = strict.some((s) => s.startsWith(plan.kind + ':'))
+  const versions = (['27', '26'] as const).filter((v) => !open.includes(`${plan.kind}:${v}`))
   const set = (p: Partial<Plan>) => { setError(''); setPlan({ ...plan, ...p }) }
   function keep() {
     const p = problemWith(plan!.restrictions)
     if (p) return setError(p)
-    if (!plan!.recovery || plan!.recovery === 'skip' && !open) return setError('Choose how hard it should be to undo.')
-    const { kind, restrictions, days, recovery, sites } = plan!
-    if (!saveDraft({ kind, restrictions, days, recovery, sites: restrictions.sites ? sites : [] })) return setError('This browser is not letting us keep your setup, so note it down before you carry on. You can choose it all again after you sign up.')
+    const { kind, restrictions, days, sites } = plan!
+    if (!saveDraft({ kind, restrictions, days, sites: restrictions.sites ? sites : [] })) return setError('This browser is not letting us keep your setup, so note it down before you carry on. You can choose it all again after you sign up.')
     router.push(then)
   }
   return <div className="wrap stack wide">
     <div className="stack tight"><h1 className="big" tabIndex={-1} ref={title}>Here’s your setup.</h1><p>A starting point. Change anything.</p></div>
     <div className="split2">
       <div className="stack">
+        {versions.length > 0 && <p className="note warn" role="status"><b>{versions.length === 2 ? 'Not available yet.' : 'Check your version first.'}</b> {versions.length === 2 ? `We can’t lock the ${kindName[plan.kind]} yet. We only open a version once we’ve tested the lock on a real device. You can still build a setup, but wait before you pay.` : closedFor(kindName[plan.kind], versions[0])}</p>}
         <fieldset><legend>Start with</legend><div className="segment">{(['iphone', 'ipad', 'mac'] as Kind[]).map((k) => <label key={k}><input type="radio" name="kind" checked={plan.kind === k} onChange={() => set({ kind: k })} />{kindName[k]}</label>)}</div></fieldset>
-        <Limits r={plan.restrictions} name={kindName[plan.kind]} onChange={(restrictions) => set({ restrictions })} sites={<p className="small">{plan.sites.length ? <>Starting with <b>{plan.sites.join(', ')}</b>. </> : null}You can add more during setup.</p>} />
-        <div className="stack tight"><h2>For how long?</h2><DayPicker days={plan.days} max={365} onChange={(days) => set({ days })} />{plan.days > 30 && <p className="small soft">The monthly plan covers 30 days at a time. Longer plans cover more.</p>}</div>
-        <div className="stack tight"><h2>How hard should it be to undo?</h2>
-          {plan.strictClosed && !plan.recovery && <p className="note"><b>You asked for as hard as possible, on your own. We can’t offer that yet.</b> The two below are what we have today, so pick with that in mind. If only the hard one will do, wait for it before you pay.</p>}
-          <Modes value={plan.recovery} strict={open} device={kindName[plan.kind]} onChange={(recovery) => set({ recovery })} /></div>
+        <Limits locked r={plan.restrictions} name={kindName[plan.kind]} onChange={(restrictions) => set({ restrictions })} sites={<p className="small">{plan.sites.length ? <>Starting with <b>{plan.sites.join(', ')}</b>. </> : null}You can add more during setup.</p>} />
+        <div className="stack tight"><h2>For how long?</h2><DayPicker days={plan.days} max={365} onChange={(days) => set({ days })} />{plan.days > 30 && <p className="small soft">The monthly plan covers 30 days at a time. Longer plans cover more.</p>}{plan.days > 7 && <p className="small soft">Your first lockdown can be up to 7 days. After one full run, choose any length.</p>}</div>
       </div>
       <aside className="stack">
         <h2>Why we suggested this</h2>

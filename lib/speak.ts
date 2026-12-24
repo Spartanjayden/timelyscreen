@@ -4,11 +4,11 @@ import { compose, type Words } from './audio'
 import { leads, type Pace } from './pace'
 import { margin, seal, typed } from './seal'
 
-type Issued = { passes: string[][]; days: number; recovery?: string }
+type Issued = { passes: string[][]; days: number; recovery?: string; account?: string | null }
 /** A spare that opens without us, long after the date. A failure here never loses the passcode. */
-async function keepSealedCopy(id: string, { passes, days }: Issued) {
+async function keepSealedCopy(id: string, { passes, days, account }: Issued) {
   try {
-    const r = await api('seal', { id, ...(await seal(typed(passes[0]), Date.now() + (days + margin) * 864e5)) })
+    const r = await api('seal', { id, ...(await seal(typed(passes[0]), Date.now() + (days + margin) * 864e5, account)) })
     if (!r.ok) console.error('sealed copy refused', r.code)
   } catch { console.error('sealed copy failed') }
 }

@@ -25,7 +25,7 @@ export default async function Operator() {
         <div>{d.emergencies.map((e) => <details key={e.id}><summary>{e.reason}: {e.email}, {kindName[e.kind]}, {{ confirm: 'not confirmed yet', waiting: 'opens by itself', review: 'needs an answer', open: 'open' }[e.state]}</summary><div className="stack">
           <p>Asked <When at={e.requestedAt} />.{e.releaseAt && <> Opens <When at={e.releaseAt} />.</>}</p>
           {e.note && <p className="note">{e.note}</p>}
-          {e.recovery && <p className="soft small">Mode: {recoveries[e.recovery].name}. How they could undo it: {recoveries[e.recovery].undo}</p>}
+          {e.recovery && <p className="soft small">{e.recovery === 'second' ? 'Lockdown. Nobody else can let them in sooner than you.' : `Mode: ${recoveries[e.recovery].name}. How they could undo it: ${recoveries[e.recovery].undo}`}</p>}
           {(e.state === 'waiting' || e.state === 'review') && <ActionForm action={operate} label="Open it now" hidden={{ op: 'release', id: e.id }} danger><label className="field">Why it should open now<textarea name="body" required minLength={10} maxLength={500} style={{ minHeight: 80 }} /><small>Kept on record. The customer is told. You will not see the passcode.</small></label></ActionForm>}
         </div></details>)}</div></section>
       <section className="stack tight"><h2>Messages</h2>
