@@ -31,7 +31,7 @@ it('carries every earlier commitment over with its code and dates', async () => 
     await c.query(readFileSync('supabase/migrations/20261224204651_strict_commitment.sql', 'utf8'))
     expect((await c.query(terms)).rows).toEqual(agreed)
     const legacy = `select id, status, unlock_at, days, recovery, secret_id, rules, account_id from ts_private.devices order by id`
-    await c.query(readFileSync('supabase/migrations/20261224230000_one_lockdown.sql', 'utf8'))
+    await c.query(readFileSync('supabase/migrations/20261224232829_one_lockdown.sql', 'utf8'))
     expect((await c.query(terms)).rows).toEqual(agreed)
     expect((await c.query(legacy)).rows.every((r) => r.account_id === null)).toBe(true)
     expect((await c.query('select ts_private.offers() o')).rows[0].o).toEqual({ strict: [], lockdown: [], modes: false })

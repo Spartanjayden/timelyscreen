@@ -29,8 +29,7 @@ update ts_private.settings set value = 'support@your-domain' where key = 'team_e
 - [ ] Restore one backup into a separate project, and check that a test passcode can be read there.
 
 ## 4. Release the new version
-- [ ] **Owner:** approve the release. It brings the new database rules and the new site, with every version still closed.
-- [ ] Follow “Releasing a new version” in OPERATIONS.md.
+Done December 24, 2026.
 
 ## 5. Payments
 - [ ] **Owner:** open the Stripe account with the business's legal details, bank account, website and a support email.
@@ -53,7 +52,7 @@ STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://your-domain node scripts/setup-st
 ## 8. Trial, then open
 - [ ] Run a one-day lockdown on a spare phone, from sign-up to getting both the passcode and the password back.
 - [ ] Correct any guide step that did not match the phone.
-- [ ] **Owner:** approve opening. Then list only what passed:
+The owner asked to open on December 24, 2026, and iOS 27 and 26 are listed. **Lockdowns start by themselves once email works and someone is on the support desk, so finish backups first.** To change the list:
 ```sql
 update ts_private.settings set value = 'iphone:27' where key = 'lockdown'; -- for example 'iphone:27,iphone:26'
 ```

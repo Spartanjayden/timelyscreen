@@ -2,14 +2,15 @@
 
 Updated December 24, 2026.
 
-**The lockdown is built and tested on the development branch, and waits for approval. The live site still shows the version before it. Strangers cannot join either yet**, because no email provider is connected. What is left, in order: LAUNCH.md.
+**The lockdown is live at https://timelyscreen.vercel.app. Strangers cannot join yet**, because no email provider is connected. What is left, in order: LAUNCH.md.
 
 | | State |
 | --- | --- |
-| Development branch | `claude/ecstatic-shannon-e7bm2z`. One lockdown, below |
-| Live site and database | https://timelyscreen.vercel.app, released December 24, 2026, with the three earlier modes |
+| Development branch | `claude/ecstatic-shannon-e7bm2z` |
+| Live site and database | One lockdown, below. Released December 24, 2026 |
 | Tested by us on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
-| Tested on an iPhone | The owner reports that everything passed. The versions and Apple's waiting time in round 2 are not written down yet, so every version is still closed |
+| Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
+| Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. **The database still refuses until email works and someone is on the support desk** |
 
 ## Phase 5: one lockdown
 **Can someone alone, who knows their own Apple password, lock this at 1 PM and not undo it at 2 AM? On our side, yes. On Apple's, it depends on round 2 of IPHONE_TEST.md:** how long Apple makes them wait to reset the second account's password with their own phone.
@@ -40,7 +41,7 @@ The split password was built, never offered, and is now withdrawn.
 | Database | 101 passed |
 | Browser: Chromium, Firefox and desktop WebKit | 59 passed in each, for accounts, payment, the earlier modes and Meta events |
 | Browser: the lockdown | 5 passed in each. The page that says nothing is open yet: Chromium only |
-| The live version, on the new database | 54 passed, so the migration can go in first |
+| The version before this one, on the new database | 54 passed, so the migration could go in first |
 
 Found and fixed on the way: a homepage line that ran off small phones, and Meta's cookie surviving a “no” in WebKit. Once anyone has a lockdown, the site cannot go back to the version before it (OPERATIONS.md).
 

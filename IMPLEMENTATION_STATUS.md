@@ -11,8 +11,8 @@ Updated December 24, 2026. DETOXXX went live on this date, and was replaced by D
 | timelyscreen.vercel.app | Live since December 24, 2026 |
 | Production database | Upgraded on December 24, 2026 with `20261224001130_commitment_engine.sql`. Checked afterwards: the one existing user is intact, there were no commitments to carry over, and signed-out callers are refused |
 | Second upgrade | `20261224070624_support_history_recovery.sql`, December 24, 2026. The existing accounts, device and held passcode were compared before and after, and are identical |
-| Waiting for approval | `20261224230000_one_lockdown.sql`, on the development branch only. Production has not changed |
 | Third upgrade | `20261224204651_strict_commitment.sql`, December 24, 2026. The accounts, device and held passcode were compared before and after, and are identical. The device keeps its earlier terms, and Strict is off |
+| Fourth upgrade | `20261224232829_one_lockdown.sql`, December 24, 2026. The accounts, plans, events, devices and held passcode were compared before and after, and are unchanged |
 | Production sign-in settings | Links go to the live site and passwords need 10 characters. Our email templates are not installed, because Supabase's free tier only allows them with your own email provider. Its plain emails work, and are tested in `default-email.spec.ts` |
 
 ## Tested on the live site
