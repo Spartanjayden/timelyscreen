@@ -2,12 +2,12 @@
 
 Updated December 24, 2026.
 
-**DETOXXX is built and tested on a development branch. It is not live.** The live site is still the earlier version, under its old name, and strangers cannot join it, because no email provider is connected.
+**DETOXXX is live at https://timelyscreen.vercel.app, but strangers cannot join yet**, because no email provider is connected. Checkout is closed.
 
 | | State |
 | --- | --- |
 | Branch | `claude/ecstatic-shannon-e7bm2z` |
-| Live site and database | Unchanged. The new migration has **not** been applied |
+| Live site and database | Released December 24, 2026, and checked with a test account that has since been deleted |
 | Tested on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
 | Tested on an iPhone | **No** |
 
@@ -24,7 +24,7 @@ Built but switched off: the split password, until IPHONE_TEST.md passes.
 | Browser, Chromium | 45 passed |
 | Browser, Firefox | 45 passed. One ran out of time at first, and passed alone with a longer limit |
 | Browser, desktop WebKit | 45 passed, one of them on a retry, because this Linux build sometimes freezes when playing sound |
-| The version live today, on the upgraded database | 24 passed, so the migration can go in before the new site |
+| The version before DETOXXX, on the upgraded database | 24 passed, so the migration can go in before the new site |
 
 Three more run only with Supabase's default emails, and are skipped in each browser run. Stripe is a stand-in in all of these.
 
@@ -43,7 +43,6 @@ Three more run only with Supabase's default emails, and are skipped in each brow
 | Stripe's written approval | Their rules restrict adult content and do not mention tools for quitting it | Days |
 | Test Supabase project (free) | Previews have accounts switched off until then | A yes |
 | Refund policy, support inbox, legal and trademark review | Terms and launch | Varies |
-| Approval to release | | A yes |
 
 ## Known gaps
 - Every Screen Time path is written from Apple's pages and has not been checked on a device.
