@@ -17,6 +17,8 @@ Updated December 24, 2026. DETOXXX went live on this date, and was replaced by D
 ## Tested on the live site
 On December 24, 2026, after the DETOXXX release, with a test account added directly to the production database and since deleted: sign in, add an iPhone, 12 guide steps, the recording with both sequences decoded to the same code, start, download the sealed file, ask for an emergency release and see it wait, cancel it, release through the operator function, and the returned code equal to the spoken one.
 
+Again after the DETOXX release, with another deleted test account: sign in, Strict shown as not available and impossible to choose, 12 guide steps, the recording, start, the sealed file, and the first-hour undo returning the spoken code.
+
 Not tested live: sign-up and password reset by email, payment, extending, and waiting out a full commitment.
 
 ## To open to customers, in order
