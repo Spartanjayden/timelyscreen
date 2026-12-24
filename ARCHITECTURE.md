@@ -44,6 +44,27 @@ Codes are deleted seven days after completion, on the next visit, or when the de
 ## Email
 Postgres writes messages to `outbox`, and a job that runs every minute sends them through `pg_net`, with six tries. The provider's key is in Vault as `email_api_key`. Account emails (confirm, reset) are sent by Supabase Auth instead.
 
+## Security review, December 24, 2026
+Done by reading the code and querying the local database. Not an outside audit.
+
+| Checked | Result |
+| --- | --- |
+| What a visitor or customer can call | Five entry points: `ts_api`, `ts_operator` and `ts_billing_ids` when signed in, `ts_billing_webhook` for Stripe, `ts_contact` for messages. No table can be read or written directly |
+| Someone else's device | Every operation looks the device up by owner. Tested |
+| Operators | Checked in the database on every call. No call returns a code |
+| Stripe webhook | Signature and five-minute age checked in the database, repeats ignored. Tested with forged, old and repeated events |
+| Sessions | HttpOnly cookies. A password change signs other browsers out |
+| Codes | Never in page text, logs, addresses or browser storage. Tested |
+| Limits | 12 codes, 5 emergency requests and 5 messages a day per customer, 200 anonymous messages a day in all |
+| Packages | `npm audit`: no known problems on the day |
+| Preview builds | Can no longer reach the live database |
+
+**Weak points we know about**
+- Whoever owns the Supabase project can decrypt codes without a record.
+- Sign-up has no captcha, and someone could use up the 200 anonymous messages.
+- The content policy allows inline scripts, because Next.js needs them unless every page is rendered per request.
+- Someone technical can call `ts_api` with their own session and read their own instructions as text. It gives them nothing that recording the voice would not.
+
 ## Previews
 Preview builds never fall back to the live database (`accountsOff` in `lib/supabase.ts`). Without a test project of their own, they show the public pages and refuse accounts.
 

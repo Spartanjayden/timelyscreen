@@ -32,21 +32,28 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
   const [tries, setTries] = useState(0)
   const [helper, setHelper] = useState(false)
 
-  useEffect(() => { if (stage !== 'sound') { window.scrollTo({ top: 0 }); title.current?.focus() } }, [stage])
+  useEffect(() => { if (stage !== 'sound') { window.scrollTo({ top: 0, behavior: 'instant' }); title.current?.focus() } }, [stage])
   useEffect(() => () => { if (url.current) URL.revokeObjectURL(url.current) }, [])
   // A browser can stall without an error, for example in the background. Say so, instead of going quiet.
   const [stuck, setStuck] = useState(false)
   const done = useRef(() => {})
+  const place = useRef(0)
   useEffect(() => {
     if (stage !== 'playing') return setStuck(false)
-    let last = -1, still = 0
+    let last = -1, still = 0, reloads = 0
     const t = setInterval(() => {
       const a = audio.current
       if (!a) return
-      still = a.paused || a.currentTime !== last ? 0 : still + 1
-      last = a.currentTime; setStuck(still >= 4)
-      // Some versions of WebKit reach the end without saying so. Only the closing words are left by then.
-      if (still >= 3 && a.currentTime >= a.duration - 1.5) done.current()
+      // A player that failed has no position at all, so “not moving” alone would miss it.
+      const broken = a.error !== null || Number.isNaN(a.currentTime)
+      still = broken || (!a.paused && a.currentTime === last) ? still + 1 : 0
+      if (!broken) { last = a.currentTime; place.current = last }
+      setStuck(still >= 4)
+      if (broken) { if (reloads < 3) { reloads++; void again() } return }
+      // WebKit can end or pause without sending the event, so look at the player itself as well.
+      // Only the closing words are left in the last second and a half.
+      if (a.ended || a.currentTime >= a.duration - 0.1 || (still >= 3 && a.currentTime >= a.duration - 1.5)) done.current()
+      else setPaused(a.paused)
     }, 1000)
     return () => clearInterval(t)
   }, [stage])
@@ -64,6 +71,14 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
     try { await a.play(); setHeard(true) } catch { setError('Your browser did not play the sound. Check that this tab is not muted, then try again.') }
   }
   const play = async () => { try { await audio.current!.play(); setPaused(false) } catch { setPaused(true) } }
+  /** Loads the recording again from memory and carries on from the same second. The code does not change. */
+  async function again() {
+    const a = audio.current
+    if (!a || !url.current) return
+    a.addEventListener('loadedmetadata', () => { a.currentTime = place.current }, { once: true })
+    a.src = url.current
+    await play()
+  }
   function forget() {
     const a = audio.current
     if (a) { a.pause(); a.removeAttribute('src'); a.load() }
@@ -87,7 +102,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
       const n = (h: string) => Number(r.headers.get(h))
       const c = { lead: n('x-lead'), second: n('x-second-at'), length: n('x-length') }
       url.current = URL.createObjectURL(await r.blob())
-      setClock(c); setAt(0); setStage('playing')
+      setClock(c); setAt(0); place.current = 0; setStage('playing')
       audio.current!.src = url.current
       await play()
     } catch {
@@ -170,9 +185,10 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
           <div className="bar" role="progressbar" aria-label="Instructions played" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((at - clock.lead) / (clock.length - clock.lead)) * 100)}><i style={{ width: `${((at - clock.lead) / (clock.length - clock.lead)) * 100}%` }} /></div>
         </>}
         {paused && <p className="note warn" role="status">Paused. Your {name} will wait for you.</p>}
-        {stuck && !paused && <p className="note warn" role="alert"><b>The sound has stopped.</b> Your passcode is saved. If it doesn’t come back in a moment, press “I made a mistake” and we’ll start again.</p>}
+        {stuck && !paused && <p className="note warn" role="alert"><b>The sound has stopped.</b> Your passcode is saved. Try the sound again. If you’ve lost your place, press “I made a mistake” and we’ll start over.</p>}
         <div className="actions" style={{ justifyContent: 'center' }}>
-          <button className="btn alt" onClick={() => (paused ? play() : audio.current!.pause())}>{paused ? 'Resume' : 'Pause'}</button>
+          {stuck && !paused ? <button className="btn alt" onClick={again}>Try the sound again</button>
+            : <button className="btn alt" onClick={() => (paused ? play() : audio.current!.pause())}>{paused ? 'Resume' : 'Pause'}</button>}
           <button className="link" disabled={busy} onClick={stop}>I made a mistake</button>
         </div>
       </div>}

@@ -147,7 +147,7 @@ export function Choices({ device, maxDays, soloLock, onDone }: Props) {
     if (d.restrictions.sites && !loadSites(device.id).length) saveSites(device.id, d.sites)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const go = (n: number) => { setError(''); setPage(n); window.scrollTo({ top: 0 }); setTimeout(() => document.querySelector('h1')?.focus(), 0) }
+  const go = (n: number) => { setError(''); setPage(n); window.scrollTo({ top: 0, behavior: 'instant' }); setTimeout(() => document.querySelector('h1')?.focus(), 0) }
   const name = kindName[device.kind]
   const preset = presets.find((p) => same(p.r, r))
   function next() {
@@ -159,7 +159,7 @@ export function Choices({ device, maxDays, soloLock, onDone }: Props) {
     const x = await op('configure', { days, recovery, restrictions: r, terms, os })
     if (!x?.ok) return
     if (!r.sites) forgetSites(device.id)
-    clearDraft(); onDone?.(); window.scrollTo({ top: 0 })
+    clearDraft(); onDone?.(); window.scrollTo({ top: 0, behavior: 'instant' })
   }
   const pick = (v: Recovery) => <label className="option"><input type="radio" name="recovery" checked={recovery === v} onChange={() => setRecovery(v)} /><span><b>{recoveries[v].name}</b><em>{recoveries[v].strength}</em><small>{recoveries[v].note}</small></span></label>
   return (

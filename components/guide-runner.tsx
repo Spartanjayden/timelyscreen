@@ -16,7 +16,7 @@ export function GuideRunner({ device, onEdit }: { device: Device; onEdit: () => 
   const place = usePlace(device.id)
   const title = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
-  useEffect(() => { if (first.current) { first.current = false; return } window.scrollTo({ top: 0 }); title.current?.focus() }, [at])
+  useEffect(() => { if (first.current) { first.current = false; return } window.scrollTo({ top: 0, behavior: 'instant' }); title.current?.focus() }, [at])
   // Changing the version rebuilds the steps, so start again from the first one.
   const version = useRef(device.os)
   useEffect(() => { if (version.current !== device.os) { version.current = device.os; setAt(0); setDone([]) } }, [device.os])

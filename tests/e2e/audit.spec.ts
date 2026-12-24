@@ -49,6 +49,8 @@ test('4: a wrong software version can be corrected, before and during the guide'
   expect(titles).toMatch(/Time Allowance/i); expect(titles).not.toContain('App Limits')
 })
 test('5: the website list warns that it stays here, and can move to another screen', async ({ page, browser }) => {
+  // Browsers differ on who may read the clipboard, so keep what the page copies.
+  await page.addInitScript(() => { Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t: string) => { (window as unknown as { copied: string }).copied = t } } }) })
   const email = await member(page)
   const sent: string[] = []
   page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')))
@@ -57,10 +59,9 @@ test('5: the website list warns that it stays here, and can move to another scre
   await expect(page.getByText('This list stays in this browser.')).toBeVisible()
   await page.getByLabel(/^Websites to block/).fill('a-private-site.example, x.com'); await page.keyboard.press('Enter')
   await expect(page.getByRole('button', { name: 'Remove a-private-site.example' })).toBeVisible()
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'])
   await page.getByRole('button', { name: 'Copy a link for my other screen' }).click()
   await expect(page.getByText('Link copied.')).toBeVisible()
-  const link = await page.evaluate(() => navigator.clipboard.readText())
+  const link = await page.evaluate(() => (window as unknown as { copied: string }).copied)
   expect(link).toContain(`/devices/${id}#sites=`)
   await choose(page); await expect(page.getByText(/part 1 of/)).toBeVisible()
   const other = await (await browser.newContext()).newPage()

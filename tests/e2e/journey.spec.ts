@@ -51,8 +51,10 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
   })
   await test.step('follow the guide, with progress kept across a refresh', async () => {
     await page.getByRole('button', { name: 'Done, next' }).click()
+    await expect(page.getByText(/Step 2 of/)).toBeVisible()
     const second = await page.getByRole('heading', { level: 1 }).textContent()
-    await page.waitForLoadState('networkidle')
+    // The page's own word that it is saved has to be enough.
+    await expect(page.locator('.save', { hasText: /^Saved$/ })).toBeVisible()
     await page.reload()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(second!)
     await page.getByRole('button', { name: 'Back', exact: true }).click()

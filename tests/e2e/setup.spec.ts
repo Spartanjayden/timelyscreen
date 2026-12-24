@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addDevice, choose, db, endNow, hearPasscode, member, passPractice, practise, readCode, startCommitment, walkGuide } from './helpers'
+import { addDevice, choose, db, endNow, hearPasscode, skipTo, member, passPractice, practise, readCode, startCommitment, walkGuide } from './helpers'
 
 const recover = 'Let’s see where your iPhone got to'
 async function ready(page: Parameters<typeof member>[0], name = 'My iPhone') {
@@ -66,7 +66,7 @@ test('a dropped connection while preparing loses nothing', async ({ page }) => {
 test('going offline as the instructions end asks to retry', async ({ page, context }) => {
   const id = await ready(page)
   await hearPasscode(page, { finish: false })
-  await page.locator('audio').evaluate((a: HTMLAudioElement) => { a.currentTime = a.duration - 4 })
+  await skipTo(page, 4)
   await context.setOffline(true)
   await expect(page.getByRole('heading', { name: 'Your passcode is safe' })).toBeVisible()
   await context.setOffline(false)
@@ -82,6 +82,23 @@ test('sound that stalls is reported, with a way out that keeps the code', async 
   await page.getByRole('button', { name: 'I made a mistake' }).click()
   await expect(page.getByRole('heading', { name: recover })).toBeVisible()
   expect((await secrets(id)).held).toBe(true)
+})
+test('a player that breaks picks up the same recording where it was', async ({ page }) => {
+  const id = await ready(page)
+  await hearPasscode(page, { finish: false })
+  const audio = page.locator('audio'), at = () => audio.evaluate((a: HTMLAudioElement) => a.currentTime)
+  await expect.poll(at).toBeGreaterThan(3)
+  const { src, t } = await audio.evaluate((a: HTMLAudioElement) => { const was = { src: a.src, t: a.currentTime }; a.src = 'data:audio/wav;base64,AAAA'; return was })
+  await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.src)).toBe(src)
+  await expect.poll(at).toBeGreaterThan(t - 1.5)
+  expect(await at()).toBeLessThan(t + 8)
+  expect((await secrets(id)).held).toBe(true)
+})
+test('a recording that ends without saying so still moves on', async ({ page }) => {
+  // Seen in WebKit: the player stops, and neither “pause” nor “ended” arrives.
+  await page.addInitScript(() => { for (const e of ['ended', 'pause']) window.addEventListener(e, (x) => x.stopImmediatePropagation(), true) })
+  await ready(page)
+  await hearPasscode(page)
 })
 test('pausing holds the instructions', async ({ page }) => {
   await ready(page)

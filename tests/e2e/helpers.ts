@@ -136,11 +136,16 @@ export async function hearPasscode(page: Page, { fast = true, finish = true, pra
   const heard = listen(await r.body(), r.headers())
   await expect(page.getByRole('heading', { name: /Open the passcode screen/ })).toBeVisible()
   if (finish) {
-    if (fast) await page.locator('audio').evaluate((a: HTMLAudioElement) => { a.currentTime = a.duration - 1 })
+    if (fast) await skipTo(page, 1)
     await expect(page.getByRole('heading', { name: /last checks/i })).toBeVisible({ timeout: 180_000 })
   }
   return heard
 }
+/** Jumps near the end once the player is really running: one that is still starting would lose the jump. */
+export const skipTo = (page: Page, left: number) => expect.poll(() => page.locator('audio').evaluate((a: HTMLAudioElement, left) => {
+  if (a.currentTime > 0.2 && a.currentTime < a.duration - left - 1) a.currentTime = a.duration - left
+  return !a.getAttribute('src') || a.currentTime >= a.duration - left - 1
+}, left), { timeout: 30_000 }).toBe(true)
 export async function startCommitment(page: Page) {
   await expect(page.getByRole('heading', { name: /last checks/i })).toBeVisible()
   for (const box of await page.locator('.options input[type=checkbox]').all()) await box.check()

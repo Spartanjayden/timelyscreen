@@ -15,7 +15,7 @@ export function Assessment({ then }: { then: string }) {
   const [plan, setPlan] = useState<Plan | null>(null)
   const [error, setError] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { if (at >= 0) { window.scrollTo({ top: 0 }); title.current?.focus() } }, [at])
+  useEffect(() => { if (at >= 0) { window.scrollTo({ top: 0, behavior: 'instant' }); title.current?.focus() } }, [at])
   const q = questions[at]
   function go(n: number, answers = a) {
     if (n === questions.length) setPlan(recommend(answers))

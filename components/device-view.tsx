@@ -88,7 +88,7 @@ function Confirm({ device, ops: { op, busy, error } }: { device: Device; ops: Op
   const [on, setOn] = useState<number[]>([])
   async function start() {
     const x = await op('activate', { confirmed: true })
-    if (x?.ok) { forgetSites(device.id); forgetPassword(device.id); window.scrollTo({ top: 0 }) }
+    if (x?.ok) { forgetSites(device.id); forgetPassword(device.id); window.scrollTo({ top: 0, behavior: 'instant' }) }
   }
   return <>
     <Track at={3} />
