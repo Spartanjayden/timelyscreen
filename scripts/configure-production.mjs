@@ -21,4 +21,11 @@ const have = await call('GET')
 const diff = Object.fromEntries(Object.entries(want).filter(([k, v]) => have[k] !== v))
 for (const [k, v] of Object.entries(diff)) console.log(k, ':', String(have[k]).slice(0, 60).replace(/\n/g, ' '), '->', String(v).slice(0, 60).replace(/\n/g, ' '))
 if (!Object.keys(diff).length) console.log('Already up to date.')
-else if (flag === '--apply') { await call('PATCH', diff); console.log('Applied.') } else console.log('Nothing changed. Add --apply to save.')
+else if (flag === '--apply') {
+  // Free projects cannot change templates until they use their own email provider.
+  const isMail = ([k]) => /^mailer_(subjects|templates)_/.test(k)
+  const pick = (f) => Object.fromEntries(Object.entries(diff).filter(f))
+  const settings = pick((e) => !isMail(e)), mail = pick(isMail)
+  if (Object.keys(settings).length) { await call('PATCH', settings); console.log('Settings applied.') }
+  if (Object.keys(mail).length) await call('PATCH', mail).then(() => console.log('Email templates applied.'), (e) => { if (!e.message.includes('entitlement_required')) throw e; console.log('Email templates NOT applied: add an email provider in Supabase, then run this again.') })
+} else console.log('Nothing changed. Add --apply to save.')

@@ -14,5 +14,9 @@ export async function GET(request: NextRequest) {
   if (hash && type) ({ error } = await db.auth.verifyOtp({ token_hash: hash, type }))
   else if (code) ({ error } = await db.auth.exchangeCodeForSession(code))
   const next = type === 'recovery' ? '/reset' : type === 'email_change' ? '/account' : safePath(q.get('next'))
-  return NextResponse.redirect(siteUrl() + (error ? '/login?link=expired' : next))
+  if (!error) return NextResponse.redirect(siteUrl() + next)
+  // Supabase's own emails confirm the address first, then send a code that only the browser that
+  // asked can use. A code we cannot use therefore means the link worked, but somewhere else.
+  if (code) return NextResponse.redirect(siteUrl() + (next === '/reset' ? '/forgot?link=browser' : '/login?link=browser'))
+  return NextResponse.redirect(siteUrl() + '/login?link=expired')
 }
