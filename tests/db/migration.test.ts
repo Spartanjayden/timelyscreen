@@ -10,7 +10,7 @@ it('carries every earlier commitment over with its code and dates', async () => 
     await c.query('begin')
     await c.query('set local client_min_messages = error')
     await c.query('drop function if exists public.ts_api, public.ts_billing_webhook, public.ts_billing_ids, public.ts_contact; drop schema ts_private cascade')
-    await c.query(readFileSync('supabase/migrations/20261222000000_baseline.sql', 'utf8'))
+    await c.query(readFileSync('supabase/migrations/20261223194705_single_use_voice_and_renewals.sql', 'utf8'))
     const user = randomUUID()
     await c.query(`insert into auth.users(id, email, aud, role, instance_id) values ($1, $2, 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000')`, [user, user + '@example.test'])
     const add = async (device: string, code: string, cols: Record<string, string>) => {
@@ -23,7 +23,7 @@ it('carries every earlier commitment over with its code and dates', async () => 
     const over = await add('An iPad', '4567', { issued_at: issued, unlock_at: `now() - interval '1 day'` })
     const half = await add('Phone', '0009', { issued_at: issued })
     const before = (await c.query('select id, unlock_at from ts_private.commitments order by id')).rows
-    await c.query(readFileSync('supabase/migrations/20261224000000_commitment_engine.sql', 'utf8'))
+    await c.query(readFileSync('supabase/migrations/20261224001130_commitment_engine.sql', 'utf8'))
     expect((await c.query('select id, unlock_at from ts_private.devices order by id')).rows).toEqual(before)
     const state = async (id: string) => (await c.query(`select ts_private.status_of(d) status, d.kind, ts_private.read_code(d.secret_id) code from ts_private.devices d where id = $1`, [id])).rows[0]
     expect(await state(running)).toEqual({ status: 'active', kind: 'iphone', code: '0123' })
