@@ -28,7 +28,7 @@ it('carries every earlier commitment over with its code and dates', async () => 
     await c.query(`insert into ts_private.support_requests(user_id, email, message) values ($1, 'a@example.test', 'An earlier message')`, [user])
     await c.query(readFileSync('supabase/migrations/20261224070624_support_history_recovery.sql', 'utf8'))
     const terms = `select id, status, unlock_at, days, recovery, secret_id from ts_private.devices order by id`, agreed = (await c.query(terms)).rows
-    await c.query(readFileSync('supabase/migrations/20261224150000_strict_commitment.sql', 'utf8'))
+    await c.query(readFileSync('supabase/migrations/20261224204651_strict_commitment.sql', 'utf8'))
     expect((await c.query(terms)).rows).toEqual(agreed)
     // Nobody's way out changes under them, and Strict arrives switched off.
     expect((await c.query('select distinct rules from ts_private.devices')).rows).toEqual([{ rules: 1 }])

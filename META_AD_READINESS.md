@@ -80,9 +80,9 @@ Name campaigns neutrally, such as `launch-a`. Names can appear in web addresses.
 ## Before the first paid ad
 1. **Email provider and your own domain**, so that strangers can join.
 2. **Checkout open and tested**, with Stripe's written approval.
-3. **Refund policy.** Drafted at the owner's request: 7 days from the first payment, in full. It needs legal review and the owner's final yes.
+3. **Refund policy.** On the site: 7 days from the first payment, in full. It needs legal review.
 4. **Your legal business name, address and a working support inbox** in the terms and help page.
 5. **iPhone tests**, including inside Instagram's browser.
 6. Database backups. Losing the database would lose customers' codes.
-7. This version released, and legal review of terms, privacy and name.
+7. Legal review of terms, privacy and name.
 8. Your yes to the budget and to each ad. Drafts are in [SOCIAL_AND_AD_DRAFTS.md](SOCIAL_AND_AD_DRAFTS.md).

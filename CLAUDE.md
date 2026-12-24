@@ -2,7 +2,7 @@
 
 # DETOXX
 
-Digital self-control for adults: a web app that guides them through Apple's Screen Time settings and holds the passcode until their date. Until this version is released, the live site is still called DETOXXX. Start with PROJECT_STATUS.md. Infrastructure and browser storage keys keep their old names (`timelyscreen`, `detoxxx.*`) on purpose.
+Digital self-control for adults: a web app that guides them through Apple's Screen Time settings and holds the passcode until their date. Start with PROJECT_STATUS.md. Infrastructure and browser storage keys keep their old names (`timelyscreen`, `detoxxx.*`) on purpose.
 
 ## Never
 - Show, log, store in the browser or put in a URL a passcode, or the instructions that spell one. The only exits are the recording and `reveal`.

@@ -1,16 +1,17 @@
 # Implementation status
 
-Updated December 24, 2026. DETOXXX went live on this date. The next version is called DETOXX and is on the development branch only. See PROJECT_STATUS.md.
+Updated December 24, 2026. DETOXXX went live on this date, and was replaced by DETOXX later the same day. See PROJECT_STATUS.md for what comes next.
 
 **The site is live at https://timelyscreen.vercel.app, but new customers cannot join yet.** Supabase's built-in email only delivers to members of the owner's Supabase organization, so a stranger's sign-up is refused until an email provider is added. Checkout is closed until Stripe is connected.
 
 ## Where things are
 | Part | State |
 | --- | --- |
-| Code | `main` holds the live version, DETOXXX. Development happens on `claude/ecstatic-shannon-e7bm2z` |
+| Code | `main` holds the live version, DETOXX. Development happens on `claude/ecstatic-shannon-e7bm2z` |
 | timelyscreen.vercel.app | Live since December 24, 2026 |
 | Production database | Upgraded on December 24, 2026 with `20261224001130_commitment_engine.sql`. Checked afterwards: the one existing user is intact, there were no commitments to carry over, and signed-out callers are refused |
 | Second upgrade | `20261224070624_support_history_recovery.sql`, December 24, 2026. The existing accounts, device and held passcode were compared before and after, and are identical |
+| Third upgrade | `20261224204651_strict_commitment.sql`, December 24, 2026. The accounts, device and held passcode were compared before and after, and are identical. The device keeps its earlier terms, and Strict is off |
 | Production sign-in settings | Links go to the live site and passwords need 10 characters. Our email templates are not installed, because Supabase's free tier only allows them with your own email provider. Its plain emails work, and are tested in `default-email.spec.ts` |
 
 ## Tested on the live site

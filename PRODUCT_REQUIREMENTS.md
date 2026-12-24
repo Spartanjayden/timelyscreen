@@ -45,4 +45,4 @@ Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Cop
 | Yearly | $120 | 365 days | 5 |
 | Lifetime | $297 once | 365 days | 10 |
 
-These match the reference's published prices and are the owner's decision to change, in `lib/plans.ts` and the `ts_private.plans` table. The first payment can be refunded in full for 7 days. A refund ends the plan, never a running commitment. Drafted at the owner's request, not live yet.
+These match the reference's published prices and are the owner's decision to change, in `lib/plans.ts` and the `ts_private.plans` table. The first payment can be refunded in full for 7 days. A refund ends the plan, never a running commitment. Chosen by the owner. It still needs legal review.
