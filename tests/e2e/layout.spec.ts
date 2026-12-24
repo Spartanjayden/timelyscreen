@@ -25,6 +25,7 @@ test('public pages', async ({ page }) => {
   }
 })
 test('choosing and guided setup', async ({ page }) => {
+  test.setTimeout(240_000) // About 25 screens at every size. Firefox needs about 100 seconds.
   await member(page)
   await inspect(page, 'app-dashboard-empty')
   await page.goto('/devices/new'); await inspect(page, 'app-new')
