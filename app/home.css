@@ -13,10 +13,10 @@ body:has(.home) .menu > div { background: var(--paper); color: var(--ink); } bod
 @keyframes cut { from { clip-path: inset(-40% 100% -40% 0); } to { clip-path: inset(-40% 0 -40% 0); } }
 
 .poster:first-child > .wrap { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); gap: 32px 64px; padding-block: 56px 0; align-items: end; } .poster .note { grid-column: 1 / -1; color: var(--ink); }
-.poster h1 { font-size: clamp(56px, 9.7vw, 148px); line-height: .84; letter-spacing: -.025em; font-weight: 900; text-transform: uppercase; display: grid; } .poster h1 > span { white-space: nowrap; }
-.l1 { font-stretch: 73%; } .l2 { font-stretch: 88.5%; } .l3 { font-stretch: 73%; }
+.poster h1 { font-size: clamp(56px, 9.1vw, 131px); line-height: .84; letter-spacing: -.025em; font-weight: 900; text-transform: uppercase; display: grid; } .poster h1 > span { white-space: nowrap; }
+.l1 { font-stretch: 62%; } .l2 { font-stretch: 97.5%; } .l3 { font-stretch: 81%; }
 .poster h1 .struck svg { top: 36%; height: 22%; animation: cut .5s cubic-bezier(.6,0,.3,1) .35s both; }
-.lock { display: grid; gap: 26px; padding-bottom: 72px; align-content: end; align-self: center; } .lock .lead { max-width: 30em; }
+.lock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding-bottom: 72px; align-content: end; align-self: center; } .lock .lead { max-width: 30em; }
 .keys { align-self: end; text-align: center; } .keys > p { font-weight: 700; font-size: 18px; } .four { display: flex; justify-content: center; gap: 16px; color: var(--red); padding: 18px 0 26px; } .four .x { height: 34px; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #4a453e; border-left: 1px solid #4a453e; } .grid > * { border: 0 solid #4a453e; border-width: 0 1px 1px 0; }
 .grid button { background: none; color: inherit; padding: 0; aspect-ratio: 1.12; font-size: clamp(56px, 6.6vw, 104px); font-weight: 800; font-stretch: 75%; line-height: 1; cursor: pointer; position: relative; display: grid; place-items: center; touch-action: manipulation; } .grid button:hover { background: #1b1917; } .grid button:focus-visible { outline-offset: -4px; } .grid button[aria-pressed=true] span { opacity: .3; }
@@ -46,7 +46,7 @@ body:has(.home) .menu > div { background: var(--paper); color: var(--ink); } bod
 
 @media (max-width: 960px) {
   .poster:first-child > .wrap, .decide .wrap, .try .wrap, .qa, .two, .end .wrap { grid-template-columns: minmax(0, 1fr); } .pin { position: static; } .qa > div + div { border-top: 1px solid #cfc6b7; } .poster:first-child > .wrap { padding-top: 40px; } .lock { padding-bottom: 28px; }
-  .poster h1 { font-size: 16.2vw; } .keys { max-width: 460px; width: 100%; margin-inline: auto; } .grid button { font-size: 72px; }
+  .poster h1 { font-size: 17.2vw; } .keys { max-width: 460px; width: 100%; margin-inline: auto; } .grid button { font-size: 72px; }
   .hours li { grid-template-columns: 92px 1fr; } .hours li > span:last-child { grid-column: 2; } .goes li { grid-template-columns: 1fr; padding: 16px 0 20px; } .goes .wrap > p, .moral { margin-left: 0; }
 }
 @media (max-width: 600px) { .steps li { grid-template-columns: 54px 1fr; } .steps li::before { font-size: 46px; } .hours li { grid-template-columns: 74px 1fr; gap: 4px 14px; } .hours time { font-size: 14px; } .lock .actions .btn { width: 100%; } .end .marks { width: 80%; } }

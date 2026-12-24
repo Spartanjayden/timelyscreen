@@ -2,7 +2,7 @@
 
 Updated December 24, 2026.
 
-**DETOXXX is live at https://timelyscreen.vercel.app, but strangers cannot join yet**, because no email provider is connected. Checkout is closed.
+**The live site, https://timelyscreen.vercel.app, still shows the earlier version, DETOXXX.** Strangers cannot join it yet, because no email provider is connected. Checkout is closed. Phases 3 and 4 below are on the development branch only.
 
 | | State |
 | --- | --- |
@@ -20,6 +20,14 @@ Updated December 24, 2026.
 - **Voice:** the last two digits no longer come back to back, and it carries on through Apple's recovery screen. Whether people really forget the code is untested. `/voice-test` is ready for about 12 people.
 - **Not in production:** neither the app nor `20261224150000_strict_commitment.sql`.
 
+## Phase 4, on the branch only: DETOXX
+- **New name and position:** DETOXX, digital self-control software for websites, apps, social media and late nights. Same design, same lock.
+- **Setup questions** now ask about preferences: what, when, how long, how firmly.
+- **Every public page** has its own title, description and link preview.
+- **No tracking was added.** META_AD_READINESS.md explains why it should stay that way.
+- **Drafts** for the Facebook Page, Instagram and ads are in SOCIAL_AND_AD_DRAFTS.md. Nothing is published.
+- **At release:** the new emails need `scripts/configure-production.mjs` and an email provider. The `mail_from` name is in OPERATIONS.md.
+
 ## Built
 Brand, homepage, setup questions, guide, practice, dashboard, support desk, emergency requests, sealed copy, and all eleven audit issues except real email delivery. FEATURE_PARITY.md has the evidence for each.
 
@@ -28,19 +36,14 @@ The split password was built, never offered, and is now withdrawn.
 ## Test results, December 24, 2026
 | Suite | Result |
 | --- | --- |
-| Unit | 23 passed |
-| Database | 64 passed |
-| Browser, Chromium | 45 passed |
-| Browser, Firefox | 45 passed. One ran out of time at first, and passed alone with a longer limit |
-| Browser, desktop WebKit | 45 passed, one of them on a retry, because this Linux build sometimes freezes when playing sound |
-| The version before DETOXXX, on the upgraded database | 24 passed, so the migration can go in before the new site |
+| The version now live, on the new database | 45 passed, so the migration can go in before the new site |
 
 Three more run only with Supabase's default emails, and are skipped in each browser run. Stripe is a stand-in in all of these.
 
 ## Seen as a visitor from an ad
 - **Works:** the idea is clear from the first screen, the demo can be tried without an account, and prices and limits are plain.
 - **Holds people back:** nobody can sign up yet, there is no proof from real customers, there is no refund promise or trial, and setup needs about 20 minutes and ideally a second screen.
-- **Do not buy ads** until email, checkout and the iPhone test are done. Ad networks may also object to “XXX” in the name.
+- **Do not buy ads** until email, checkout, a refund policy and the iPhone test are done. The full list is in META_AD_READINESS.md.
 
 ## Only the owner can do these
 | What | Why it matters | How long |
@@ -50,7 +53,7 @@ Three more run only with Supabase's default emails, and are skipped in each brow
 | Domain and email provider | Nobody new can join without them | An hour, plus waiting for DNS |
 | Backups: a paid Supabase plan | Losing the database would mean losing customers' codes. Needed before the first real customer | Minutes |
 | Stripe test key | Checkout has only met a stand-in | Minutes |
-| Stripe's written approval | Their rules restrict adult content and do not mention tools for quitting it | Days |
+| Stripe's written approval | Their rules restrict adult content and do not mention tools for blocking it | Days |
 | Test Supabase project (free) | Previews have accounts switched off until then | A yes |
 | Refund policy, support inbox, legal and trademark review | Terms and launch | Varies |
 

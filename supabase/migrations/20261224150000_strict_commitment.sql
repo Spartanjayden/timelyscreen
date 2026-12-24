@@ -661,7 +661,7 @@ begin
   when 'emergency_team' then subject := 'Emergency request (' || (v->>'reason') || ')';
     lines := array['Someone has asked for early access.']; label := 'Open support'; link := site || '/operator';
   end case;
-  body := array_to_string(lines, E'\n\n') || coalesce(E'\n\n' || label || ': ' || link, '') || E'\n\nDETOXXX\n' || site;
+  body := array_to_string(lines, E'\n\n') || coalesce(E'\n\n' || label || ': ' || link, '') || E'\n\nDETOXX\n' || site;
   esc := replace(replace(replace(replace(array_to_string(lines, E'\n\n'), '&', '&amp;'), '<', '&lt;'), '>', '&gt;'), '"', '&quot;');
   html := '<div style="font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif;max-width:480px;margin:0 auto;padding:32px 20px;color:#0e0d0c;font-size:16px;line-height:1.55">'
     || '<p style="font-weight:800;letter-spacing:.02em;margin:0 0 28px">DETO<span style="color:#c8260b">XXX</span></p><p style="margin:0 0 16px">'

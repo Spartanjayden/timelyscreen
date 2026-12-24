@@ -11,7 +11,7 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
 
   await test.step('discover and sign up', async () => {
     await page.goto('/')
-    await page.getByRole('link', { name: 'Get started' }).first().click()
+    await page.getByRole('link', { name: 'Start your detox' }).first().click()
     await page.getByRole('link', { name: /Skip this/ }).click()
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Password', { exact: true }).fill(password)

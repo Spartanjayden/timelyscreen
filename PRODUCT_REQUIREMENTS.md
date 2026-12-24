@@ -1,10 +1,10 @@
 # Product requirements
 
 ## Who and why
-Adults quitting or cutting down on porn, mostly men of 18 to 35, who already know how to block it and undo the block because they know the passcode. They own and manage the device. It is not for restricting other people. It is web only: no native apps, and nothing for the customer to install.
+Adults who already know how to limit websites and apps, and undo the limit because they know the passcode. Social media, distracting sites, adult content, time in apps and late nights. They own and manage the device. It is not for restricting other people. It is web only: no native apps, and nothing for the customer to install.
 
 ## Tone
-Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Bold on the public pages, calm and discreet once signed in: neutral email subjects and tab titles.
+Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Copy never assumes a condition or a habit. Adult content filtering is named openly as one feature. Bold on the public pages, calm and discreet once signed in: neutral email subjects and tab titles.
 
 ## Promise
 1. Guide the owner through the Apple settings they chose, one action at a time.

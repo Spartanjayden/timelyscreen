@@ -3,19 +3,19 @@ export type Article = { slug: string; title: string; summary: string; checked: s
 const checked = 'December 2026'
 
 export const articles: Article[] = [
-  { slug: 'limits', title: 'Every way around it', summary: 'An honest list of what DETOXXX can’t stop, and how to close the gaps you can.', checked, body: [
-    'DETOXXX does two things. It walks you through Apple’s Screen Time settings, and it holds the passcode that protects them. Apple’s software does the blocking. We cannot see your device, change it or check it.',
+  { slug: 'limits', title: 'Every way around it', summary: 'An honest list of what DETOXX can’t stop, and how to close the gaps you can.', checked, body: [
+    'DETOXX does two things. It walks you through Apple’s Screen Time settings, and it holds the passcode that protects them. Apple’s software does the blocking. We cannot see your device, change it or check it.',
     { h: 'What the passcode protects' },
     'Once a Screen Time passcode is set, your device asks for it before anyone can change your limits. Until your date, you would need to get past that.',
     { h: 'Ways around it' },
     { list: ['You remember or record the code. The voice makes that hard, not impossible.', 'You reset the passcode with the Apple Account used for recovery. In Standard that is your own, so you can do this at any time, in a few minutes.', 'You erase the device. That removes everything on it.', 'You use a different device with no limits.', 'A browser or app that Apple’s web filter does not cover. This is why we have you delete other browsers and block new apps.', 'A site the filter misses. No filter catches everything.'] },
     { h: 'How to make it firmer' },
-    { list: ['Choose a mode you can’t undo on your own in a few minutes. Nothing else makes as much difference.', 'Set up every device you use at home, not only your phone. Turn off Share Across Devices on each, so that they do not replace each other’s passcode.', 'Turn on both the adult website filter and the block on installing apps.', 'Choose a length you believe in. A kept week does more than an abandoned year.'] },
+    { list: ['Choose a mode you can’t undo on your own in a few minutes. Nothing else makes as much difference.', 'Set up every device you use at home, not only your phone. Turn off Share Across Devices on each, so that they do not replace each other’s passcode.', 'Turn on both the web filter and the block on installing apps.', 'Choose a length you believe in. A kept week does more than an abandoned year.'] },
   ] },
   { slug: 'recovery', title: 'Three modes, and how each can be undone', summary: 'The one choice that decides how firm your lock is.', checked, body: [
     'When you set a Screen Time passcode, your device asks for an Apple Account that can reset it later. Whoever holds that account holds a second key. What you do at that screen is the difference between the modes.',
     { h: 'Standard: easy to undo' },
-    'You use your own Apple Account. You can always get back in without help, which also means you can reset the passcode in a few minutes on a bad night. It slows you down, and for some people that is enough.',
+    'You use your own Apple Account. You can always get back in without help, which also means you can reset the passcode in a few minutes, late at night included. It slows you down, and for some people that is enough.',
     { h: 'Accountability: firm, with someone you trust' },
     'They type their own Apple Account on your device during setup, while you look away. If you ever need a reset, you have to ask them. That conversation is often what makes the difference.',
     { list: ['Choose someone you can reach in an emergency.', 'You decide what to tell them. “I’m locking my phone down for a month and I need someone else to hold the spare key” is true, and enough.', 'Tell them how long your commitment is.', 'They should never give their password to you, or to us.'] },
@@ -27,23 +27,23 @@ export const articles: Article[] = [
     'We don’t ask for your Apple password, and we don’t ask you to sign out or turn off Find My. If someone does, don’t.',
   ] },
   { slug: 'first-days', title: 'The first few days', summary: 'What tends to happen after you lock it, and what helps.', checked, body: [
-    'For a lot of people the first days are the noisiest. You may find yourself checking whether the lock really works, or building a very good argument for getting the code back. That is not a sign that it isn’t working.',
-    { h: 'When it gets loud' },
-    { list: ['Put the device in another room. Distance beats willpower.', 'Wait ten minutes before you decide anything. Do something with your hands: dishes, a shower, a walk around the block.', 'Move the hard hour. If it’s always in bed, charge the phone in the kitchen.', 'Tell one person that this week is a hard one. You don’t have to say why.'] },
+    'For a lot of people the first days feel the strangest. You may find yourself checking whether the lock really works, or building a very good argument for getting the code back. That is not a sign that it isn’t working.',
+    { h: 'When you’re tempted to undo it' },
+    { list: ['Put the device in another room. Distance works better than trying hard.', 'Wait ten minutes before you decide anything. Do something with your hands: dishes, a shower, a walk around the block.', 'Change the setting. If you scroll in bed, charge the phone in the kitchen.', 'Tell one person that you’re trying this. You don’t have to say why.'] },
     { h: 'If you find a gap' },
     'You’ll probably find one: a site the filter missed, an app you forgot. You can’t change the settings until your date, so write it down for next time, and make that device harder to reach for now.',
-    { h: 'If you slip' },
-    'Nothing here resets. We don’t know, and the date doesn’t change. One night is one night. The lock is still on in the morning.',
+    { h: 'If you lose an evening anyway' },
+    'Nothing here resets. We don’t know, and the date doesn’t change. The limits are still on in the morning.',
     { h: 'If you’re asking us for the code' },
     'If something is wrong, tell us on your device page and a person will look at it. If you’ve changed your mind, there’s a three day wait. Most reasons look different by then, and you can cancel at any point.',
   ] },
-  { slug: 'reddit-x', title: 'Blocking Reddit, X and other browsers', summary: 'Why it’s the whole site or nothing, and how to do it properly.', checked, body: [
-    'Reddit and X carry adult posts next to everything else. Apple’s settings can block a whole site or delete a whole app. They can’t remove only some posts, and nor can we. If a tool says it does that on an iPhone, ask how.',
+  { slug: 'social-sites', title: 'Blocking social sites and other browsers', summary: 'Why it’s the whole site or nothing, and how to do it properly.', checked, body: [
+    'Social sites mix what you came for with everything else. Apple’s settings can block a whole site or delete a whole app. They can’t remove only some posts, and nor can we. If a tool says it does that on an iPhone, ask how.',
     { h: 'To block them' },
-    { steps: ['Delete the app from your device.', 'Add the address to your blocked list: reddit.com, or x.com and twitter.com.', 'Block installing apps, so that the app can’t come back.', 'Open the site in Safari to check that it’s restricted.'] },
+    { steps: ['Delete the app from your device.', 'Add the address to your blocked list, such as instagram.com. For X, add both x.com and twitter.com.', 'Block installing apps, so that the app can’t come back.', 'Open the site in Safari to check that it’s restricted.'] },
     { h: 'Other browsers' },
     'Apple’s filter works in Safari and in apps that use Safari’s engine properly. Some browsers and in-app browsers may not follow your list. Delete the ones you don’t need, then test your list in any you keep.',
-    { h: 'If you need Reddit for something' },
+    { h: 'If you need one of them for something' },
     'Decide which matters more for the length of your commitment. A short commitment is a cheap way to find out how much you miss it.',
   ] },
   { slug: 'version-27', title: 'Where Screen Time settings moved in version 27', summary: 'Downtime and App Limits have new names, and one of them works the other way round.', checked, body: [
@@ -60,9 +60,9 @@ export const articles: Article[] = [
     'We keep the code for seven days after you tell us you have finished, in case you need it again.',
   ] },
   { slug: 'more-help', title: 'When a blocker isn’t enough', summary: 'Who to talk to, and what to say.', checked, body: [
-    'A lock can put distance between you and a habit. It can’t tell you why the habit is there. If it’s hurting your relationships, work, sleep or mood, or you keep coming back to it and hate that, a person can do more than we can.',
+    'A limit can put distance between you and a habit. It can’t do more than that. If something you do online is affecting your relationships, work, sleep or mood, a person can help in ways we can’t.',
     { h: 'Where to start' },
-    { list: ['Your doctor. “I’m having trouble with porn use and I’d like to talk to someone” is enough. They’ve heard it.', 'A therapist, ideally one who works with compulsive behaviour. You can ask about that before booking.', 'A support group, in person or online. Hearing your own story from a stranger helps more than you’d think.'] },
+    { list: ['Your doctor. “Something I do online is bothering me and I’d like to talk to someone” is enough to start.', 'A therapist or counsellor. You can ask before booking whether they’ve helped with something similar.', 'A support group, in person or online. It can help to hear how other people handled it.'] },
     { h: 'If you’re in crisis' },
     'If you might hurt yourself or someone else, call your local emergency number now. To find a free helpline where you live, visit findahelpline.com. Calls always work, whatever you’ve locked.',
     'We’re not medical care, and nothing here is a diagnosis.',
@@ -73,7 +73,7 @@ export const articles: Article[] = [
     'This does not cover mobile data or a VPN, and anyone with the router password can undo it. Consider asking someone else to keep that password.',
   ] },
   { slug: 'windows-android', title: 'Windows and Android', summary: 'Why we do not support them, and what to use for now.', checked, body: [
-    'DETOXXX works with the passcode built into Apple’s Screen Time. Windows and most Android phones have no equivalent passcode for your own account, so holding one for you would protect nothing. We would rather tell you that than sell you a switch that does not do anything.',
+    'DETOXX works with the passcode built into Apple’s Screen Time. Windows and most Android phones have no equivalent passcode for your own account, so holding one for you would protect nothing. We would rather tell you that than sell you a switch that does not do anything.',
     { h: 'On Windows' },
     'You can block websites with a filter on your home network. See our guide to home Wi-Fi. If you use an administrator account, you can undo most limits yourself. Using a standard account day to day, with the administrator password held by someone you trust, closes most of that gap.',
     { h: 'On Android' },

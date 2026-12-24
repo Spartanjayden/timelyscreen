@@ -1,6 +1,6 @@
 # Implementation status
 
-Updated December 24, 2026. DETOXXX went live on this date. See PROJECT_STATUS.md for what comes next.
+Updated December 24, 2026. DETOXXX went live on this date. The next version is called DETOXX and is on the development branch only. See PROJECT_STATUS.md.
 
 **The site is live at https://timelyscreen.vercel.app, but new customers cannot join yet.** Supabase's built-in email only delivers to members of the owner's Supabase organization, so a stranger's sign-up is refused until an email provider is added. Checkout is closed until Stripe is connected.
 

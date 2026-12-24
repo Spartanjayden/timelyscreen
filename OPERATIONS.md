@@ -6,12 +6,12 @@
    - For our own messages, run this in the SQL editor. The endpoint is Resend's by default. Another provider needs a compatible API.
    ```sql
    select vault.create_secret('<api key>', 'email_api_key');
-   update ts_private.settings set value = 'DETOXXX <hello@your-domain>' where key = 'mail_from';
+   update ts_private.settings set value = 'DETOXX <hello@your-domain>' where key = 'mail_from';
    update ts_private.settings set value = 'support@your-domain' where key = 'team_email';
    ```
    - In Vercel, set `EMAIL_READY=1`. Until then the sign-up page says that emails may not arrive.
    - Sign up with an address outside your team, and check that every email arrives.
-2. **Stripe.** With a test key, run the script below. Put the key in Vercel as `STRIPE_SECRET_KEY`, and run the SQL it prints in Supabase. Buy each plan with a test card, then repeat with a live key and `--live`. This script has not been run against a real Stripe account. Get Stripe's written approval first: its rules [restrict adult content](https://stripe.com/legal/restricted-businesses) and do not mention tools for quitting it.
+2. **Stripe.** With a test key, run the script below. Put the key in Vercel as `STRIPE_SECRET_KEY`, and run the SQL it prints in Supabase. Buy each plan with a test card, then repeat with a live key and `--live`. This script has not been run against a real Stripe account. Get Stripe's written approval first: its rules [restrict adult content](https://stripe.com/legal/restricted-businesses) and do not mention tools for blocking it.
 ```bash
 STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://timelyscreen.vercel.app node scripts/setup-stripe.mjs
 ```

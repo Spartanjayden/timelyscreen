@@ -1,9 +1,11 @@
 @import '@fontsource-variable/archivo/wdth.css';
+/* Arial at Archivo's average width, so that lines break in the same places before the real font arrives. */
+@font-face { font-family: 'Stand-in'; src: local('Arial'), local('ArialMT'), local('Liberation Sans'); size-adjust: 98.6%; ascent-override: 89%; descent-override: 21.3%; line-gap-override: 0%; }
 /* Red means two things only: something struck out, or the one main action. */
 :root {
   --ink: #0e0d0c; --paper: #f4efe6; --page: #fbf9f5; --white: #fffefb; --red: #ff3b1d; --red-ink: #c2250a;
   --soft: #665f56; --line: #ddd5c8; --field: #a59b8c; --wash: #f1ece2; --warn-bg: #fbeed2; --warn: #5a3b04; --bad-bg: #fbe4de; --bad: #96200b;
-  --focus: #0e0d0c; --font: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif; --sys: -apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
+  --focus: #0e0d0c; --font: var(--archivo), 'Archivo Variable', 'Stand-in', 'Helvetica Neue', Arial, sans-serif; --sys: -apple-system, 'SF Pro Text', 'Helvetica Neue', Arial, sans-serif;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 24px; }

@@ -3,8 +3,9 @@ import { When } from '@/components/when'
 import { replyToTicket, support } from '@/lib/actions'
 import { api, currentUser } from '@/lib/api'
 import type { Ticket } from '@/lib/types'
+import { page } from '@/lib/seo'
 
-export const metadata = { title: 'Help' }
+export const metadata = page('Help', 'Answers to common setup problems, and a way to write to us.', '/support')
 const topics = [['setup', 'Setting up'], ['passcode', 'My passcode'], ['emergency', 'An emergency request'], ['billing', 'Payment'], ['account', 'My account'], ['other', 'Something else']]
 export default async function Support({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   const { topic } = await searchParams
@@ -16,7 +17,7 @@ export default async function Support({ searchParams }: { searchParams: Promise<
       <h1>Help</h1>
       {tickets.length > 0 && <section className="stack tight"><h2>Your messages</h2><div>{tickets.map((t, i) => (
         <details key={t.id} open={i === 0 && t.status === 'answered'}><summary>{t.reference}: {t.status === 'open' ? 'waiting for us' : t.status === 'answered' ? 'we replied' : 'closed'}</summary><div className="stack">
-          <div className="thread">{t.events.map((e, n) => <div key={n} className={e.author}><p className="small soft">{e.author === 'team' ? 'DETOXXX' : 'You'}, <When at={e.at} /></p>{e.body}</div>)}</div>
+          <div className="thread">{t.events.map((e, n) => <div key={n} className={e.author}><p className="small soft">{e.author === 'team' ? 'DETOXX' : 'You'}, <When at={e.at} /></p>{e.body}</div>)}</div>
           <ActionForm action={replyToTicket} label="Send" hidden={{ ticket: t.id }} alt><label className="field">Reply<textarea name="message" required maxLength={4000} style={{ minHeight: 90 }} /></label></ActionForm>
         </div></details>
       ))}</div></section>}

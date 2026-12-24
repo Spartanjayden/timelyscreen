@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
 import './globals.css'
 import { Wordmark } from '@/components/logo'
 import { currentUser } from '@/lib/api'
@@ -6,6 +7,8 @@ import { brand } from '@/lib/brand'
 import { siteUrl } from '@/lib/site'
 import { accountsOff } from '@/lib/supabase'
 
+// Fetched with the page rather than after the styles, so that headlines do not jump. Other alphabets load from globals.css when needed.
+const archivo = localFont({ src: '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2', variable: '--archivo', adjustFontFallback: false, weight: '100 900', declarations: [{ prop: 'font-stretch', value: '62% 125%' }] })
 export const viewport: Viewport = { themeColor: '#0e0d0c' }
 export function generateMetadata(): Metadata {
   return {
@@ -13,8 +16,7 @@ export function generateMetadata(): Metadata {
     title: { default: brand.title, template: `%s · ${brand.name}` },
     description: brand.description,
     applicationName: brand.name,
-    openGraph: { siteName: brand.name, title: brand.title, description: brand.description, type: 'website' },
-    twitter: { card: 'summary_large_image' },
+    openGraph: { siteName: brand.name, type: 'website' },
   }
 }
 const links = <><a href="/#how">How it works</a><a href="/#features">Features</a><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/login">Sign in</a></>
@@ -22,7 +24,7 @@ const links = <><a href="/#how">How it works</a><a href="/#features">Features</a
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
   return (
-    <html lang="en">
+    <html lang="en" className={archivo.variable}>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         {accountsOff && <p className="note warn small">Preview. Accounts are switched off here, so nothing can touch real customers. Signing up and signing in will not work.</p>}

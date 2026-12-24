@@ -110,7 +110,7 @@ export function Limits({ r, onChange, name, sites }: { r: Restrictions; onChange
     <div className="options">
       {box('web', 'Adult websites', 'Apple’s filter, in Safari and apps that use it. You can add other sites too.')}
       {r.web && <div className="nested">
-        <label className="check"><input type="checkbox" checked={!!r.sites} onChange={(e) => set('sites', e.target.checked)} /><span>Also block specific websites, such as Reddit or X<br /><small className="soft">This blocks the whole site. No setting can remove only its adult posts.</small></span></label>
+        <label className="check"><input type="checkbox" checked={!!r.sites} onChange={(e) => set('sites', e.target.checked)} /><span>Also block specific websites, such as social media or news<br /><small className="soft">This blocks the whole site. No setting can remove only parts of it.</small></span></label>
         {r.sites && sites}
       </div>}
       {box('install', 'Installing apps', 'Stops new apps, including other browsers that avoid the filter.')}

@@ -1,8 +1,9 @@
 import { Plans } from '@/components/plans'
 import { currentUser, requireOverview, strictOffers } from '@/lib/api'
 import { planName } from '@/lib/plans'
+import { page } from '@/lib/seo'
 
-export const metadata = { title: 'Pricing', description: 'Four plans with every feature. They differ in how long one commitment can be. Your code comes back even if you cancel.' }
+export const metadata = page('Pricing', 'Four plans with every feature. They differ in how long one commitment can be. Your code comes back even if you cancel.', '/pricing')
 export default async function Pricing({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan: wanted } = await searchParams
   const [user, strict] = await Promise.all([currentUser(), strictOffers()])

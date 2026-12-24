@@ -6,7 +6,7 @@ import { kindName, type Kind } from '@/lib/types'
 import { DayPicker, Limits, Modes, problemWith } from './choices'
 import { Problem } from './ui'
 
-/** Nine optional questions. Answers live in this component and are gone when it closes. */
+/** Eight optional questions. Answers live in this component and are gone when it closes. */
 export function Assessment({ then, strict }: { then: string; strict: string[] }) {
   const router = useRouter()
   const [at, setAt] = useState(-1)
@@ -22,8 +22,8 @@ export function Assessment({ then, strict }: { then: string; strict: string[] })
   }
   if (at < 0) return <div className="narrow stack">
     <h1 className="big">Let’s build your lock.</h1>
-    <p>Nine quick questions, about 90 seconds. You get a setup made for how it goes for you, and you can change all of it.</p>
-    <p className="note"><b>Your answers never leave this page.</b> No score, no diagnosis, nothing sent to us or to anyone else. Only the setup you end up with is kept in this browser, so it’s here after you sign up.</p>
+    <p>Eight quick questions, about a minute. You get a setup made from your preferences, and you can change all of it.</p>
+    <p className="note"><b>Your answers never leave this page.</b> Nothing is sent to us or to anyone else. Only the setup you end up with is kept in this browser, so it’s here after you sign up.</p>
     <div className="actions"><button className="btn" onClick={() => go(0)}>Start</button><a className="link" href={then}>Skip this, I know what I want</a></div>
   </div>
   if (q) {
@@ -51,14 +51,14 @@ export function Assessment({ then, strict }: { then: string; strict: string[] })
     router.push(then)
   }
   return <div className="wrap stack wide">
-    <div className="stack tight"><h1 className="big" tabIndex={-1} ref={title}>Here’s your setup.</h1><p>A starting point, not a prescription. Change anything.</p></div>
+    <div className="stack tight"><h1 className="big" tabIndex={-1} ref={title}>Here’s your setup.</h1><p>A starting point. Change anything.</p></div>
     <div className="split2">
       <div className="stack">
         <fieldset><legend>Start with</legend><div className="segment">{(['iphone', 'ipad', 'mac'] as Kind[]).map((k) => <label key={k}><input type="radio" name="kind" checked={plan.kind === k} onChange={() => set({ kind: k })} />{kindName[k]}</label>)}</div></fieldset>
         <Limits r={plan.restrictions} name={kindName[plan.kind]} onChange={(restrictions) => set({ restrictions })} sites={<p className="small">{plan.sites.length ? <>Starting with <b>{plan.sites.join(', ')}</b>. </> : null}You can add more during setup.</p>} />
         <div className="stack tight"><h2>For how long?</h2><DayPicker days={plan.days} max={365} onChange={(days) => set({ days })} />{plan.days > 30 && <p className="small soft">The monthly plan covers 30 days at a time. Longer plans cover more.</p>}</div>
         <div className="stack tight"><h2>How hard should it be to undo?</h2>
-          {plan.strictClosed && !plan.recovery && <p className="note"><b>You asked for properly hard, on your own. We can’t offer that yet.</b> The two below are what we have today, so pick with that in mind. If only the hard one will do, wait for it before you pay.</p>}
+          {plan.strictClosed && !plan.recovery && <p className="note"><b>You asked for as hard as possible, on your own. We can’t offer that yet.</b> The two below are what we have today, so pick with that in mind. If only the hard one will do, wait for it before you pay.</p>}
           <Modes value={plan.recovery} strict={open} device={kindName[plan.kind]} onChange={(recovery) => set({ recovery })} /></div>
       </div>
       <aside className="stack">

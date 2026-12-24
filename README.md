@@ -1,6 +1,6 @@
-# DETOXXX
+# DETOXX
 
-For adults quitting porn. They set Apple Screen Time limits on their own iPhone, iPad or Mac, then let DETOXXX hold the passcode until a date they choose. Next.js on Vercel, with every rule enforced inside a Supabase Postgres database.
+Digital self-control software for adults. They block websites and limit apps with Apple Screen Time on their own iPhone, iPad or Mac, then let DETOXX hold the passcode until a date they choose. Next.js on Vercel, with every rule enforced inside a Supabase Postgres database.
 
 The repository, Supabase project, Vercel project and Stripe lookup keys keep their original name, `timelyscreen`, because renaming them adds risk and changes nothing for customers.
 
@@ -15,6 +15,8 @@ The repository, Supabase project, Vercel project and Stripe lookup keys keep the
 | [TEST_PLAN.md](TEST_PLAN.md) | Automated tests and the checks that need real Apple hardware |
 | [OPERATIONS.md](OPERATIONS.md) | Launch setup, support and emergencies |
 | [IPHONE_TEST.md](IPHONE_TEST.md) | The checks only a person with a spare iPhone can do |
+| [META_AD_READINESS.md](META_AD_READINESS.md) | Meta's advertising rules, tracking risks, and what to do before paying for ads |
+| [SOCIAL_AND_AD_DRAFTS.md](SOCIAL_AND_AD_DRAFTS.md) | Unpublished page texts, posts and ads |
 | [RESEARCH.md](RESEARCH.md) | Sources |
 
 ## Run it locally

@@ -3,8 +3,9 @@ import { ActionForm, Password } from '@/components/forms'
 import { resend, signIn } from '@/lib/actions'
 import { currentUser } from '@/lib/api'
 import { safePath } from '@/lib/format'
+import { page } from '@/lib/seo'
 
-export const metadata = { title: 'Sign in' }
+export const metadata = page('Sign in', 'Sign in to see your devices and commitments.', '/login')
 export default async function Login({ searchParams }: { searchParams: Promise<{ next?: string; link?: string }> }) {
   const { next, link } = await searchParams
   if (await currentUser()) redirect(safePath(next))

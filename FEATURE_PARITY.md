@@ -65,7 +65,7 @@ Support messages now have a reference, a status and replies (`audit` 7). Telling
 ## The videos, step by step
 **What they showed that our notes never had:** how the reference removes “Forgot Passcode?”. Part of it is deliberately hidden. *Seen* means it is on screen or spoken. *Inferred* is our reading, and is marked.
 
-| Time | What it shows | DETOXXX | Decision |
+| Time | What it shows | DETOXX | Decision |
 | --- | --- | --- | --- |
 | W 3:55–5:15 | A passcode set by a friend is beaten in about a minute: Change Passcode, Forgot Passcode?, Apple login | Same weakness when the owner's own account is the recovery account | “How you’d undo it” is said beside each mode, before the choice |
 | W 7:09–7:36 | Sign-up, dashboard with 1 of 6 devices, device type and nickname. iPhone and iPad only | iPhone, iPad and Mac | Keep |

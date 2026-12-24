@@ -25,7 +25,7 @@ beforeAll(async () => {
   await new Promise<void>((r) => provider.listen(0, '0.0.0.0', r))
   const { rows: [{ host }] } = await admin.query('select host(inet_client_addr()) host')
   await setting('mail_endpoint', `http://${host}:${(provider.address() as AddressInfo).port}/emails`)
-  await setting('mail_from', 'DETOXXX <hello@example.test>')
+  await setting('mail_from', 'DETOXX <hello@example.test>')
   await setting('solo_lock', 'on')
   await admin.query(`select vault.create_secret('re_local', 'email_api_key') where not exists (select 1 from vault.secrets where name = 'email_api_key')`)
 })
@@ -152,7 +152,7 @@ describe('email', () => {
     for (const t of all) {
       const { rows: [{ r }] } = await admin.query('select ts_private.render($1, $2) r', [t, { device: 'My iPhone', id: 'x', days: 1, until: '2027-01-01T00:00:00Z', token: 't', reference: 'DX-AAAAAA', topic: 'setup', reason: 'work', body: 'hello', member: true }])
       expect(r.subject, t).toBeTruthy(); expect(r.text && r.html, t).toBeTruthy()
-      expect(r.subject).not.toMatch(/porn|adult|detoxxx|addict|passcode/i)
+      expect(r.subject).not.toMatch(/porn|adult|detoxx|addict|passcode/i)
     }
   })
 })

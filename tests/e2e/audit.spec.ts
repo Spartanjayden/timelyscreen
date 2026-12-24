@@ -154,13 +154,13 @@ test('the built setup survives sign-up, and nothing else is kept', async ({ page
   page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')))
   await page.goto('/start')
   await page.getByRole('button', { name: 'Start' }).click()
-  for (const picks of [['Quitting completely'], ['iPad'], ['Late at night'], ['Reddit'], ['Willpower'], ['I knew the code'], ['A week'], ['I’d rather keep it to myself'], ['Make it properly hard']]) {
+  for (const picks of [['Adult content', 'Social media'], ['Reddit'], ['iPad'], ['Overnight'], ['Stopping changes'], ['A week'], ['As hard as possible'], ['I’d rather do this on my own']]) {
     for (const p of picks) await page.locator('.option', { hasText: p }).first().click()
     await page.getByRole('button', { name: 'Continue' }).click()
   }
   await expect(page.getByRole('heading', { name: 'Here’s your setup.' })).toBeVisible()
   // Asked for the hard one, alone, while it is closed: told so, given nothing, and has to choose.
-  await expect(page.getByText('You asked for properly hard, on your own. We can’t offer that yet.')).toBeVisible()
+  await expect(page.getByText('You asked for as hard as possible, on your own. We can’t offer that yet.')).toBeVisible()
   await expect(page.getByRole('radio', { name: 'Strict' })).toBeDisabled()
   await expect(page.locator('input[name=recovery]:checked')).toHaveCount(0)
   await page.getByRole('button', { name: 'Use this setup' }).click()
@@ -169,7 +169,7 @@ test('the built setup survives sign-up, and nothing else is kept', async ({ page
   await page.getByRole('button', { name: 'Use this setup' }).click()
   await expect(page).toHaveURL('/signup')
   const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }))
-  expect(kept).toContain('reddit.com'); expect(kept).not.toMatch(/night|knew|quit|willpower/i)
+  expect(kept).toContain('reddit.com'); expect(kept).not.toMatch(/overnight|social|adult|firm|person/i)
   expect(sent.filter((s) => /reddit/i.test(s))).toEqual([])
   await member(page)
   await page.goto('/devices/new')

@@ -11,7 +11,7 @@ Home pages opened on December 24, 2026, from a cloud server, so some images did 
 | Product | What its page leads with | What we take from it |
 | --- | --- | --- |
 | [ScreenTimely](https://screentimely.com/) | “The World's Only Non-Bypassable Porn Blocking Solution”, “100% Effective”, Windows support | The same mechanism as ours, sold with a promise nobody can keep. We list every way around ours |
-| [QUITTR](https://quittrapp.com/) | “Quit Porn For Life With QUITTR”, two million users, creators, community, unlockable orbs. Consent box offers Meta and TikTok ads | Speaks to our audience directly. Tracks a streak, does not block. No ad tracking on our side, and we say so |
+| [QUITTR](https://quittrapp.com/) | “Quit Porn For Life With QUITTR”, two million users, creators, community, unlockable orbs. Consent box offers Meta and TikTok ads | Tracks a streak, does not block. No ad tracking on our side, and we say so |
 | [Brainbuddy](https://www.brainbuddyapp.com/) | “Quit porn with science”, “not willpower” | A programme. We make no science claims |
 | [Migiri](https://www.migiri.app/) | “Transform your Life. Don't Just Quit Porn.” Blocking, tracking, companion, therapy | Much in one place. We do one thing |
 | [Freedom](https://freedom.to/) | Blocks sites and apps on six platforms, Locked Mode, schedules | Clear about platforms. Not about porn |
@@ -21,7 +21,10 @@ Home pages opened on December 24, 2026, from a cloud server, so some images did 
 | [Fortify](https://www.joinfortify.com/) | Loaded blank | Not seen first-hand |
 | [Opal](https://www.opal.so/) | Refused by this environment's network rules | Not seen first-hand |
 
-**Where that leaves DETOXXX:** a lock you don't hold the key to, with nothing to install, nobody reading your history, and nobody you have to tell. None of the pages we opened leads with that.
+**Where that leaves DETOXX:** a lock you don't hold the key to, with nothing to install, nobody reading your history, and nobody you have to tell. None of the pages we opened leads with that.
+
+## Advertising
+Meta's rules and their sources are in META_AD_READINESS.md.
 
 ## Findings that shaped the product
 - **Skipping recovery while signed in: conflicting.** Apple says skipping is possible, and that without a recovery account you can't reset the passcode ([126533](https://support.apple.com/126533), [102677](https://support.apple.com/102677)). WaitToUnlock, Password Locker and AirDroid report that the signed-in Apple Account can still reset it. Read through search summaries, and two of those sell competing products. Only test B in IPHONE_TEST.md settles it.

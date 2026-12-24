@@ -19,7 +19,7 @@ async function inspect(page: Page, name: string) {
   }
 }
 test('public pages', async ({ page }) => {
-  for (const p of ['/', '/start', '/pricing', '/login', '/signup', '/signup?sent=a@example.test', '/forgot', '/reset', '/demo', '/voice-test', '/guides', '/guides/recovery', '/guides/limits', '/guides/first-days', '/guides/more-help', '/support', '/terms', '/privacy', '/nothing-here']) {
+  for (const p of ['/', '/start', '/pricing', '/login', '/signup', '/signup?sent=a@example.test', '/forgot', '/reset', '/demo', '/voice-test', '/guides', '/guides/recovery', '/guides/limits', '/guides/first-days', '/guides/social-sites', '/guides/more-help', '/support', '/terms', '/privacy', '/nothing-here']) {
     await page.goto(p)
     await inspect(page, 'public' + p.replace(/\W+/g, '-'))
   }
@@ -96,6 +96,6 @@ test('requests, payment trouble, support and the split password', async ({ page 
 })
 test('the assessment, step by step', async ({ page }) => {
   await page.goto('/start'); await page.getByRole('button', { name: 'Start' }).click()
-  for (let i = 1; i <= 9; i++) { if (i === 1 || i === 4) await inspect(page, 'start-' + i); await page.locator('.option').first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
+  for (let i = 1; i <= 8; i++) { if (i === 1 || i === 8) await inspect(page, 'start-' + i); await page.locator('.option').first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
   await inspect(page, 'start-result')
 })

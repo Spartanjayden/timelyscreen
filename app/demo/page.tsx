@@ -1,6 +1,7 @@
 import { Practice } from '@/components/practice'
+import { page } from '@/lib/seo'
 
-export const metadata = { title: 'Try the passcode', description: 'Enter a made-up code by ear and see how much of it you remember. Nothing on your device changes.' }
+export const metadata = page('Try the passcode', 'Enter a made-up code by ear and see how much of it you remember. Nothing on your device changes.', '/demo')
 export default function Demo() {
   return (
     <main id="main"><div className="narrow stack">

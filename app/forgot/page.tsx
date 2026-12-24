@@ -1,7 +1,8 @@
 import { ActionForm } from '@/components/forms'
 import { forgot } from '@/lib/actions'
+import { page } from '@/lib/seo'
 
-export const metadata = { title: 'Reset your password' }
+export const metadata = page('Reset your password', 'Get a link to choose a new password for your account.', '/forgot')
 export default async function Forgot({ searchParams }: { searchParams: Promise<{ link?: string }> }) {
   const { link } = await searchParams
   return (

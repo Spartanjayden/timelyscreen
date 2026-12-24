@@ -4,8 +4,9 @@ import { resend, signUp } from '@/lib/actions'
 import { currentUser } from '@/lib/api'
 import { safePath } from '@/lib/format'
 import { emailReady } from '@/lib/site'
+import { page } from '@/lib/seo'
 
-export const metadata = { title: 'Create an account' }
+export const metadata = page('Create an account', 'Your account is how you get your passcode back.', '/signup')
 export default async function Signup({ searchParams }: { searchParams: Promise<{ next?: string; sent?: string }> }) {
   const { next, sent } = await searchParams
   if (await currentUser()) redirect(safePath(next))

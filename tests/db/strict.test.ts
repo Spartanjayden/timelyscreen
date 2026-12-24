@@ -34,7 +34,7 @@ const toConfirm = async () => {
 const seal = (u: string, id: string) => api(u, 'seal', { id, text, round: Math.ceil((Date.now() / 1000 + 21 * 86400 - 1692803367) / 3) })
 
 beforeAll(async () => {
-  await setting('strict_versions', 'iphone:27'); await setting('mail_from', 'DETOXXX <hello@example.test>')
+  await setting('strict_versions', 'iphone:27'); await setting('mail_from', 'DETOXX <hello@example.test>')
   await admin.query(`select vault.create_secret('re_local', 'email_api_key') where not exists (select 1 from vault.secrets where name = 'email_api_key')`)
   await admin.query(`insert into auth.users(id, email, aud, role, instance_id) values ($1, $2, 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000')`, [operator, operator + '@example.test'])
   await admin.query('insert into ts_private.operators values ($1)', [operator])
@@ -57,7 +57,7 @@ describe('Strict', () => {
     for (const [off, on] of [
       [() => setting('strict', 'off'), () => setting('strict', 'on')],
       [() => setting('strict_versions', ''), () => setting('strict_versions', 'iphone:27')],
-      [() => setting('mail_from', ''), () => setting('mail_from', 'DETOXXX <hello@example.test>')],
+      [() => setting('mail_from', ''), () => setting('mail_from', 'DETOXX <hello@example.test>')],
       [() => admin.query('delete from ts_private.operators'), () => admin.query('insert into ts_private.operators values ($1)', [operator])],
     ] as const) { await off(); expect(await ask()).toBe('strict_closed'); expect(await offers()).toEqual({ strict: [] }); await on() }
     // Refused means refused: nothing weaker was saved in its place.

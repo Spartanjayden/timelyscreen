@@ -15,7 +15,7 @@ test.afterAll(() => db.query(real))
 const later = (id: string, hours = 12) => db.query(`update ts_private.devices set started_at = started_at - $2 * interval '1 hour', unlock_at = unlock_at - $2 * interval '1 hour' where id = $1`, [id, hours])
 const answers = async (page: Page) => {
   await page.goto('/start'); await page.getByRole('button', { name: 'Start' }).click()
-  for (const pick of ['Quitting completely', 'iPhone', 'Late at night', 'Adult sites', 'Willpower', 'I knew the code', 'A month', 'I’d rather keep it to myself', 'Make it properly hard']) {
+  for (const pick of ['Adult content', 'Reddit', 'iPhone', 'Overnight', 'Stopping changes', 'A month', 'As hard as possible', 'I’d rather do this on my own']) {
     await page.locator('.option', { hasText: pick }).first().click(); await page.getByRole('button', { name: 'Continue' }).click()
   }
   await expect(page.getByRole('heading', { name: 'Here’s your setup.' })).toBeVisible()
@@ -34,7 +34,7 @@ test('while Strict is closed, buyers are told before they pay, and nobody is giv
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByText('Choose one to continue.')).toBeVisible()
 })
-test('someone alone who wants it properly hard gets Strict, and it can’t be undone at 2 AM', async ({ page, browser }) => {
+test('someone alone who wants it as hard as possible gets Strict, and it can’t be undone at 2 AM', async ({ page, browser }) => {
   test.setTimeout(240_000)
   await open()
   await answers(page)

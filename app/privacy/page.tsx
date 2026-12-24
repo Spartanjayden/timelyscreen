@@ -1,9 +1,11 @@
-export const metadata = { title: 'Privacy' }
+import { page } from '@/lib/seo'
+
+export const metadata = page('Privacy', 'What DETOXX stores, what we never receive, and who can open a passcode. No advertising and no tracking.', '/privacy')
 export default function Privacy() {
   return (
     <main id="main"><article className="narrow prose">
       <h1>Privacy</h1><p className="soft">Effective December 24, 2026</p>
-      <p>We collect what we need to hold your passcode and run your account. There is no advertising, no analytics and no tracking on this site. We never share what you use DETOXXX for with anyone who sells ads.</p>
+      <p>We collect what we need to hold your passcode and run your account. There is no advertising, no analytics and no tracking on this site. We never share what you use DETOXX for with anyone who sells ads.</p>
       <h2>What we store</h2><ul>
         <li>Your email address, and a protected form of your password.</li>
         <li>For each device: the name you give it, its type and software version, which kinds of limits you chose, your dates and where you are in setup.</li>

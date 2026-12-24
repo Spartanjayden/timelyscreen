@@ -104,9 +104,19 @@ describe('practice', () => {
 })
 describe('the setup a visitor builds', () => {
   it('explains every choice and stays editable', () => {
-    const p = recommend({ goal: 'quit', devices: ['iphone', 'mac'], times: ['night'], sites: ['web', 'reddit', 'x'], tried: ['screentime'], failed: ['code'], length: '30', person: 'yes', firm: 'firm' })
+    const p = recommend({ limit: ['adult'], block: ['reddit', 'x'], devices: ['iphone', 'mac'], when: 'night', features: ['account'], length: '30', person: 'yes', firm: 'firm' })
     expect(p).toMatchObject({ kind: 'iphone', days: 30, recovery: 'partner', sites: ['reddit.com', 'x.com', 'twitter.com'], restrictions: { web: true, sites: true, install: true, schedule: ['23:00', '07:00'], account: true } })
     expect(p.reasons.every((r) => r.title && r.why)).toBe(true)
+  })
+  it('turns on only what was asked for, plus the block on new apps', () => {
+    expect(recommend({ limit: ['social'], when: 'never' }).restrictions).toEqual({ install: true, limits: 30 })
+    expect(recommend({ limit: ['night'], when: 'never' }).restrictions).toEqual({ install: true })
+    expect(recommend({ limit: ['night'] }).restrictions).toEqual({ install: true, schedule: ['23:00', '07:00'] })
+    expect(recommend({ limit: ['sites'] }).restrictions).toEqual({ web: true, sites: true, install: true })
+    expect(recommend({ limit: ['sites'] }).reasons[0].why).toMatch(/Apple keeps its list of blocked sites under this filter/)
+  })
+  it('asks for preferences, never for behaviour or feelings', () => {
+    expect(questions.map((q) => q.ask + q.note + q.options.join()).join()).not.toMatch(/wrong|hardest|usually|tried|stress|bored|alone\b|quit|porn|adult site/i)
   })
   it('gives something sensible when everything is skipped', () => {
     expect(recommend({})).toMatchObject({ kind: 'iphone', days: 7, recovery: null, sites: [], restrictions: { web: true, install: true } })
@@ -131,7 +141,7 @@ it('drops the website list with the website filter', () => {
 })
 it('guides through apps by name, with a reason for each protective step', () => {
   const steps = buildGuide({ kind: 'iphone', os: '27', restrictions: all })
-  expect(steps.find((s) => s.title.startsWith('Delete the apps'))!.detail).toMatch(/X, Reddit/)
+  expect(steps.find((s) => s.title.startsWith('Delete the apps'))!.detail).toMatch(/other browsers and social apps/)
   expect(steps.findIndex((s) => s.title.startsWith('Install what'))).toBeLessThan(steps.findIndex((s) => s.title.startsWith('Set Installing')))
   expect(steps.filter((s) => s.why).length).toBeGreaterThanOrEqual(7)
 })

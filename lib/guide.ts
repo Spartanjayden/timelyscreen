@@ -115,8 +115,8 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
   })
   if (r.web || r.install) add('Your apps', {
     title: mac ? 'Delete apps that get around the filter' : 'Delete the apps that pull you back',
-    detail: mac ? 'Move browsers other than Safari, and any app you want to stop using, to the Trash.' : 'Usually that means other browsers, X, Reddit and Telegram. If you still need one for something else, use its website in Safari.',
-    why: 'Apple’s website filter works in Safari. Inside other browsers and social apps it may not, and it can’t remove adult posts from an app.',
+    detail: mac ? 'Move browsers other than Safari, and any app you want to stop using, to the Trash.' : 'Usually that means other browsers and social apps. If you still need one for something else, use its website in Safari.',
+    why: 'Apple’s website filter works in Safari. Inside other browsers and social apps it may not, and it can’t change what an app shows inside.',
     screen: mac ? undefined : { title: 'Remove app?', rows: [{ label: 'Delete App', tap: true, link: true }, { label: 'Remove from Home Screen', link: true }, { label: 'Cancel', link: true }] },
     expect: 'The apps are gone, not only hidden.',
     help: [mac ? 'Open Finder, then Applications, to check.' : 'Touch and hold the app, tap Remove App, then Delete App. “Remove from Home Screen” only hides it.', 'Back up anything you want to keep first.', 'Deleting an app does not close your account with it.'],
@@ -167,7 +167,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
         ? { title: 'Apps & Websites', back: 'Screen Time', rows: [{ label: 'Blocked', head: true }, { label: 'example.org', value: 'Blocked' }, { label: 'Add Website', tap: true, link: true }] }
         : { title: 'Web Content', back: 'Back', rows: [{ label: 'Limit Adult Websites', check: true }, { label: 'Never Allow', head: true }, { label: 'https://example.org' }, { label: 'Add Website', tap: true, link: true }] },
       expect: 'Each address is listed as blocked.',
-      help: ['Blocking reddit.com or x.com blocks all of it, not only adult posts. For X, add twitter.com too.', 'Leave your email, your bank and this site off the list.', now ? 'If you cannot add an address here, visit the site once in Safari, then find it in this list and choose Block Website.' : mac ? 'On a Mac, choose Customize next to Limit Adult Websites, then the plus button under Restricted.' : 'Enter the address only, with no page after it.'],
+      help: ['Blocking an address blocks the whole site, not only parts of it. For X, add both x.com and twitter.com.', 'Leave your email, your bank and this site off the list.', now ? 'If you cannot add an address here, visit the site once in Safari, then find it in this list and choose Block Website.' : mac ? 'On a Mac, choose Customize next to Limit Adult Websites, then the plus button under Restricted.' : 'Enter the address only, with no page after it.'],
       sites: r.sites,
     }, {
       title: 'Check that it works',
@@ -249,7 +249,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
     add('Lock the App Store', {
       title: `Set ${label.join(' and ')} to ${value}`,
       path: now ? ['Screen Time', 'Apps & Websites', 'App Store'] : ['Screen Time', 'Content & Privacy Restrictions', 'iTunes & App Store Purchases'],
-      why: r.install ? 'A new browser is the quickest way around a website filter. This closes that door.' : 'It keeps the apps that help you from disappearing on a bad night.',
+      why: r.install ? 'A new browser is the quickest way around a website filter. This closes that door.' : 'It keeps the apps that help you from disappearing on impulse.',
       screen: { title: now ? 'App Store' : 'iTunes & App Store Purchases', back: 'Back', rows: label.map((l) => ({ label: l, value, tap: true })) },
       expect: `${label.join(' and ')} ${label.length > 1 ? 'both show' : 'shows'} ${value}.`,
       help: [now ? 'If you do not see App Store here, open Content & Privacy Restrictions and look for app installation settings.' : 'Content & Privacy Restrictions must be on at the top of the previous page.', 'You will not be able to add apps until your commitment ends. Choose a shorter commitment if that worries you.', search],

@@ -1,9 +1,10 @@
 import { notFound } from 'next/navigation'
 import { articles } from '@/lib/articles'
+import { page } from '@/lib/seo'
 
 type P = { params: Promise<{ slug: string }> }
 const find = async (p: P['params']) => { const { slug } = await p; return articles.find((a) => a.slug === slug) }
-export async function generateMetadata({ params }: P) { const a = await find(params); return a ? { title: a.title, description: a.summary } : {} }
+export async function generateMetadata({ params }: P) { const a = await find(params); return a ? page(a.title, a.summary, '/guides/' + a.slug) : {} }
 export default async function Guide({ params }: P) {
   const a = await find(params)
   if (!a) notFound()

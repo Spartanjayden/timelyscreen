@@ -10,7 +10,7 @@ if (!/_test_/.test(key) && !process.argv.includes('--live')) throw new Error('Th
 const stripe = new Stripe(key)
 
 const products = await stripe.products.list({ limit: 100, active: true })
-const product = products.data.find((p) => p.metadata.app === 'timelyscreen') ?? await stripe.products.create({ name: 'DETOXXX', metadata: { app: 'timelyscreen' } })
+const product = products.data.find((p) => p.metadata.app === 'timelyscreen') ?? await stripe.products.create({ name: 'DETOXX', metadata: { app: 'timelyscreen' } })
 const recurring = []
 for (const p of plans) {
   const { data: [old] } = await stripe.prices.list({ lookup_keys: [lookupKey(p.id)], active: true })
