@@ -36,6 +36,11 @@ The split password was built, never offered, and is now withdrawn.
 ## Test results, December 24, 2026
 | Suite | Result |
 | --- | --- |
+| Unit | 27 passed |
+| Database | 82 passed |
+| Browser, Chromium | 53 passed |
+| Browser, Firefox | 53 passed |
+| Browser, desktop WebKit | 53 passed, four of them only on a retry. This Linux build crashes or loses sound at times, so listen for it on the iPhone |
 | The version now live, on the new database | 45 passed, so the migration can go in before the new site |
 
 Three more run only with Supabase's default emails, and are skipped in each browser run. Stripe is a stand-in in all of these.
