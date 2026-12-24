@@ -17,10 +17,19 @@ STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://timelyscreen.vercel.app node scri
 ```
 3. **Backups.** The free Supabase plan has none. **Losing the database means losing every customer's code.** Move to a plan with daily backups before the first real customer, and practise a restore.
 4. **Hardware.** IPHONE_TEST.md.
-5. **Policies.** Have the terms, privacy page and name reviewed. Add your legal name and address, and decide on refunds.
+5. **Policies.** Have the terms, privacy page and name reviewed. Add your legal name and address, and have the 7-day refund checked. Some countries give buyers longer.
 6. In Supabase, turn on leaked password protection if your plan includes it, and a captcha for sign-ups.
 
 A custom domain needs `SITE_URL` in Vercel, `scripts/configure-production.mjs`, `setup-stripe.mjs` again, and `update ts_private.settings set value = 'https://…' where key = 'site_url';`.
+
+## Refunds
+The promise is on `/pricing` and `/terms`: the first payment, in full, if asked within 7 days. Requests arrive as “Payment” messages in the support desk.
+1. In Stripe, check that it is their first payment and the date they wrote.
+2. Refund the whole payment.
+3. For a subscription, also **cancel it immediately**. The refund alone does not stop it renewing. Lifetime ends by itself.
+4. Reply. Do not open or delete any passcode: a running commitment keeps its date.
+
+This has only been tested against the Stripe stand-in.
 
 ## Releasing a new version
 1. The owner approves the release.

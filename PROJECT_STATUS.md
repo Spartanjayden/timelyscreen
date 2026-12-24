@@ -38,7 +38,7 @@ The split password was built, never offered, and is now withdrawn.
 | --- | --- |
 | Unit | 27 passed |
 | Database | 82 passed |
-| Browser, Chromium | 53 passed |
+| Browser, Chromium | 54 passed. One needed a rerun, because the contrast check caught a button mid-fade. The test now waits |
 | Browser, Firefox | 53 passed |
 | Browser, desktop WebKit | 53 passed, four of them only on a retry. This Linux build crashes or loses sound at times, so listen for it on the iPhone |
 | The version now live, on the new database | 45 passed, so the migration can go in before the new site |
@@ -47,8 +47,8 @@ Three more run only with Supabase's default emails, and are skipped in each brow
 
 ## Seen as a visitor from an ad
 - **Works:** the idea is clear from the first screen, the demo can be tried without an account, and prices and limits are plain.
-- **Holds people back:** nobody can sign up yet, there is no proof from real customers, there is no refund promise or trial, and setup needs about 20 minutes and ideally a second screen.
-- **Do not buy ads** until email, checkout, a refund policy and the iPhone test are done. The full list is in META_AD_READINESS.md.
+- **Holds people back:** nobody can sign up yet, there is no proof from real customers, there is no trial, and setup needs about 20 minutes and ideally a second screen.
+- **Do not buy ads** until email, checkout and the iPhone test are done. The full list is in META_AD_READINESS.md.
 
 ## Only the owner can do these
 | What | Why it matters | How long |
@@ -60,7 +60,7 @@ Three more run only with Supabase's default emails, and are skipped in each brow
 | Stripe test key | Checkout has only met a stand-in | Minutes |
 | Stripe's written approval | Their rules restrict adult content and do not mention tools for blocking it | Days |
 | Test Supabase project (free) | Previews have accounts switched off until then | A yes |
-| Refund policy, support inbox, legal and trademark review | Terms and launch | Varies |
+| Final yes to the drafted 7-day refund, support inbox, legal and trademark review | Terms and launch | Varies |
 
 ## Known gaps
 - Every Screen Time path is written from Apple's pages and has not been checked on a device.

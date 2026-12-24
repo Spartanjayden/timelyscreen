@@ -24,3 +24,13 @@ test('10: sign-up admits that emails may not arrive until a provider is connecte
   await page.goto(url + '/signup')
   await expect(page.getByText('your confirmation email may not arrive')).toBeVisible()
 })
+test('the refund promise is the same on the price page and in the terms, and never opens a code', async ({ page }) => {
+  await page.goto('/pricing')
+  await expect(page.locator('main')).toContainText('within 7 days of your first payment')
+  await expect(page.locator('main')).toContainText('A refund doesn’t open a passcode early')
+  await page.getByRole('link', { name: 'How refunds work' }).click()
+  await expect(page).toHaveURL('/terms#refunds')
+  await expect(page.locator('main')).toContainText('within 7 days of your first payment')
+  await page.locator('#refunds + p a').click()
+  await expect(page.getByLabel('About')).toHaveValue('billing')
+})

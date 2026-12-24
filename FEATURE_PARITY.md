@@ -14,7 +14,7 @@ Reference: ScreenTimely's public site, read December 2026, and two videos the ow
 | Four plans, device and day limits (/pricing) | Missing | Same limits, enforced in the database | Clear message at each limit | `account`, DB suite | Verified |
 | Checkout, renewals, cancel, change plan | Missing | Stripe Checkout and portal, signed webhooks | Duplicate, late, forged events. Seven days' grace | Stand-in for Stripe only | Unverified: needs a Stripe test key |
 | Ended plan still returns the code | Missing | Retrieval ignores billing | | `account`, DB suite | Verified |
-| Seven-day refund offer | Missing | Not advertised | | | Owner's decision |
+| Seven-day refund offer | Drafted | Full refund of the first payment for 7 days. A running commitment keeps its date | | | On the branch, waiting for the owner's final yes |
 
 ## Devices and guided setup
 | Feature and evidence | Before | Now | Failure handling | Proof | Status |

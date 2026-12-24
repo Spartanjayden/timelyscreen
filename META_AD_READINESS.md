@@ -18,7 +18,7 @@ Read as Meta's own help text on December 24, 2026, through its advertising conne
 | [Health and wellness](https://www.facebook.com/business/help/2489235377779939) | Weight loss, cosmetics, sexual health, and claims of health outcomes | We make no health claims. “Detox” may still bring closer review |
 | [Addiction treatment](https://www.facebook.com/business/help/383110896305204) | Drug and alcohol treatment needs certification | Does not apply. We are not treatment |
 | [Landing pages and ad quality](https://www.facebook.com/business/help/1767120243598011) | Ads must not mislead, sensationalise or lead to a page that does not work | **A closed checkout is a problem.** Open it before buying ads |
-| [Subscriptions](https://www.facebook.com/business/help/4718253321552152) | Price and terms must be clear | Prices, renewal and cancelling are shown. A refund policy is missing |
+| [Subscriptions](https://www.facebook.com/business/help/4718253321552152) | Price and terms must be clear | Prices, renewal, cancelling and a 7-day refund are shown |
 | [Prohibited information](https://www.facebook.com/business/help/361948878201809) | No health or sensitive data in web addresses, event names, parameters or audiences. The advertiser is responsible even with Meta's filters on | We send nothing. Keep it so |
 | [Data source categories](https://www.facebook.com/business/help/1402913027039332) and [limits](https://www.facebook.com/business/help/511197658391698) | Meta can put a site in a category and restrict its events. A category set by Meta can be reviewed, not edited | If it happens, use Meta's review process. Never work around it |
 | [Automatic events](https://www.facebook.com/business/help/1292598407460746) | A pixel can report button clicks and page views, and Meta may add more events by itself | On our pages, a button's label can be someone's answer. See below |
@@ -80,7 +80,7 @@ Name campaigns neutrally, such as `launch-a`. Names can appear in web addresses.
 ## Before the first paid ad
 1. **Email provider and your own domain**, so that strangers can join.
 2. **Checkout open and tested**, with Stripe's written approval.
-3. **Refund policy.** There is none on the site, and we have not invented one. A simple option is a full refund within 7 days of the first payment, with any held code still returned on its date.
+3. **Refund policy.** Drafted at the owner's request: 7 days from the first payment, in full. It needs legal review and the owner's final yes.
 4. **Your legal business name, address and a working support inbox** in the terms and help page.
 5. **iPhone tests**, including inside Instagram's browser.
 6. Database backups. Losing the database would lose customers' codes.
