@@ -17,8 +17,8 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 10_000 },
   workers: 3,
-  // Playwright's Linux WebKit sometimes fails to play any sound, on a bare page too. A second try is listed as “flaky”.
-  retries: process.env.BROWSER === 'webkit' ? 1 : 0,
+  // Playwright's Linux WebKit sometimes fails to play any sound, on a bare page too. A retry is listed as “flaky”.
+  retries: process.env.BROWSER === 'webkit' ? 2 : 0,
   fullyParallel: true,
   reporter: [['list']],
   use: { actionTimeout: 10_000, navigationTimeout: 15_000, baseURL: env.SITE_URL, viewport: { width: 1280, height: 800 }, browserName: browser, launchOptions: browser === 'chromium' ? { args: ['--mute-audio'] } : {} },

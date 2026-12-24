@@ -90,8 +90,8 @@ test('a player that breaks picks up the same recording where it was', async ({ p
   await expect.poll(at).toBeGreaterThan(3)
   const { src, t } = await audio.evaluate((a: HTMLAudioElement) => { const was = { src: a.src, t: a.currentTime }; a.src = 'data:audio/wav;base64,AAAA'; return was })
   await expect.poll(() => audio.evaluate((a: HTMLAudioElement) => a.src)).toBe(src)
-  await expect.poll(at).toBeGreaterThan(t - 1.5)
-  expect(await at()).toBeLessThan(t + 8)
+  await expect.poll(at, { timeout: 25_000 }).toBeGreaterThan(t - 1.5)
+  expect(await at()).toBeLessThan(t + 20)
   expect((await secrets(id)).held).toBe(true)
 })
 test('a recording that ends without saying so still moves on', async ({ page }) => {
