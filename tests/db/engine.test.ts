@@ -17,7 +17,7 @@ describe('commitment', () => {
     expect(Date.parse(d.unlockAt) - Date.parse(d.startedAt)).toBe(7 * 864e5)
     await expire(id)
     expect((await one(u, id)).status).toBe('expired')
-    expect(await api(u, 'reveal', { id })).toEqual({ code: keypad(passes[0]), earlier: [] })
+    expect(await api(u, 'reveal', { id })).toEqual({ code: keypad(passes[0]), earlier: [], share: null })
     expect((await api(u, 'reveal', { id })).code).toBe(keypad(passes[0]))
   })
 
@@ -109,7 +109,7 @@ describe('interrupted setup', () => {
     const again = (await api(u, 'issue', { id })).passes
     expect(keypad(again[0])).not.toBe(keypad(passes[0]))
     await api(u, 'played', { id }); await api(u, 'activate', { id, confirmed: true }); await expire(id)
-    expect(await api(u, 'reveal', { id })).toEqual({ code: keypad(again[0]), earlier: [keypad(passes[0])] })
+    expect(await api(u, 'reveal', { id })).toEqual({ code: keypad(again[0]), earlier: [keypad(passes[0])], share: null })
   })
   it('returns the code when the device is stuck before the commitment starts', async () => {
     const u = await person('annual')
@@ -156,7 +156,7 @@ describe('authorization', () => {
     const u = await person('annual')
     expect(await code(api(null, 'overview'))).toBe('42501')
     for (const who of [u, null]) {
-      for (const t of ['devices', 'retired_codes', 'entitlements', 'device_events', 'support_requests', 'billing_events'])
+      for (const t of ['devices', 'retired_codes', 'entitlements', 'device_events', 'support_requests', 'billing_events', 'history', 'audit', 'outbox', 'emergencies', 'settings', 'operators', 'support_events'])
         expect(await code(call(who, `select * from ts_private.${t}`))).toBe('42501')
       expect(await code(call(who, 'select * from vault.decrypted_secrets'))).toBe('42501')
       expect(await code(call(who, `select ts_private.read_code(gen_random_uuid())`))).toBe('42501')
@@ -167,15 +167,15 @@ describe('authorization', () => {
   it('gives new functions in the private schema no default access', async () => {
     const { rows } = await admin.query(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'ts_private' and has_function_privilege('authenticated', p.oid, 'execute') order by 1`)
-    expect(rows.map((r) => r.proname)).toEqual(['api', 'billing_ids', 'contact'])
+    expect(rows.map((r) => r.proname)).toEqual(['api', 'billing_ids', 'contact', 'operator'])
   })
   it('takes messages from people who cannot sign in, within limits', async () => {
     const from = `${randomUUID()}@example.test`
     const send = (who: string, body: string) => code(call(null, 'select public.ts_contact($1, $2)', [who, body]))
     expect(await send('nonsense', 'I cannot sign in to my account')).toBe('invalid')
     expect(await send(from, 'short')).toBe('invalid')
-    for (let i = 0; i < 3; i++) expect(await send(from, 'I cannot sign in to my account')).toBe('ok')
-    expect(await send(from, 'I cannot sign in to my account')).toBe('rate_limited')
+    for (let i = 0; i < 3; i++) expect(await send(from, 'I cannot sign in to my account ' + i)).toBe('ok')
+    expect(await send(from, 'I cannot sign in to my account 3')).toBe('rate_limited')
   })
   it('validates input', async () => {
     const u = await person('annual')

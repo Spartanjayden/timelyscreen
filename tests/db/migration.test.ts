@@ -9,7 +9,7 @@ it('carries every earlier commitment over with its code and dates', async () => 
   try {
     await c.query('begin')
     await c.query('set local client_min_messages = error')
-    await c.query('drop function if exists public.ts_api, public.ts_billing_webhook, public.ts_billing_ids, public.ts_contact; drop schema ts_private cascade')
+    await c.query('drop function if exists public.ts_api, public.ts_billing_webhook, public.ts_billing_ids, public.ts_contact, public.ts_operator; drop schema ts_private cascade')
     await c.query(readFileSync('supabase/migrations/20261223194705_single_use_voice_and_renewals.sql', 'utf8'))
     const user = randomUUID()
     await c.query(`insert into auth.users(id, email, aud, role, instance_id) values ($1, $2, 'authenticated', 'authenticated', '00000000-0000-0000-0000-000000000000')`, [user, user + '@example.test'])
@@ -24,7 +24,14 @@ it('carries every earlier commitment over with its code and dates', async () => 
     const half = await add('Phone', '0009', { issued_at: issued })
     const before = (await c.query('select id, unlock_at from ts_private.commitments order by id')).rows
     await c.query(readFileSync('supabase/migrations/20261224001130_commitment_engine.sql', 'utf8'))
+    // A message sent through the released app, and its text, must survive the next upgrade.
+    await c.query(`insert into ts_private.support_requests(user_id, email, message) values ($1, 'a@example.test', 'An earlier message')`, [user])
+    await c.query(readFileSync('supabase/migrations/20261225090000_support_history_recovery.sql', 'utf8'))
     expect((await c.query('select id, unlock_at from ts_private.devices order by id')).rows).toEqual(before)
+    expect((await c.query(`select e.body, r.status, r.reference like 'DX-%' ok from ts_private.support_requests r join ts_private.support_events e on e.ticket_id = r.id where r.user_id = $1`, [user])).rows).toEqual([{ body: 'An earlier message', status: 'open', ok: true }])
+    expect((await c.query('select device_id from ts_private.history where owner_id = $1 order by 1', [user])).rows.map((r) => r.device_id)).toEqual([running, over].sort())
+    // Upgrading must not email people about commitments that ended long ago.
+    expect((await c.query('select end_notice_for = unlock_at told from ts_private.devices where id = $1', [over])).rows[0].told).toBe(true)
     const state = async (id: string) => (await c.query(`select ts_private.status_of(d) status, d.kind, ts_private.read_code(d.secret_id) code from ts_private.devices d where id = $1`, [id])).rows[0]
     expect(await state(running)).toEqual({ status: 'active', kind: 'iphone', code: '0123' })
     expect(await state(over)).toEqual({ status: 'expired', kind: 'ipad', code: '4567' })
