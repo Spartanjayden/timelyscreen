@@ -10,7 +10,7 @@ Reference: ScreenTimely's public site, read December 2026, and second-hand notes
 | Register, confirm, sign in, stay signed in, sign out (video 07:00) | Partial, with links to localhost | Pages, httpOnly session, link works on any device | Wrong password, unconfirmed, expired link, resend | `journey`, `account` | Verified |
 | Reset password, change email or password | Partial | Both inboxes confirm an email change | Single-use links, other browsers signed out | `account` | Verified |
 | Delete account | Missing | Cancels billing, then deletes | Refused while a code is held | `account`, DB suite | Verified |
-| Email delivery to customers | Missing | Templates written | Two emails an hour on the default sender | none | Blocked: needs an email provider |
+| Email delivery to customers | Missing | Templates written | The default sender only reaches the owner's own team | none | Blocked: needs an email provider. New customers cannot join until then |
 | Four plans, device and day limits (/pricing) | Missing | Same limits, enforced in the database | Clear message at each limit | `account`, DB suite | Verified |
 | Checkout, renewals, cancel, change plan | Missing | Stripe Checkout and portal, signed webhooks | Duplicate, late, forged events. Seven days' grace | Stand-in for Stripe only | Unverified: needs a Stripe test key |
 | Ended plan still returns the code | Missing | Retrieval ignores billing | | `account`, DB suite | Verified |

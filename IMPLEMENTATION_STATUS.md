@@ -2,22 +2,26 @@
 
 Updated December 24, 2026.
 
-**The app is built and passes its tests on a local copy of the production stack. It is not ready for paying customers yet.** The items below need an account, a decision or a device that only the owner has.
+**The site is live at https://timelyscreen.vercel.app, but new customers cannot join yet.** Supabase's built-in email only delivers to members of the owner's Supabase organization, so a stranger's sign-up is refused until an email provider is added. Checkout is closed until Stripe is connected.
 
 ## Where things are
 | Part | State |
 | --- | --- |
-| Code | On branch `claude/ecstatic-shannon-e7bm2z`. Not merged to `main` |
-| Preview | Builds and serves the branch on Vercel. It uses the production database. Signing in there has not been tested |
-| timelyscreen.vercel.app | Still the old release, which returns 404. No framework was set for the project, so only `public/` was published. `vercel.json` fixes it |
+| Code | `main` holds the rebuild |
+| timelyscreen.vercel.app | Live since December 24, 2026 |
 | Production database | Upgraded on December 24, 2026 with `20261224001130_commitment_engine.sql`. Checked afterwards: the one existing user is intact, there were no commitments to carry over, and signed-out callers are refused |
-| Production sign-in settings | Emails still link to localhost. `scripts/configure-production.mjs` shows and applies the change |
+| Production sign-in settings | Links go to the live site and passwords need 10 characters. Our email templates are not installed, because Supabase's free tier only allows them with your own email provider. Its plain emails work, and are tested in `default-email.spec.ts` |
 
-## To go live, in order
-1. Apply the sign-in settings.
-2. Merge the branch to `main`, which deploys it.
-3. Repeat the customer journey on the live address with a test account.
-4. Follow OPERATIONS.md for email, Stripe, policies and support.
+## Tested on the live site
+On December 24, 2026, with a test account added directly to the production database and since deleted: sign in, add an iPhone, 11 guide steps, the recording played in full with both sequences decoded to the same code, start, early release refused by the production database, release through the operator function, the revealed code equal to the spoken one, remove the device, delete the account.
+
+Not tested live: sign-up and password reset by email, payment, extending, and waiting out a full commitment.
+
+## To open to customers, in order
+1. Add an email provider in Supabase, then run `scripts/configure-production.mjs` again to install our templates and raise the email limit.
+2. Sign up on the live site with an outside address.
+3. Connect Stripe, following OPERATIONS.md.
+4. Settle refunds, terms and privacy, and decide who answers support messages.
 5. Complete the hardware checks in TEST_PLAN.md.
 
 ## Not verified

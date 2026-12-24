@@ -22,6 +22,7 @@ const authMessages: Record<string, string> = {
   weak_password: 'Choose a stronger password. Use at least 10 characters and avoid common phrases.',
   same_password: 'Choose a password you have not used here before.',
   email_address_invalid: 'Check your email address and try again.',
+  email_address_not_authorized: 'We cannot send email to new customers yet, so new accounts are not open. Please try again soon.',
   signup_disabled: 'New accounts are closed at the moment.',
 }
 const authError = (e: { code?: string }) => authMessages[e.code ?? ''] ?? 'Something went wrong. Please try again in a moment.'
