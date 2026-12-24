@@ -14,8 +14,11 @@ async function inspect(page: Page, name: string) {
   }
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 })
-    // A resize can slide a button out from under the pointer. Measure its colour once the fade has ended.
-    await expect.poll(() => page.evaluate(() => document.getAnimations().filter((a) => a instanceof CSSTransition && a.playState === 'running').length)).toBe(0)
+    // A resize can slide a button out from under the pointer. Its fade starts a frame later, so redraw, then wait it out.
+    await page.evaluate(async () => {
+      for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame)
+      await Promise.allSettled(document.getAnimations().filter((a) => a instanceof CSSTransition && /color/.test(a.transitionProperty)).map((a) => a.finished))
+    })
     const { violations } = await new AxeBuilder({ page }).analyze()
     expect(violations.map((v) => `${name} at ${width}: ${v.id} ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
   }

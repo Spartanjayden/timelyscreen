@@ -38,7 +38,7 @@ The split password was built, never offered, and is now withdrawn.
 | --- | --- |
 | Unit | 27 passed |
 | Database | 82 passed |
-| Browser, Chromium | 54 passed. One needed a rerun, because the contrast check caught a button mid-fade. The test now waits |
+| Browser, Chromium | 54 passed. |
 | Browser, Firefox | 53 passed |
 | Browser, desktop WebKit | 53 passed, four of them only on a retry. This Linux build crashes or loses sound at times, so listen for it on the iPhone |
 | The version now live, on the new database | 45 passed, so the migration can go in before the new site |
