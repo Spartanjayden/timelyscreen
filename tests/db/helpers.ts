@@ -68,6 +68,7 @@ export const digitOf = (cue: string) => (cue[0] === 'l' ? String(pad.findIndex((
 export function keypad(cues: string[]) {
   let entry = ''
   cues.forEach((cue, i) => {
+    if (cue[0] === 'n') return // a sum that must not be tapped
     if (cue === 'x') {
       if (!entry) throw new Error('Delete on an empty keypad')
       entry = entry.slice(0, -1)

@@ -1,6 +1,6 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
-import { passcodePath } from '@/lib/guide'
+import { checkPath, passcodePath } from '@/lib/guide'
 import { leads } from '@/lib/pace'
 import { kindName, type Device } from '@/lib/types'
 import { Practice } from './practice'
@@ -15,13 +15,14 @@ type Clock = { lead: number; second: number; length: number }
  * element the customer has already played. The recording is downloaded in full before it starts, so
  * a dropped connection cannot cut an instruction short.
  */
-export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Device; ops: ReturnType<typeof useOp>; onLive: (v: boolean) => void; practiced: boolean }) {
+export function PasscodeSetup({ device, ops, onLive, practiced, check = false, onHeard }: { check?: boolean; onHeard?: () => void; device: Device; ops: ReturnType<typeof useOp>; onLive: (v: boolean) => void; practiced: boolean }) {
   const { op, busy, error, setError, router } = ops
   const name = kindName[device.kind]
   const audio = useRef<HTMLAudioElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const url = useRef('')
-  const [stage, setStage] = useState<Stage>('sound')
+  // `check` plays the same passcode once more, to open the lock before a Strict commitment starts.
+  const [stage, setStage] = useState<Stage>(check ? 'prepare' : 'sound')
   const [heard, setHeard] = useState(false)
   const [slow, setSlow] = useState(false)
   const [lead, setLead] = useState(30)
@@ -89,7 +90,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
     setError(''); setStage('loading'); onLive(true)
     let issued = false
     try {
-      const r = await fetch(`/api/devices/${device.id}/instructions?pace=${slow ? 'slow' : 'normal'}&lead=${lead}`, { method: 'POST', cache: 'no-store' })
+      const r = await fetch(`/api/devices/${device.id}/${check ? 'proof' : 'instructions'}?pace=${slow ? 'slow' : 'normal'}&lead=${lead}`, { method: 'POST', cache: 'no-store' })
       if (!r.ok) {
         const m = await r.json().catch(() => null)
         onLive(false); setStage('prepare')
@@ -113,12 +114,15 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
     }
   }
   async function finish() {
-    forget(); setStage('saving')
+    forget()
+    if (check) return onHeard?.()
+    setStage('saving')
     const r = await op('played')
     if (r && (r.ok || r.code === 'wrong_state')) { onLive(false); router.refresh() }
   }
   async function stop() {
     forget()
+    if (check) return setStage('prepare')
     await op('interrupted')
     setStage('prepare'); onLive(false); router.refresh()
   }
@@ -126,12 +130,12 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
   useEffect(() => { done.current = () => void finish() })
   const player = <audio ref={audio} preload="auto" onTimeUpdate={(e) => stage === 'playing' && setAt(e.currentTarget.currentTime)} onPause={() => stage === 'playing' && setPaused(true)} onPlay={() => setPaused(false)} onEnded={() => stage === 'playing' && finish()} />
   const h1 = (t: string) => <h1 tabIndex={-1} ref={title}>{t}</h1>
-  const path = passcodePath(device)
+  const path = check ? checkPath(device.kind) : passcodePath(device)
 
   return (
     <div className="stack setup">
       {player}
-      <div className="narrow"><Track at={2} /></div>
+      <div className="narrow"><Track at={check ? 3 : 2} /></div>
       {stage === 'sound' && <div className="narrow stack">
         {h1('Check your sound')}
         <p>A voice will tell you which keys to tap on your {name}. It hides the passcode among sums, letters and deleted digits, so it is hard to remember. You will hear the whole thing twice, because your {name} asks twice.</p>
@@ -149,34 +153,35 @@ export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Devi
         {h1('Practice once first')}
         <p>{passed ? 'You’ve done this before, so practice is up to you.' : 'Get one practice right, then you’re ready.'} It uses a made-up code on the keypad below{device.kind === 'mac' ? '. You can type the numbers on your keyboard' : ''}. We show the words here. In the real one you only hear them.</p>
         <Examples letters={device.kind !== 'mac'} />
-        <Practice kind={device.kind} onDone={passed ? () => setStage('prepare') : undefined} onOutcome={(good) => { if (good) { setPassed(true); void op('practiced', {}, false) } else setTries((n) => n + 1) }} />
+        <Practice kind={device.kind} recovery={device.recovery} onDone={passed ? () => setStage('prepare') : undefined} onOutcome={(good) => { if (good) { setPassed(true); void op('practiced', {}, false) } else setTries((n) => n + 1) }} />
         {passed ? <button className="link" style={{ justifySelf: 'start' }} onClick={() => setStage('prepare')}>Skip practice</button>
           : <details open={tries >= 2 || undefined}><summary>This is hard for me to do</summary><div className="stack tight"><p>Try the slower speed, and repeat it as often as you like. If hearing the voice or tapping in time is difficult, ask someone to do it with you. They hear and tap the code, so pick someone who won’t tell you.</p><label className="check"><input type="checkbox" checked={helper} onChange={(e) => setHelper(e.target.checked)} /><span>Someone is here to help me with the real one.</span></label><div><button className="btn alt" disabled={!helper} onClick={() => setStage('prepare')}>Continue with a helper</button></div></div></details>}
       </div>}
 
-      {(stage === 'prepare' || stage === 'loading') && <div className="guide">
+      {(stage === 'prepare' || stage === 'loading') && <div className={check ? '' : 'guide'}>
         <div className="stack">
-          {h1('Get ready for the real one')}
+          {h1(check ? 'Check the lock' : 'Get ready for the real one')}
           <p>When you press start, you have {lead} seconds to open this on your {name}:</p>
           <Crumbs path={path} />
-          <p>Stop when the empty keypad appears. The voice will say when to begin.</p>
+          <p>{check ? 'Stop when it asks for the Screen Time passcode. The voice will say when to begin. Don’t change anything on that page.' : 'Stop when the empty keypad appears. The voice will say when to begin.'}</p>
           <fieldset><legend>Time to get there</legend><div className="segment">{leads.map((n) => <label key={n}><input type="radio" name="lead" checked={lead === n} onChange={() => setLead(n)} />{n} seconds</label>)}</div></fieldset>
           <fieldset><legend>Pace</legend><div className="segment">{[false, true].map((v) => <label key={String(v)}><input type="radio" name="pace" checked={slow === v} onChange={() => setSlow(v)} />{v ? 'Slower' : 'Normal'}</label>)}</div></fieldset>
           <ul>
             <li>Tap exactly what you hear, even when it sounds odd. Deleting digits is part of it.</li>
-            <li>If you miss one, press “I made a mistake”. We will start again with a new code.</li>
+            <li>Some questions start with “Don’t tap this one”. Leave those.</li>
+            <li>If you miss one, press “I made a mistake”. {check ? 'Cancel the keypad and try again. It is the same passcode.' : 'We will start again with a new code.'}</li>
             <li>Do not write anything down or record the sound. That would undo the point.</li>
           </ul>
           {device.kind !== 'mac' && <details><summary>This page is open on the same {name}</summary><div className="stack tight"><p><b>Use another screen if you possibly can.</b> When you switch to {path[0]}, your browser may pause the sound. We can’t promise that it keeps playing.</p><p>If you have only this {name}, keep the volume up and choose 60 seconds. If the voice stops, come back here and press Resume. If you lose your place, press “I made a mistake”. Your passcode is saved either way, so you can’t get locked out.</p></div></details>}
           <Problem>{error}</Problem>
-          <div className="actions"><button className="btn" disabled={stage === 'loading'} onClick={begin}>{stage === 'loading' ? 'Preparing your passcode…' : `Start the ${lead} second countdown`}</button><button className="link" disabled={stage === 'loading'} onClick={() => setStage('practice')}>Practice more</button></div>
+          <div className="actions"><button className="btn" disabled={stage === 'loading'} onClick={begin}>{stage === 'loading' ? (check ? 'One moment…' : 'Preparing your passcode…') : `Start the ${lead} second countdown`}</button>{!check && <button className="link" disabled={stage === 'loading'} onClick={() => setStage('practice')}>Practice more</button>}</div>
         </div>
-        <DeviceScreen kind={device.kind} screen={{ title: path.at(-2)!, back: path.at(-3), rows: [{ label: path.at(-1)!, tap: true, link: true }] }} />
+        {!check && <DeviceScreen kind={device.kind} screen={{ title: path.at(-2)!, back: path.at(-3), rows: [{ label: path.at(-1)!, tap: true, link: true }] }} />}
       </div>}
 
       {stage === 'playing' && <div className="narrow stack" style={{ textAlign: 'center' }}>
         {at < clock.lead ? <>
-          {h1(`Open the passcode screen on your ${name}`)}
+          {h1(check ? `Open this page on your ${name}` : `Open the passcode screen on your ${name}`)}
           <div className="clock nums" role="timer"><b>{Math.max(1, Math.ceil(clock.lead - at))}</b><span className="soft">seconds until the first instruction</span></div>
           <div style={{ justifySelf: 'center' }}><Crumbs path={path} /></div>
         </> : <>
@@ -207,6 +212,7 @@ const Examples = ({ letters }: { letters: boolean }) => (
     <tr><td>“Tap four.”</td><td>4</td></tr>
     <tr><td>“What is two plus three? Tap the answer.”</td><td>5</td></tr>
     {letters && <tr><td>“Tap the key with B, as in boat.”</td><td>2, the ABC key</td></tr>}
+    <tr><td>“Don’t tap this one. What is six plus two?”</td><td>Nothing</td></tr>
     <tr><td>“Tap delete, once.”</td><td>The delete key</td></tr>
   </tbody></table>
 )

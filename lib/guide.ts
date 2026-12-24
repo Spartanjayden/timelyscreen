@@ -1,4 +1,4 @@
-import type { Kind, Os, Recovery, Restrictions } from './types'
+import type { Kind, Os, Restrictions } from './types'
 
 export type Row = { label: string; value?: string; on?: boolean; check?: boolean; tap?: boolean; head?: boolean; link?: boolean }
 export type Screen = { title: string; back?: string; rows: Row[] }
@@ -17,10 +17,8 @@ export type Step = {
   /** Something only the customer can check. The app cannot see it. */
   confirm?: string
   sites?: boolean
-  /** Makes the split recovery password. */
-  solo?: boolean
 }
-type Setup = { kind: Kind; os: Os; restrictions: Restrictions; recovery: Recovery | null }
+type Setup = { kind: Kind; os: Os; restrictions: Restrictions }
 
 const time = (t: string) => {
   const [h, m] = t.split(':').map(Number)
@@ -35,8 +33,11 @@ export function passcodePath({ kind, os }: Pick<Setup, 'kind' | 'os'>) {
   return os === '27' ? [root, 'Screen Time', 'Passcode & Management', 'Lock Screen Time Settings'] : [root, 'Screen Time', 'Lock Screen Time Settings']
 }
 
+/** A page that asks for the passcode when it opens, and changes nothing by itself. */
+export const checkPath = (kind: Kind) => [kind === 'mac' ? 'System Settings' : 'Settings', 'Screen Time', 'Content & Privacy Restrictions']
+
 /** Builds the settings walkthrough for one device from the choices its owner made. */
-export function buildGuide({ kind, os, restrictions: r, recovery }: Setup): Step[] {
+export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
   const mac = kind === 'mac', now = os === '27'
   const root = mac ? 'System Settings' : 'Settings'
   const device = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac' }[kind]
@@ -263,14 +264,6 @@ export function buildGuide({ kind, os, restrictions: r, recovery }: Setup): Step
     expect: 'Accounts shows Don’t Allow.',
     help: ['It may be called Account Changes. Scroll to the bottom half of the page.', 'Leave Passcode & Face ID on Allow, so that you can still change your unlock passcode.', search],
     confirm: 'Account changes are not allowed.',
-  })
-  if (recovery === 'solo') add('Recovery account', {
-    title: 'Make a second Apple Account', solo: true,
-    detail: 'You use it for one thing: recovering this passcode. Your everyday account stays signed in and unchanged. Use an email address you don’t use for anything else.',
-    why: 'Whoever can sign in to the recovery account can reset the passcode. Splitting its password means neither of us can do that alone.',
-    expect: 'You have a new Apple Account, and your half of its password is somewhere safe.',
-    help: ['Create the account at account.apple.com, on this screen.', 'Apple also asks for a phone number. Anyone who can use that number may be able to reset the account, so this is slow rather than impossible.'],
-    confirm: 'The account exists, and I saved my half.',
   })
   return steps
 }

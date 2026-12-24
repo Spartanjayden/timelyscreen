@@ -4,7 +4,7 @@ import { X } from 'lucide-react'
 import { clearDraft, loadDraft } from '@/lib/assess'
 import { dayCount, hostname, longDate } from '@/lib/format'
 import { kindName, type Device, type Os, type Recovery, type Restrictions } from '@/lib/types'
-import { listOf, recoveries } from './describe'
+import { listOf, recoveries, strictClosed } from './describe'
 import { Problem, Track } from './ui'
 import { useOp } from './use-op'
 
@@ -129,15 +129,23 @@ export function problemWith(r: Restrictions) {
   if (!Object.keys(r).some((k) => k !== 'sites')) return 'Choose at least one thing to restrict.'
   if (r.schedule && r.schedule[0] === r.schedule[1]) return 'Choose two different times for your schedule.'
 }
-type Props = { device: Device; maxDays: number; soloLock?: boolean; onDone?: () => void }
-export function Choices({ device, maxDays, soloLock, onDone }: Props) {
+/** The three modes, each with how it could be undone. Strict is shown even while it is closed, with the reason. */
+export function Modes({ value, onChange, strict, device }: { value: Recovery | null; onChange: (v: Recovery) => void; strict: boolean; device: string }) {
+  return <div className="options" role="radiogroup" aria-label="Mode">{(['skip', 'partner', 'own'] as const).map((k) => {
+    const m = recoveries[k], closed = k === 'skip' && !strict
+    return <label className="option" key={k}><input type="radio" name="recovery" disabled={closed} checked={value === k} onChange={() => onChange(k)} /><span><b>{m.name}</b><em>{closed ? 'Not available yet' : m.strength}</em>
+      {closed ? <small>{strictClosed(device)}</small> : <><small>{m.note}</small><small><b>How you’d undo it:</b> {m.undo}</small></>}</span></label>
+  })}</div>
+}
+type Props = { device: Device; maxDays: number; strict?: string[]; strictFirst?: boolean; onDone?: () => void }
+export function Choices({ device, maxDays, strict = [], strictFirst = true, onDone }: Props) {
   const { op, busy, error, setError } = useOp(device.id)
   const fresh = device.status === 'draft' && !Object.keys(device.restrictions).length
   const [page, setPage] = useState(0)
-  const [r, setR] = useState<Restrictions>(fresh ? presets[0].r : device.restrictions)
+  const [picked, setR] = useState<Restrictions>(fresh ? presets[0].r : device.restrictions)
   const [os, setOs] = useState<Os>(device.os)
-  const [days, setDays] = useState(Math.min(device.days ?? 7, maxDays || 1))
-  const [recovery, setRecovery] = useState<Recovery>(device.recovery ?? 'own')
+  const [wanted, setDays] = useState(Math.min(device.days ?? 7, maxDays || 1))
+  const [recovery, setRecovery] = useState<Recovery | null>(device.recovery === 'solo' ? null : device.recovery)
   const [terms, setTerms] = useState(false)
   const [drafted, setDrafted] = useState(false)
   useEffect(() => {
@@ -149,19 +157,23 @@ export function Choices({ device, maxDays, soloLock, onDone }: Props) {
   }, [])
   const go = (n: number) => { setError(''); setPage(n); window.scrollTo({ top: 0, behavior: 'instant' }); setTimeout(() => document.querySelector('h1')?.focus(), 0) }
   const name = kindName[device.kind]
+  const open = strict.includes(`${device.kind}:${os}`), hard = recovery === 'skip'
+  // What Strict needs is added on top, so choosing another mode brings the person's own choices back.
+  const r: Restrictions = hard ? { ...picked, install: true, account: true } : picked
+  const days = hard && strictFirst ? Math.min(wanted, 7) : wanted
+  const added = [!picked.install && 'installing apps', !picked.account && 'changes to your Apple Account'].filter(Boolean).join(' and ')
   const preset = presets.find((p) => same(p.r, r))
   function next() {
-    const p = page === 0 && problemWith(r)
+    const p = page === 0 ? problemWith(r) : page === 2 && (!recovery ? 'Choose one to continue.' : hard && !open && strictClosed(name))
     if (p) return setError(p)
     go(page + 1)
   }
   async function save() {
-    const x = await op('configure', { days, recovery, restrictions: r, terms, os })
+    const x = await op('configure', { days, recovery, restrictions: r, terms, os, rules: '2' })
     if (!x?.ok) return
     if (!r.sites) forgetSites(device.id)
     clearDraft(); onDone?.(); window.scrollTo({ top: 0, behavior: 'instant' })
   }
-  const pick = (v: Recovery) => <label className="option"><input type="radio" name="recovery" checked={recovery === v} onChange={() => setRecovery(v)} /><span><b>{recoveries[v].name}</b><em>{recoveries[v].strength}</em><small>{recoveries[v].note}</small></span></label>
   return (
     <div className="narrow setup stack">
       <Track at={0} />
@@ -182,25 +194,31 @@ export function Choices({ device, maxDays, soloLock, onDone }: Props) {
         {maxDays < 365 && <p className="small soft">Your plan covers up to {maxDays} days at a time. You can extend when it ends.</p>}
       </>}
       {page === 2 && <>
-        <h1 tabIndex={-1}>Who should be able to reset the passcode?</h1>
-        <p className="soft">After you set the passcode, Apple asks for an Apple Account that can reset it. This one choice decides how firm your commitment is, and how you get back in if something goes wrong.</p>
-        <div className="options" role="radiogroup" aria-label="Recovery">{pick('partner')}{soloLock && pick('solo')}{pick('own')}</div>
+        <h1 tabIndex={-1}>How hard should it be to undo?</h1>
+        <p className="soft">After you set the passcode, Apple asks for an Apple Account that can reset it. What you do there decides how firm your commitment is.</p>
+        <Modes value={recovery} onChange={(v) => { setError(''); setRecovery(v) }} strict={open} device={name} />
+        {hard && open && (added || days < wanted) && <div className="note stack tight">
+          {added && <p>Strict also blocks {added}. Without that, there’s a quick way around it.</p>}
+          {days < wanted && <p>Your first Strict commitment can be up to 7 days, so yours is now {dayCount(days)} instead of {dayCount(wanted)}. After one full run, you can choose any length.</p>}
+        </div>}
         <p className="note small">Apple passwords only ever go into your {name}. Never send one to us, or to anyone who asks.</p>
       </>}
-      {page === 3 && <>
+      {page === 3 && recovery && <>
         <h1 tabIndex={-1}>Check your commitment</h1>
         <dl className="facts">
           <dt>Device</dt><dd>{device.name}</dd>
           <dt>Restrict</dt><dd>{listOf(r)}</dd>
           <dt>Length</dt><dd>{dayCount(days)}, starting when you finish setup</dd>
-          <dt>Reset by</dt><dd>{recoveries[recovery].short}<br /><span className="soft">{recoveries[recovery].strength}</span></dd>
+          <dt>Mode</dt><dd>{recoveries[recovery].name}<br /><span className="soft">How you’d undo it: {recoveries[recovery].undo}</span></dd>
         </dl>
         <div className="note stack tight">
           <p><b>What you are agreeing to</b></p>
           <ul>
-            <li>Once started, the commitment can’t be shortened. We don’t hand out the passcode early, except through an emergency request with a 24 hour wait.</li>
+            <li>If you set something up wrong, you can undo it in the first hour.</li>
+            <li>After that, if you change your mind, you wait three days for the passcode. You can cancel at any time.</li>
+            <li>If something is wrong, such as safety, health or a fault, tell us. That is a separate request.</li>
             <li>Your restrictions stay on after it ends, until you turn them off.</li>
-            <li>This makes changing your mind slow, not impossible. Someone who remembers the code, or can reset it with Apple, can still get in.</li>
+            <li>This makes changing your mind slow, not impossible. You could remember the code, erase the device or use another one.</li>
           </ul>
         </div>
         <label className="check"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>This is my own device, I manage it, and I agree to this commitment and the <a href="/terms" target="_blank">terms</a>.</span></label>

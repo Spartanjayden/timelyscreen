@@ -167,7 +167,7 @@ describe('authorization', () => {
   it('gives new functions in the private schema no default access', async () => {
     const { rows } = await admin.query(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
       where n.nspname = 'ts_private' and has_function_privilege('authenticated', p.oid, 'execute') order by 1`)
-    expect(rows.map((r) => r.proname)).toEqual(['api', 'billing_ids', 'contact', 'operator'])
+    expect(rows.map((r) => r.proname)).toEqual(['api', 'billing_ids', 'contact', 'offers', 'operator'])
   })
   it('takes messages from people who cannot sign in, within limits', async () => {
     const from = `${randomUUID()}@example.test`

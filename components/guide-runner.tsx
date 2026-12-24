@@ -4,7 +4,6 @@ import { buildGuide } from '@/lib/guide'
 import { dayCount } from '@/lib/format'
 import { kindName, osName, type Device } from '@/lib/types'
 import { SiteList, Version } from './choices'
-import { SplitPassword } from './split-password'
 import { Crumbs, DeviceScreen, Problem, Track } from './ui'
 import { useOp, usePlace } from './use-op'
 
@@ -42,7 +41,6 @@ export function GuideRunner({ device, onEdit }: { device: Device; onEdit: () => 
           {s.detail && <p>{s.detail}</p>}
           {s.why && <p className="why"><b>Why:</b> {s.why}</p>}
           {s.sites && <SiteList id={device.id} />}
-          {s.solo && <SplitPassword id={device.id} saved={device.hasShare} />}
           <p className="note"><b>You should see:</b> {s.expect}</p>
           <details key={at}><summary>It looks different, or did not work</summary><ul>{s.help.map((h) => <li key={h}>{h}</li>)}<li>Still stuck? <a href="/support?topic=setup" target="_blank">Ask us for help</a>. This page stays open.</li></ul></details>
           {s.confirm && <label className="check"><input type="checkbox" checked={done.includes(at)} onChange={(e) => setDone(e.target.checked ? [...done, at] : done.filter((x) => x !== at))} /><span>{s.confirm}<br /><small className="soft">Only you can check this. We can’t see your {name}.</small></span></label>}

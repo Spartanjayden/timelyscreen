@@ -4,18 +4,26 @@ import { Delete } from 'lucide-react'
 import index from '@/voice/clips.json'
 import { paces } from '@/lib/pace'
 import { describe, letters, sample } from '@/lib/practice'
-import type { Kind } from '@/lib/types'
+import type { Kind, Recovery } from '@/lib/types'
 
 const clips = index.clips as unknown as Record<string, [number, number]>
 type Outcome = 'good' | 'missed'
-type Props = { kind?: Kind; quiz?: boolean; onDone?: () => void; onOutcome?: (good: boolean) => void }
+type Part = 1 | 2 | 3
+/** `code` is the made-up one. It is handed on only for the memory test page. */
+export type Round = { code: string; slow: boolean; missed: number }
+type Props = { kind?: Kind; recovery?: Recovery | null; quiz?: boolean; onDone?: () => void; onOutcome?: (good: boolean, round: Round) => void }
+const next: Partial<Record<Recovery, string>> = {
+  own: 'At this point your device asks for an Apple Account. In the real one, you sign in with your own.',
+  partner: 'At this point your device asks for an Apple Account. In the real one, hand it to the person you trust and look away.',
+  skip: 'At this point your device asks for an Apple Account. In the real one, tap Cancel, then Skip.',
+}
 
 /** A made-up code, on a keypad in the page. Nothing here is sent anywhere, or can touch a device. */
-export function Practice({ kind = 'iphone', quiz = false, onDone, onOutcome }: Props) {
+export function Practice({ kind = 'iphone', recovery, quiz = false, onDone, onOutcome }: Props) {
   const [slow, setSlow] = useState(false)
   const [text, setText] = useState('')
   const [count, setCount] = useState(0)
-  const [part, setPart] = useState<'idle' | 'loading' | 1 | 2 | 'over'>('idle')
+  const [part, setPart] = useState<'idle' | 'loading' | 'between' | Part | 'over'>('idle')
   const [entry, setEntry] = useState('')
   const [outcome, setOutcome] = useState<Outcome>('good')
   const [problem, setProblem] = useState('')
@@ -25,7 +33,7 @@ export function Practice({ kind = 'iphone', quiz = false, onDone, onOutcome }: P
   const code = useRef('')
   const run = useRef(0)
   const ctx = useRef<AudioContext | null>(null)
-  const live = part === 1 || part === 2
+  const live = typeof part === 'number', check = recovery === 'skip'
   useEffect(() => () => { run.current++; void ctx.current?.close() }, [])
 
   const tap = useCallback((k: string) => {
@@ -57,13 +65,14 @@ export function Practice({ kind = 'iphone', quiz = false, onDone, onOutcome }: P
         return clips[key][1] / index.rate
       }
       const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000))
-      const s = sample(kind !== 'mac')
+      const s = sample(kind !== 'mac', check)
       code.current = s.code
-      let good = true
-      for (const p of [0, 1]) {
-        setPart((p + 1) as 1 | 2)
-        setText(p ? 'Now enter it a second time, with new instructions.' : 'Listen, then tap.')
-        const intro = play(p ? 'second' : 'first')
+      let missed = 0
+      for (const p of s.passes.keys()) {
+        if (p === 2) { setText(next.skip!); setCount((n) => n + 1); const said = play('skip'); setPart('between'); await wait(said + 0.5); if (!mine()) return }
+        setPart((p + 1) as Part)
+        setText(['Listen, then tap.', 'Now enter it a second time, with new instructions.', 'Once more, to check the lock.'][p])
+        const intro = play(['first', 'second', 'proof'][p])
         // Leave the finished entry on screen for a moment, as the device does.
         await wait(0.7); if (!mine()) return
         now.current = ''; setEntry('')
@@ -72,9 +81,10 @@ export function Practice({ kind = 'iphone', quiz = false, onDone, onOutcome }: P
           setText(describe(cue)); setCount((n) => n + 1); play(cue)
           await wait(paces[slow ? 'slow' : 'normal']); if (!mine()) return
         }
-        if (now.current !== s.code) good = false
+        if (now.current !== s.code) missed++
       }
-      play('done'); setOutcome(good ? 'good' : 'missed'); setPart('over'); onOutcome?.(good)
+      const good = missed === 0
+      play(check ? 'proofdone' : recovery && next[recovery] ? recovery : 'done'); setOutcome(good ? 'good' : 'missed'); setPart('over'); onOutcome?.(good, { code: s.code, slow, missed })
     } catch {
       if (mine()) { setPart('idle'); setProblem('The practice sound did not load. Check your connection and try again.') }
     }
@@ -88,8 +98,9 @@ export function Practice({ kind = 'iphone', quiz = false, onDone, onOutcome }: P
     <div className="practice">
       {label}
       <div className="stack tight" role="status">
-        <h2>{outcome === 'good' ? 'You got it both times.' : 'That one went off track.'}</h2>
-        <p>{outcome === 'good' ? 'Same four digits, twice, from two different sets of instructions. The real one works the same way.' : 'That is what practice is for. Follow each instruction as you hear it, and do not try to fix earlier ones. The slower speed can help.'}</p>
+        <h2>{outcome === 'good' ? check ? 'You got it every time.' : 'You got it both times.' : 'That one went off track.'}</h2>
+        {!check && recovery && next[recovery] && <p>{next[recovery]}</p>}
+        <p>{outcome === 'good' ? `Same four digits, ${check ? 'three times' : 'twice'}, from different instructions each time. The real one works the same way.` : 'That is what practice is for. Follow each instruction as you hear it, and do not try to fix earlier ones. The slower speed can help.'}</p>
       </div>
       {quiz && (told ? <div className="stack tight" role="status">
         <p><b>{told === code.current ? 'You remembered it.' : 'Not quite.'} The code was <span className="nums">{code.current}</span>.</b></p>
@@ -108,8 +119,8 @@ export function Practice({ kind = 'iphone', quiz = false, onDone, onOutcome }: P
   return (
     <div className="practice">
       {label}
-      {live ? <>
-        <p className="small" style={{ textAlign: 'center' }}>{part === 1 ? 'First entry' : 'Second entry'}</p>
+      {live || part === 'between' ? <>
+        <p className="small" style={{ textAlign: 'center' }}>{part === 'between' ? 'Between entries' : ['First entry', 'Second entry', 'Checking the lock'][(part as Part) - 1]}</p>
         <p className="cue" data-n={count}>{text}</p>
       </> : <>{pace}<button className="btn" style={{ justifySelf: 'center' }} disabled={part === 'loading'} onClick={start}>{part === 'loading' ? 'Loading sound…' : 'Start practice'}</button></>}
       {problem && <p className="note bad" role="alert">{problem}</p>}

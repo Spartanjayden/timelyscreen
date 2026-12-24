@@ -12,18 +12,19 @@ export const password = 'correct horse battery'
 const index = JSON.parse(readFileSync('voice/clips.json', 'utf8')) as { rate: number; clips: Record<string, [number, number]> }
 const voice = readFileSync('voice/clips.pcm')
 const clip = (k: string) => voice.subarray(index.clips[k][0] * 2, (index.clips[k][0] + index.clips[k][1]) * 2)
-const cues = Object.keys(index.clips).filter((k) => k === 'x' || k.length > 1 && /^[dml][0-9A-Z]/.test(k))
+const cues = Object.keys(index.clips).filter((k) => k === 'x' || k.length > 1 && /^[dmln][0-9A-Z]/.test(k))
 
 /** Listens to the recording the browser received and types it into a model of Apple's keypad. */
-export function listen(wav: Buffer, head: Record<string, string>, slow = false) {
+export function listen(wav: Buffer, head: Record<string, string>, slow = false, check = false) {
   const pcm = wav.subarray(44), gap = paces[slow ? 'slow' : 'normal']
   const seconds = (k: string) => index.clips[k][1] / index.rate
-  const hear = (from: number) => Array.from({ length: 10 }, (_, i) => {
+  const hear = (from: number) => Array.from({ length: 12 }, (_, i) => {
     const at = Math.round((from + i * gap) * index.rate) * 2
     const found = cues.filter((k) => { const c = clip(k); return [-2, 0, 2].some((o) => pcm.subarray(at + o, at + o + c.length).equals(c)) })
     if (found.length !== 1) throw new Error(`Heard ${found.length} instructions at ${at}`)
     return found[0]
   })
+  if (check) return { code: keypad(hear(+head['x-lead'] + seconds('proof') + 0.6)), again: '', first: [] as string[], second: [] as string[] }
   const first = hear(+head['x-lead'] + seconds('first') + 0.6), second = hear(+head['x-second-at'] + seconds('second') + 0.6)
   return { code: keypad(first), again: keypad(second), first, second }
 }
@@ -71,7 +72,7 @@ export async function choose(page: Page, { days = '1 day', partner = false } = {
   await next.click()
   await page.getByRole('button', { name: days, exact: true }).click()
   await next.click()
-  if (partner) await page.getByText('Someone I trust').click()
+  await page.getByRole('radio', { name: partner ? 'Accountability' : 'Standard' }).check()
   await next.click()
   await page.getByRole('checkbox', { name: /This is my own device/ }).check()
   await page.getByRole('button', { name: 'Start setting up' }).click()
@@ -94,10 +95,12 @@ export async function walkGuide(page: Page) {
   return seen
 }
 /** Follows the practice voice from its caption, one key per instruction. */
-export async function practise(page: Page, wrong = false) {
+export async function practise(page: Page, ending: false | true | string = false) {
+  const wrong = ending === true
   await page.getByRole('button', { name: /^(Start practice|Practice again)$/ }).click()
-  const over = page.getByRole('heading', { name: wrong ? 'That one went off track.' : 'You got it both times.' })
+  const over = page.getByRole('heading', { name: ending === true ? 'That one went off track.' : ending || /^You got it/ })
   const key = (t: string) => {
+    if (t.startsWith('Don’t tap')) return null
     if (t.includes('delete')) return 'Backspace'
     let m = t.match(/^Tap (\d)\./); if (m) return m[1]
     m = t.match(/with ([A-Z]),/); if (m) return String(['ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'].findIndex((k) => k.includes(m![1])) + 2)
@@ -105,7 +108,7 @@ export async function practise(page: Page, wrong = false) {
     return null
   }
   let last = ''
-  const end = Date.now() + 150_000
+  const end = Date.now() + 240_000
   while (Date.now() < end && !(await over.isVisible())) {
     const now = await page.evaluate(() => { const c = document.querySelector('.cue'); return c ? c.textContent + '|' + c.getAttribute('data-n') : '' })
     const text = now.split('|')[0]

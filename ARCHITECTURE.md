@@ -14,7 +14,7 @@ Stripe ── signed webhook ─────────▶ pass-through ──�
 
 ## The passcode
 1. `issue` draws a code from `gen_random_bytes` with rejection sampling, stores it in Vault, and returns two different instruction sequences. It works once per attempt.
-2. Each sequence is ten instructions: four real digits, three decoys and three deletions, spoken as digits, sums or keypad letters. The entry never reaches four digits before the last instruction, because Apple submits on the fourth.
+2. Each sequence is twelve instructions: four real digits, three decoys, three deletions and two sums that are not tapped. One of those sums always separates the last two digits, which were back to back in every earlier recording. A digit never gets the same kind of clue in two sequences running, where there is a choice. The entry never reaches four digits before the last instruction, because Apple submits on the fourth.
 3. The web server joins recorded clips into one WAV, with the countdown, and sends only sound. No speech service is involved. Neither code nor instructions are logged.
 4. The browser plays it from memory, then discards it.
 
@@ -37,7 +37,10 @@ Stripe ── signed webhook ─────────▶ pass-through ──�
 Codes are deleted seven days after completion, on the next visit, or when the device is restarted or removed.
 
 ## Recovery
-- **Split password** (`lib/split.ts`, switched off by `settings.solo_lock`). The browser makes a password for a second Apple Account and splits it. We store one half, encrypted. The password and the other half are never sent. The database refuses the feature while the switch is off.
+- **Three modes**, stored in `devices.recovery`: `own` (Standard), `partner` (Accountability), `skip` (Strict).
+- **Strict** is refused by `ts_private.api` unless `settings.strict` is on, the device type and version are in `settings.strict_versions`, email works and there is an operator. It needs app installs and account changes blocked, and seven days at most until one full Strict run is finished. `activate` needs `proof` and `proved` (the voice opened the lock once more) and a sealed file downloaded since the last proof. Whether the lock really opened, and what was tapped at Apple's screen, is the customer's word: we cannot see the device.
+- **Ways out**, in `devices.rules`. 1 is the single 24 hour request, kept for commitments agreed under it. 2 is `setup_wrong` (first hour), `change_mind` (72 hours, open for 12, then 72 hours before the next) and `emergency` (a person decides, opens by itself after 24 hours once per commitment).
+- **Split password** (`lib/split.ts`). No longer offered. What was stored can still be read back. The browser makes a password for a second Apple Account and splits it. We store one half, encrypted. The password and the other half are never sent. The database refuses the feature while the switch is off.
 - **Sealed copy** (`lib/seal.ts`). When a code is made, the web server encrypts it for a future round of drand, a public randomness service, 14 days past the planned end. Nobody can open it sooner. It is dropped if the commitment starts too late or is extended.
 - **Emergency request.** The database holds the wait, not the app. An operator can shorten it only after the owner has confirmed, with a written reason, and never sees the code.
 
@@ -69,7 +72,7 @@ Done by reading the code and querying the local database. Not an outside audit.
 Preview builds never fall back to the live database (`accountsOff` in `lib/supabase.ts`). Without a test project of their own, they show the public pages and refuse accounts.
 
 ## Migrations
-`20261223194705_single_use_voice_and_renewals.sql` recreates what production had before the rebuild. `20261224001130_commitment_engine.sql` builds the new engine and carries earlier commitments over with the same id, code and dates. `20261224070624_support_history_recovery.sql` only adds, so the version released before it keeps working. `tests/db/migration.test.ts` replays that upgrade.
+`20261223194705_single_use_voice_and_renewals.sql` recreates what production had before the rebuild. `20261224001130_commitment_engine.sql` builds the new engine and carries earlier commitments over with the same id, code and dates. `20261224150000_strict_commitment.sql` also only adds, and is **not yet in production**. `20261224070624_support_history_recovery.sql` only adds, so the version released before it keeps working. `tests/db/migration.test.ts` replays that upgrade.
 
 ## Known trade-offs
 - All sign-ins reach Supabase from Vercel's addresses, so its per-address limits are shared between customers. Raise them as traffic grows, and add a captcha if abuse appears.

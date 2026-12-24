@@ -137,7 +137,7 @@ export async function operate(_: FormState, form: FormData): Promise<FormState> 
 
 // -------------------------------------------------------------- devices
 
-const deviceOps = ['version', 'practiced', 'share', 'emergency', 'emergency_confirm', 'emergency_cancel', 'rename', 'configure', 'progress', 'ready', 'played', 'interrupted', 'resolve', 'activate', 'extend', 'complete', 'restart', 'remove'] as const
+const deviceOps = ['version', 'practiced', 'proved', 'setup_wrong', 'change_mind', 'emergency', 'emergency_confirm', 'emergency_cancel', 'rename', 'configure', 'progress', 'ready', 'played', 'interrupted', 'resolve', 'activate', 'extend', 'complete', 'restart', 'remove'] as const
 export async function deviceAction(op: (typeof deviceOps)[number], id: string, args: object = {}): Promise<Result<Device>> {
   if (!deviceOps.includes(op)) return { ok: false, code: 'invalid', message: 'Unknown action.' }
   const r = await api<Device>(op, { ...args, id })

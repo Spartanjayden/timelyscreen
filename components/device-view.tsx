@@ -1,32 +1,32 @@
 'use client'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { revealCode } from '@/lib/actions'
 import { dayCount } from '@/lib/format'
 import { nextMilestone } from '@/lib/history'
-import { passcodePath } from '@/lib/guide'
+import { checkPath, passcodePath } from '@/lib/guide'
 import { kindName, osName, type Account, type Code as Codes, type Device } from '@/lib/types'
 import { Calendar } from './calendar'
 import { Choices, DayPicker, forgetSites } from './choices'
 import { listOf, recoveries } from './describe'
 import { Emergency } from './emergency'
 import { GuideRunner } from './guide-runner'
-import { forgetPassword, JoinPassword, SplitPassword } from './split-password'
+import { JoinPassword } from './split-password'
 import { PasscodeSetup } from './passcode'
 import { Crumbs, DeviceScreen, Problem, Track } from './ui'
 import { useOp } from './use-op'
 import { Remaining, When } from './when'
 
-type Props = { device: Device; account: Account; now: string; practiced?: boolean; soloLock?: boolean; mail?: boolean }
+type Props = { device: Device; account: Account; now: string; practiced?: boolean; strict?: string[]; strictFirst?: boolean; mail?: boolean }
 type Ops = ReturnType<typeof useOp>
 
-export function DeviceView({ device, account, now, practiced = false, soloLock, mail }: Props) {
+export function DeviceView({ device, account, now, practiced = false, strict, strictFirst, mail }: Props) {
   const ops = useOp(device.id)
   const [live, setLive] = useState(false)
   const [edit, setEdit] = useState(false)
   const s = device.status
   // While instructions play, nothing may replace this screen.
   if (live || s === 'ready_for_passcode' && !edit) return <><PasscodeSetup device={device} ops={ops} onLive={setLive} practiced={practiced} />{!live && <div className="narrow" style={{ marginTop: 28 }}><button className="link" onClick={() => setEdit(true)}>Go back to my choices</button></div>}</>
-  if (s === 'draft' || edit) return account.entitled ? <Choices device={device} maxDays={account.maxDays} soloLock={soloLock} onDone={() => setEdit(false)} /> : <NoPlan />
+  if (s === 'draft' || edit) return account.entitled ? <Choices device={device} maxDays={account.maxDays} strict={strict} strictFirst={strictFirst} onDone={() => setEdit(false)} /> : <NoPlan />
   if (s === 'configuring') return <GuideRunner device={device} onEdit={() => setEdit(true)} />
   return (
     <div className="narrow stack">
@@ -73,34 +73,69 @@ function Recover({ device, ops: { op, busy, error } }: { device: Device; ops: Op
   </>
 }
 
-function Confirm({ device, ops: { op, busy, error } }: { device: Device; ops: Ops }) {
-  const name = kindName[device.kind], r = device.restrictions
+function Confirm({ device, ops: { op, busy, error, ...rest } }: { device: Device; ops: Ops }) {
+  const name = kindName[device.kind], r = device.restrictions, strict = device.recovery === 'skip'
   const root = passcodePath(device).slice(0, -1)
   const checks = [
     device.recovery === 'partner'
       ? ['Passcode recovery is set by someone I trust', `When your ${name} asks for an Apple Account, hand it over. They type their own account and password, and you look away. Do not skip this.`]
-      : device.recovery === 'solo'
-      ? ['Passcode recovery is set with my second Apple Account', `When your ${name} asks for an Apple Account, use the second one you made, with the password below. Do not skip this.`]
+      : strict
+      ? ['I tapped Cancel, then Skip, when it asked for an Apple Account', `Don’t type an Apple Account there. Your ${name} warns you about this, and that’s expected. You stay signed in to iCloud as usual.`]
       : ['Passcode recovery is set with my Apple Account', `When your ${name} asks for an Apple Account, sign in with your own. This is your way back in if anything ever goes wrong. Do not skip it.`],
     [`My ${name} now asks for a passcode`, `Leave Screen Time, go back in and try to change a restriction. A keypad should appear. Press Cancel.`],
+    ...(strict ? [[`I’m still signed in on this ${name}`, 'Your name is at the top of Settings, and Find My is still on.']] : []),
     ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Open ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}, and check that the switch is on. If it is off, choose “Something is not right” below.`]] : []),
   ]
   const [on, setOn] = useState<number[]>([])
+  const [checking, setChecking] = useState<'play' | 'ask' | null>(null)
+  const [sure, setSure] = useState(false)
   async function start() {
     const x = await op('activate', { confirmed: true })
-    if (x?.ok) { forgetSites(device.id); forgetPassword(device.id); window.scrollTo({ top: 0, behavior: 'instant' }) }
+    if (x?.ok) { forgetSites(device.id); window.scrollTo({ top: 0, behavior: 'instant' }) }
   }
+  if (checking === 'play') return <PasscodeSetup check device={device} ops={{ op, busy, error, ...rest }} onLive={() => {}} onHeard={() => { setChecking('ask'); rest.router.refresh() }} practiced />
+  const wrong = <button className="link" disabled={busy} onClick={() => op('interrupted')}>Something is not right</button>
+  if (checking === 'ask') return <>
+    <Track at={3} />
+    <h1>Did the page open?</h1>
+    <p>If the keypad closed and you saw {checkPath(device.kind).at(-1)}, we hold the right passcode.</p>
+    <Problem>{error}</Problem>
+    <div className="actions"><button className="btn" disabled={busy} onClick={async () => { if ((await op('proved'))?.ok) setChecking(null) }}>Yes, it opened</button><button className="btn alt" onClick={() => setChecking('play')}>I lost my place</button></div>
+    <details><summary>It said the passcode was wrong</summary><div className="stack tight"><p>Try once more, in case of a missed tap. If it’s refused again, stop here. We will show you the passcode, so you can take it off and start over. No commitment has started.</p><div>{wrong}</div></div></details>
+  </>
+  const ready = on.length === checks.length && (!strict || !!device.provedAt && !!device.spareSaved && sure)
   return <>
     <Track at={3} />
     <h1>Last checks on your {name}</h1>
     <p>Nothing has started yet. Tick each one as you finish it.</p>
-    {device.recovery === 'solo' && <SplitPassword id={device.id} saved={device.hasShare} />}
     <div className="options">{checks.map(([t, d], i) => <label className="option" key={t}><input type="checkbox" checked={on.includes(i)} onChange={(e) => setOn(e.target.checked ? [...on, i] : on.filter((x) => x !== i))} /><span><b>{t}</b><small>{d}</small></span></label>)}</div>
-    <p className="note">Your {dayCount(device.days ?? 0)} begin when you press start. After that, we will not show the passcode until they are over.</p>
+    {strict && <>
+      <section className="stack tight"><h2>Check the lock</h2>
+        <p>The voice guides you once more, this time to open what you locked. It’s the only way to be sure that the passcode we hold is the one on your {name}. Without it, a mistake could mean erasing your {name}.</p>
+        {device.provedAt ? <p role="status"><b>Checked. The lock opened.</b></p> : <div><button className="btn alt" disabled={on.length < checks.length} onClick={() => setChecking('play')}>Check the lock</button></div>}
+      </section>
+      {device.provedAt && <section className="stack tight"><h2>Save your spare</h2>
+        <p>In Strict, we hold the only copy of your passcode. This sealed file holds it too, in case we ever disappear. {device.sealedUntil ? <>Nobody can open it before <b><When at={device.sealedUntil} day /></b>, including us.</> : ''} Keep it somewhere other than this {name}.</p>
+        {device.sealedUntil ? <SaveSpare device={device} done={() => rest.router.refresh()} /> : <div className="stack tight"><p className="note warn">We could not make the file. Check the lock again to make a new one.</p><div><button className="btn alt" onClick={() => setChecking('play')}>Check the lock again</button></div></div>}
+      </section>}
+      {device.spareSaved && <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>I understand that nobody can reset this passcode for me. If I change my mind, I wait three days. If the passcode is ever lost, the way back is to erase this {name}.</span></label>}
+    </>}
+    <p className="note">Your {dayCount(device.days ?? 0)} begin when you press start. After that, {device.rules === 2 ? 'you have an hour to undo a setup mistake. Then we won’t show the passcode early unless you wait for it.' : 'we will not show the passcode until they are over.'}</p>
     <Problem>{error}</Problem>
-    <div className="actions"><button className="btn" disabled={on.length < checks.length || busy} onClick={start}>{busy ? 'Starting…' : `Start my ${dayCount(device.days ?? 0)}`}</button><button className="link" disabled={busy} onClick={() => op('interrupted')}>Something is not right</button></div>
+    <div className="actions"><button className="btn" disabled={!ready || busy} onClick={start}>{busy ? 'Starting…' : `Start my ${dayCount(device.days ?? 0)}`}</button>{wrong}</div>
     <details><summary>My {name} said the passcodes did not match</summary><p>That means that no passcode was set. Cancel the keypad, choose “Something is not right” above, and we will start again with a new code.</p></details>
   </>
+}
+
+function SaveSpare({ device, done }: { device: Device; done: () => void }) {
+  // The server notes the download. Look again shortly after, so that the page never claims it first.
+  const [asked, setAsked] = useState(false)
+  useEffect(() => {
+    if (!asked || device.spareSaved) return
+    const t = setInterval(done, 1500), stop = setTimeout(() => clearInterval(t), 20000)
+    return () => { clearInterval(t); clearTimeout(stop) }
+  }, [asked, device.spareSaved, done])
+  return <div className="actions"><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download onClick={() => setAsked(true)}>{device.spareSaved ? 'Download it again' : 'Download the sealed file'}</a>{device.spareSaved && <span role="status"><b>Downloaded.</b> Check that you can find it.</span>}</div>
 }
 
 const day = 864e5
@@ -122,7 +157,7 @@ function Locked({ device, now, ops, mail }: { device: Device; now: string; ops: 
       <dt>Started</dt><dd><When at={device.startedAt!} /></dd>
       {next && <><dt>Next milestone</dt><dd>{dayCount(next.days)}, on <When at={next.at} day /></dd></>}
       {listOf(device.restrictions) && <><dt>You chose to restrict</dt><dd>{listOf(device.restrictions)}</dd></>}
-      <dt>Reset by</dt><dd>{recoveries[device.recovery ?? 'own'].short}<br /><span className="soft">{recoveries[device.recovery ?? 'own'].strength}</span></dd>
+      <dt>Mode</dt><dd>{recoveries[device.recovery ?? 'own'].name}<br /><span className="soft">{recoveries[device.recovery ?? 'own'].strength}</span></dd>
     </dl>
     <p className="soft small">This is what you told us you set up. We cannot see your {name}, so check now and then that your limits still work.</p>
     <div>
@@ -140,7 +175,7 @@ function Ended({ device, account, ops: { op, run, busy, error, router } }: { dev
   if (extend) return <>
     <h1>How much longer?</h1>
     <DayPicker days={days} max={account.maxDays} onChange={setDays} verb="extend" />
-    <p>Your passcode stays the same, so there is nothing to change on your {kindName[device.kind]}. The new time starts now.</p>
+    <p>Your passcode stays the same, so there is nothing to change on your {kindName[device.kind]}. The new time starts now.{device.sealedUntil && <> If you saved the sealed file, it still opens on <When at={device.sealedUntil} day />.</>}</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={busy} onClick={() => op('extend', { days })}>{busy ? 'Saving…' : `Extend by ${dayCount(days)}`}</button><button className="link" onClick={() => setExtend(false)}>Back</button></div>
   </>

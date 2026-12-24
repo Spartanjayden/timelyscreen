@@ -3,12 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { questions, recommend, saveDraft, type Answers, type Plan } from '@/lib/assess'
 import { kindName, type Kind } from '@/lib/types'
-import { DayPicker, Limits, problemWith } from './choices'
-import { recoveries } from './describe'
+import { DayPicker, Limits, Modes, problemWith } from './choices'
 import { Problem } from './ui'
 
 /** Nine optional questions. Answers live in this component and are gone when it closes. */
-export function Assessment({ then }: { then: string }) {
+export function Assessment({ then, strict }: { then: string; strict: string[] }) {
   const router = useRouter()
   const [at, setAt] = useState(-1)
   const [a, setA] = useState<Answers>({})
@@ -18,7 +17,7 @@ export function Assessment({ then }: { then: string }) {
   useEffect(() => { if (at >= 0) { window.scrollTo({ top: 0, behavior: 'instant' }); title.current?.focus() } }, [at])
   const q = questions[at]
   function go(n: number, answers = a) {
-    if (n === questions.length) setPlan(recommend(answers))
+    if (n === questions.length) setPlan(recommend(answers, strict))
     setAt(n)
   }
   if (at < 0) return <div className="narrow stack">
@@ -41,10 +40,12 @@ export function Assessment({ then }: { then: string }) {
     </div>
   }
   if (!plan) return null
+  const open = strict.some((s) => s.startsWith(plan.kind + ':'))
   const set = (p: Partial<Plan>) => { setError(''); setPlan({ ...plan, ...p }) }
   function keep() {
     const p = problemWith(plan!.restrictions)
     if (p) return setError(p)
+    if (!plan!.recovery || plan!.recovery === 'skip' && !open) return setError('Choose how hard it should be to undo.')
     const { kind, restrictions, days, recovery, sites } = plan!
     if (!saveDraft({ kind, restrictions, days, recovery, sites: restrictions.sites ? sites : [] })) return setError('This browser is not letting us keep your setup, so note it down before you carry on. You can choose it all again after you sign up.')
     router.push(then)
@@ -56,7 +57,9 @@ export function Assessment({ then }: { then: string }) {
         <fieldset><legend>Start with</legend><div className="segment">{(['iphone', 'ipad', 'mac'] as Kind[]).map((k) => <label key={k}><input type="radio" name="kind" checked={plan.kind === k} onChange={() => set({ kind: k })} />{kindName[k]}</label>)}</div></fieldset>
         <Limits r={plan.restrictions} name={kindName[plan.kind]} onChange={(restrictions) => set({ restrictions })} sites={<p className="small">{plan.sites.length ? <>Starting with <b>{plan.sites.join(', ')}</b>. </> : null}You can add more during setup.</p>} />
         <div className="stack tight"><h2>For how long?</h2><DayPicker days={plan.days} max={365} onChange={(days) => set({ days })} />{plan.days > 30 && <p className="small soft">The monthly plan covers 30 days at a time. Longer plans cover more.</p>}</div>
-        <div className="stack tight"><h2>Who can reset the code?</h2><div className="options" role="radiogroup" aria-label="Recovery">{(['partner', 'own'] as const).map((k) => <label className="option" key={k}><input type="radio" name="recovery" checked={plan.recovery === k} onChange={() => set({ recovery: k })} /><span><b>{recoveries[k].name}</b><em>{recoveries[k].strength}</em><small>{recoveries[k].note}</small></span></label>)}</div></div>
+        <div className="stack tight"><h2>How hard should it be to undo?</h2>
+          {plan.strictClosed && !plan.recovery && <p className="note"><b>You asked for properly hard, on your own. We can’t offer that yet.</b> The two below are what we have today, so pick with that in mind. If only the hard one will do, wait for it before you pay.</p>}
+          <Modes value={plan.recovery} strict={open} device={kindName[plan.kind]} onChange={(recovery) => set({ recovery })} /></div>
       </div>
       <aside className="stack">
         <h2>Why we suggested this</h2>

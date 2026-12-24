@@ -2,9 +2,10 @@
 export const faq: { q: string; a: string; link?: [string, string] }[] = [
   { q: 'Can I just uninstall it?', a: 'There is nothing to uninstall. The limits are Apple’s own, on your device, and they ask for a code you don’t have.' },
   { q: 'Could I remember the code?', a: 'Possibly. It is built to be hard to follow, not impossible to remember. You can also write it down as you hear it. That part is on you.' },
-  { q: 'Can I reset it through Apple?', a: 'That depends on the recovery you choose. With your own Apple Account you can reset the code yourself. With someone you trust, you have to ask them. We show you how strong each one is before you pick.', link: ['/guides/recovery', 'Compare the recovery options'] },
-  { q: 'Can I do it without telling anyone?', a: 'Yes. But on your own, your Apple Account can undo the code, so the lock slows you down rather than stops you. Involving one person makes it much firmer.' },
-  { q: 'What if there’s an emergency?', a: 'Phone calls always work, and so does every app you choose to allow. If you need a setting changed, you can ask us for an emergency release. There is a 24 hour wait, so it can’t be used on impulse.' },
+  { q: 'Can I reset it through Apple?', a: 'That depends on the mode. In Standard, yes, with your own Apple Account. In Accountability, you have to ask the person you chose. We show you how each one can be undone before you pick.', link: ['/guides/recovery', 'Compare the modes'] },
+  { q: 'Can I do it without telling anyone?', a: 'Yes. But in Standard, your own Apple Account can undo the code, so it slows you down rather than stops you. Strict is made for doing this alone. We only offer it on versions where we’ve tested that it holds, and we tell you before you pay.', link: ['/guides/recovery', 'See how each mode can be undone'] },
+  { q: 'What if there’s an emergency?', a: 'Phone calls always work, and so does every app you choose to allow. If something is wrong, tell us and a person looks at it. If nobody has answered after 24 hours, your first request opens by itself.' },
+  { q: 'What if I just change my mind?', a: 'You can, but not on the spot. In the first hour you can undo a setup mistake. After that there’s a three day wait, and you can cancel it at any time.' },
   { q: 'Does it block Reddit and X?', a: 'You can block the whole site and delete the app. We can’t remove only the adult posts, and neither can Apple’s filter.' },
   { q: 'Can I block a specific site?', a: 'Yes. You add it on your device, in Apple’s settings. The list never comes to us.' },
   { q: 'Can it stop me installing apps?', a: 'Yes, with Apple’s own setting. Install what you need first, because you won’t be able to until your date.' },

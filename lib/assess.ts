@@ -14,11 +14,12 @@ export const questions: Question[] = [
   { key: 'person', ask: 'Is there someone who could help you set it up?', note: 'They type their Apple Account into your phone once. You decide what to tell them.', options: [['yes', 'Yes, someone I trust'], ['no', 'I’d rather keep it to myself'], ['?', 'Maybe']] },
   { key: 'firm', ask: 'If you want out early, what should happen?', options: [['firm', 'Make it properly hard'], ['easy', 'Slow me down, but let me back in on my own']] },
 ]
-export type Draft = { kind: Kind; restrictions: Restrictions; days: number; recovery: Recovery; sites: string[] }
-export type Plan = Draft & { reasons: { title: string; why: string }[]; notes: string[] }
+export type Draft = { kind: Kind; restrictions: Restrictions; days: number; recovery: Recovery | null; sites: string[] }
+/** `strictClosed`: they asked for Strict and cannot have it, so they have to choose for themselves. */
+export type Plan = Draft & { strictClosed?: boolean; reasons: { title: string; why: string }[]; notes: string[] }
 
 /** Turns answers into an editable setup, with the reason for each part in the person's own terms. */
-export function recommend(a: Answers): Plan {
+export function recommend(a: Answers, strict: string[] = []): Plan {
   const has = (k: 'devices' | 'times' | 'sites' | 'tried' | 'failed', v: string) => a[k]?.includes(v) ?? false
   const reasons: Plan['reasons'] = [], notes: string[] = [], r: Restrictions = {}, sites: string[] = []
   const add = (title: string, why: string) => reasons.push({ title, why })
@@ -38,13 +39,19 @@ export function recommend(a: Answers): Plan {
   if (r.account) add('Account changes blocked', 'You’ve talked your way past a code before. This closes a side door.')
   const days = a.length && a.length !== '?' ? +a.length : 7
   add(days === 1 ? 'One day' : `${days} days`, a.length && a.length !== '?' ? 'Your choice. You can extend when it ends.' : 'Long enough to feel it, short enough to start today.')
-  const recovery: Recovery = a.person === 'yes' ? 'partner' : 'own'
-  add(recovery === 'partner' ? 'Recovery with someone you trust' : 'Recovery with your own Apple Account', recovery === 'partner' ? 'The firmest option. A reset means asking them.' : a.firm === 'firm' ? 'You wanted this properly hard, and on your own it can’t be: your Apple Account can reset the code. One other person changes that.' : 'You can always get back in alone. That also makes it the easiest to undo.')
   const mine = (['iphone', 'ipad', 'mac'] as const).filter((k) => has('devices', k))
+  const kind = mine[0] ?? 'iphone'
+  // Never the easy one for somebody who asked for the hard one.
+  const wanted: Recovery | null = a.person === 'yes' ? 'partner' : a.firm === 'firm' ? 'skip' : a.firm === 'easy' ? 'own' : null
+  const strictClosed = wanted === 'skip' && !strict.some((s) => s.startsWith(kind + ':'))
+  const recovery = strictClosed ? null : wanted
+  if (recovery === 'partner') add('Accountability', 'You have someone who can help. A reset means asking them.')
+  if (recovery === 'own') add('Standard', 'You wanted to be able to get back in on your own. That also makes it the easiest to undo.')
+  if (recovery === 'skip') { r.account = true; add('Strict', 'You wanted this properly hard, and on your own. Nobody but us holds a way back, and we make you wait.') }
   if (mine.length > 1) notes.push('Start with one device, then add the others. The one you leave open becomes the way around.')
   if (has('devices', 'other')) notes.push('We can’t lock Windows or Android. Filtering your home Wi-Fi covers part of that gap.')
   if (has('sites', 'chat')) notes.push('Chat apps can’t be filtered from inside. Delete them, or put them in the daily limit.')
-  return { kind: mine[0] ?? 'iphone', restrictions: r, days, recovery, sites, reasons, notes }
+  return { kind, restrictions: r, days, recovery, strictClosed, sites, reasons, notes }
 }
 
 const key = 'detoxxx.plan'
@@ -54,6 +61,6 @@ export const clearDraft = () => { try { localStorage.removeItem(key) } catch {} 
 export function loadDraft(): Draft | null {
   try {
     const d = JSON.parse(localStorage.getItem(key) ?? 'null')
-    return d && typeof d.days === 'number' && d.restrictions && ['own', 'partner'].includes(d.recovery) && Array.isArray(d.sites) ? d : null
+    return d && typeof d.days === 'number' && d.restrictions && [null, 'own', 'partner', 'skip'].includes(d.recovery) && Array.isArray(d.sites) ? d : null
   } catch { return null }
 }

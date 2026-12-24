@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { make } from '../../lib/split'
 import { addDevice, choose, db, endNow, hearPasscode, member, passPractice, practise, signIn, startCommitment, walkGuide } from './helpers'
 
 // One regression test for each problem found in the audit, seen as the customer would.
@@ -158,7 +159,13 @@ test('the built setup survives sign-up, and nothing else is kept', async ({ page
     await page.getByRole('button', { name: 'Continue' }).click()
   }
   await expect(page.getByRole('heading', { name: 'Here’s your setup.' })).toBeVisible()
-  await expect(page.getByText('on your own it can’t be')).toBeVisible()
+  // Asked for the hard one, alone, while it is closed: told so, given nothing, and has to choose.
+  await expect(page.getByText('You asked for properly hard, on your own. We can’t offer that yet.')).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Strict' })).toBeDisabled()
+  await expect(page.locator('input[name=recovery]:checked')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Use this setup' }).click()
+  await expect(page.getByText('Choose how hard it should be to undo.')).toBeVisible()
+  await page.getByRole('radio', { name: 'Standard' }).check()
   await page.getByRole('button', { name: 'Use this setup' }).click()
   await expect(page).toHaveURL('/signup')
   const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }))
@@ -173,21 +180,23 @@ test('the built setup survives sign-up, and nothing else is kept', async ({ page
   await choose(page, { days: '7 days' }); await expect(page.getByText(/part 1 of/)).toBeVisible()
   expect(await page.evaluate(() => localStorage.getItem('detoxxx.plan'))).toBeNull()
 })
-test('an emergency request waits a day, can be cancelled, and then opens the code', async ({ page }) => {
+test('an emergency request waits a day, can be cancelled, needs a person the second time, and then opens the code', async ({ page }) => {
   await member(page)
   const id = await addDevice(page, 'My iPhone'); await choose(page, { days: '30 days' }); await walkGuide(page)
   const heard = await hearPasscode(page); await startCommitment(page)
-  const ask = async () => {
-    await page.getByText('I need to get in before my date').click()
+  const ask = async (review = false) => {
+    await page.getByText('Something is wrong').click()
     await page.getByText('Health or care').click()
+    await expect(page.getByRole('button', { name: 'Ask for an emergency release' })).toBeDisabled()
+    await page.getByLabel(/What has happened/).fill('I need another app for my care')
     await page.getByRole('button', { name: 'Ask for an emergency release' }).click()
-    await expect(page.getByRole('heading', { name: 'Your emergency request is waiting' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: review ? 'A person is looking at your request' : 'Your emergency request is waiting' })).toBeVisible()
   }
   await ask()
   await expect(page.getByRole('button', { name: /open my passcode/ })).toHaveCount(0)
   await page.getByRole('button', { name: 'Cancel the request' }).click()
-  await expect(page.getByText('I need to get in before my date')).toBeVisible()
-  await ask()
+  await expect(page.getByText('Something is wrong')).toBeVisible()
+  await ask(true) // The second one in a commitment needs a person.
   await db.query(`update ts_private.emergencies set release_at = now() - interval '1 minute' where device_id = $1 and cancelled_at is null`, [id])
   await page.goto('/dashboard')
   await expect(page.getByText('Your emergency request is ready.')).toBeVisible()
@@ -212,39 +221,18 @@ test('the sealed copy downloads during a commitment and holds nothing readable',
   expect(await page.evaluate((d) => fetch(`/api/devices/${d}/sealed`).then((r) => r.status), id)).toBe(404)
 })
 test.describe('split recovery password', () => {
-  test.describe.configure({ mode: 'serial' })
-  test.afterAll(() => db.query(`update ts_private.settings set value = 'off' where key = 'solo_lock'`))
-  test('nobody is offered the split password while its switch is off', async ({ page }) => {
+  test('is no longer offered', async ({ page }) => {
     await member(page); await addDevice(page, 'My iPhone')
     for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Continue' }).click()
-    await expect(page.getByText('Someone I trust')).toBeVisible(); await expect(page.getByText(/split password/)).toHaveCount(0)
+    await expect(page.getByRole('radio', { name: 'Accountability' })).toBeVisible(); await expect(page.getByText(/split password/i)).toHaveCount(0)
   })
-  test('a split password never leaves the browser whole, and comes back at the end', async ({ page }) => {
+  test('still comes back at the end for anyone who has one, without the kept half leaving the browser', async ({ page }) => {
     const sent: string[] = []
     page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')))
     await member(page)
-    const id = await addDevice(page, 'My iPhone')
-    await expect(page.getByRole('heading', { name: /What do you want/ })).toBeVisible()
-    await choose(page); await expect(page.getByText(/part 1 of/)).toBeVisible()
-    await db.query(`update ts_private.settings set value = 'on' where key = 'solo_lock'`)
-    await db.query(`update ts_private.devices set recovery = 'solo' where id = $1`, [id]); await page.reload()
-    while (!(await page.getByRole('button', { name: 'Make a password' }).count())) {
-      const t = await heading(page).textContent(); const box = page.getByRole('main').getByRole('checkbox'); if (await box.count()) await box.check()
-      await page.getByRole('button', { name: /^(Done, next|Continue)$/ }).click(); await expect(heading(page)).not.toHaveText(t!)
-    }
-    await page.getByRole('button', { name: 'Make a password' }).click()
-    const [password, mine] = [page.locator('.share').nth(0), page.locator('.share').nth(1)]
-    await expect(mine).toBeVisible()
-    const [whole, half] = [(await password.textContent())!, (await mine.textContent())!]
-    const { rows: [{ ours }] } = await db.query('select s.decrypted_secret ours from ts_private.devices d join vault.decrypted_secrets s on s.id = d.share_id where d.id = $1', [id])
-    expect(ours).toMatch(/^[A-Z2-7]{16}$/)
-    await page.getByRole('main').getByRole('checkbox').check()
-    await page.getByRole('button', { name: 'Continue to the passcode' }).click()
-    await hearPasscode(page)
-    await expect(password).toHaveText(whole)
-    await startCommitment(page)
-    expect(await page.evaluate(() => sessionStorage.length)).toBe(0)
-    await endNow(id); await page.reload()
+    const id = await addDevice(page, 'My iPhone'), { password: whole, mine: half, ours } = make()
+    await db.query(`with s as (select vault.create_secret('0407') id), h as (select vault.create_secret($2) id) update ts_private.devices set days = 7, recovery = 'solo', restrictions = '{"web":true}', secret_id = s.id, share_id = h.id, status = 'active', issued_at = now(), started_at = now() - interval '8 days', unlock_at = now() - interval '1 day' from s, h where devices.id = $1`, [id, ours])
+    await page.reload()
     await page.getByRole('button', { name: 'Get my passcode' }).click(); await page.getByRole('button', { name: 'Show the passcode' }).click()
     await page.getByText('Get the password for my second Apple Account').click()
     await page.getByLabel('Your half').fill(half)

@@ -34,7 +34,18 @@ lines = {
   "second": "Well done. Your device should ask for the passcode again. Keep going with these new instructions.",
   "done": "That's everything. Look back at this screen for the next step.",
   "x": "Tap delete, once.",
+  # Spoken straight after the last digit, so that it is not the last thing in anyone's ear.
+  "own": "Good. Your device now asks for an Apple Account. Sign in with your own. When that is finished, look back at this screen for the next step.",
+  "partner": "Good. Your device now asks for an Apple Account. Hand it to the person you trust, and look away while they sign in. Then come back to this screen.",
+  "skip": "Good. Your device now asks for an Apple Account. Don't sign in. Tap Cancel, and then tap Skip. When that is finished, look back at this screen for the next step.",
+  "openproof": "Open the setting shown on this screen now. Stop when the keypad appears.",
+  "proof": "Let's check the lock. Follow each instruction once more.",
+  "proofdone": "That's the whole passcode. If the keypad closed and the setting opened, the lock is right. Look back at this screen and tell us what happened.",
 }
+# Must match "fillers" in lib/practice.ts. "Don't tap" comes first, so nobody taps before hearing it.
+FILLERS = [(6, 2), (9, -4), (3, 4), (7, -1), (5, 4), (8, -5), (4, 2), (10, -1)]
+for i, (a, b) in enumerate(FILLERS):
+    lines[f"n{i}"] = f"Don't tap this one. What is {NUM[a]} {'plus' if b > 0 else 'minus'} {NUM[abs(b)]}?"
 for d in range(10):
     lines[f"d{d}"] = f"Tap {NUM[d]}."
     for i, s in enumerate(sums(d)):

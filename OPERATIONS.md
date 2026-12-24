@@ -37,10 +37,16 @@ insert into ts_private.operators(user_id) select id from auth.users where email 
 ```
 It shows messages and emergency requests, never codes. To remove someone, delete that row.
 
-## Emergency requests
-The customer asks on their device page and confirms by email. The code becomes available to **them** after 24 hours, for 48 hours. Phone calls always work, and so do apps they allowed.
+## Requests to open early
+Only **“Something is wrong”** reaches you. People undo a setup mistake themselves in the first hour. A change of mind is a 72 hour wait that nobody here can shorten.
 
-Shorten the wait only for a real safety or health need. Open `/operator`, choose the request and write the reason. The customer is told, and it is recorded. If they cannot confirm by email, check who they are first, then use this, which ends the commitment and shows you nothing:
+The customer writes what happened and confirms by email.
+- **The first in a commitment** opens to them after 24 hours, for 48 hours, even if nobody answers.
+- **Later ones** say “needs an answer” on `/operator`, and stay closed until you open them. Look at these every day.
+
+Open one sooner for a real need: safety, health, essential access or a fault. Choose it on `/operator` and write the reason. The customer is told, and it is recorded. In Strict there is nobody else who can help them, so answer those first.
+
+If they cannot confirm by email, check who they are first, then use this, which ends the commitment and shows you nothing:
 ```sql
 select ts_private.emergency_release('<device id>');
 ```
@@ -49,7 +55,7 @@ Never read a code out, or send one by email.
 ## Who can see codes
 | Who | What they can do | Recorded? |
 | --- | --- | --- |
-| Customer | Get their own, on the date or after an emergency request | Yes |
+| Customer | Get their own, on the date or through one of the three ways out | Yes |
 | Operator | Release one early. Cannot see it | Yes, with a reason |
 | Web server | Handles instructions once, as sound. Holds no privileged key | Yes |
 | **Owner of the Supabase project** | **Can decrypt any code in the SQL editor** | **No. Postgres does not log it** |
@@ -66,7 +72,7 @@ select at, role, action, note from ts_private.audit order by at desc limit 100;
 | --- | --- | --- |
 | Website down | Every lock. Codes are safe | Vercel status, then promote the last good deployment. Customers whose date has come cannot get their code until it is back, so tell them |
 | Database down | Every lock | Supabase status. Restore from backup if data is lost, then check a known test account |
-| Database lost, no backup | Trusted person's or own Apple Account can reset. Sealed files open 14 days after the planned end | Tell every customer at once how to reset with Apple. This is why backups come first |
+| Database lost, no backup | Trusted person's or own Apple Account can reset. **In Strict nobody can**, so those customers wait for their file or erase. Sealed files open 14 days after the planned end | Tell every customer at once how to reset with Apple. This is why backups come first |
 | Email down | Everything except sign-up and resets. Messages retry for a day | Provider status. Undelivered ones show on `/operator` |
 | Closing the service | | Tell customers, stop new commitments, and release every code before switching off |
 
@@ -87,11 +93,16 @@ select ts_private.grant_access('person@example.com', 'annual', now() + interval 
 ## Someone lost their email account
 Check them with details only they would know, such as device names, dates and payment records. Then change the address in Supabase under Authentication.
 
-## Turning on the split password
-Only after checks 1 to 3 in IPHONE_TEST.md pass:
+## Turning on Strict
+All of these first, and the owner's yes:
+1. IPHONE_TEST.md test B passed on that device type and version.
+2. Daily backups are on, and one restore has been rehearsed.
+3. Email works, and at least one operator answers every day.
 ```sql
-update ts_private.settings set value = 'on' where key = 'solo_lock';
+update ts_private.settings set value = 'iphone:27' where key = 'strict_versions'; -- only what was tested, separated by commas
+update ts_private.settings set value = 'on' where key = 'strict';
 ```
+To pause it, set `strict` to `off`. Nobody new can start, and running commitments carry on. If an iOS update breaks it, pause it, then tell the people in Strict.
 
 ## Changing the database
 Add a new migration. Never edit one that has been applied, and never run `scripts/reset-local.sh` or the baseline against production. Test with existing commitments first, as `tests/db/migration.test.ts` does.

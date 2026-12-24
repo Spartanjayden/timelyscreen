@@ -19,7 +19,7 @@ async function inspect(page: Page, name: string) {
   }
 }
 test('public pages', async ({ page }) => {
-  for (const p of ['/', '/start', '/pricing', '/login', '/signup', '/signup?sent=a@example.test', '/forgot', '/reset', '/demo', '/guides', '/guides/limits', '/guides/first-days', '/guides/more-help', '/support', '/terms', '/privacy', '/nothing-here']) {
+  for (const p of ['/', '/start', '/pricing', '/login', '/signup', '/signup?sent=a@example.test', '/forgot', '/reset', '/demo', '/voice-test', '/guides', '/guides/recovery', '/guides/limits', '/guides/first-days', '/guides/more-help', '/support', '/terms', '/privacy', '/nothing-here']) {
     await page.goto(p)
     await inspect(page, 'public' + p.replace(/\W+/g, '-'))
   }
@@ -33,7 +33,7 @@ test('choosing and guided setup', async ({ page }) => {
   for (const box of [/Also block/, /Deleting apps/, /Time in certain/, /Hours of the day/, /Apple Account/]) await page.getByRole('checkbox', { name: box }).check()
   await page.getByLabel(/^Websites to block/).fill('example.com'); await page.keyboard.press('Enter')
   const next = page.getByRole('button', { name: 'Continue' })
-  for (const step of ['limits', 'days', 'recovery', 'review']) { await inspect(page, 'choose-' + step); if (step !== 'review') await next.click() }
+  for (const step of ['limits', 'days', 'recovery', 'review']) { await inspect(page, 'choose-' + step); if (step === 'recovery') await page.getByRole('radio', { name: 'Standard' }).check(); if (step !== 'review') await next.click() }
   await page.getByRole('checkbox', { name: /This is my own/ }).check()
   await page.getByRole('button', { name: 'Start setting up' }).click()
   for (let i = 1; i < 30; i++) {
@@ -61,11 +61,14 @@ test('every device state', async ({ page }) => {
   await db.query(`with s as (select vault.create_secret('0407') id) update ts_private.devices set days = 30, recovery = 'own', restrictions = '{"web":true,"install":true,"limits":45}', secret_id = s.id, issued_at = now() from s where devices.id = $1`, [id])
   for (const [name, sql] of [
     ['recovery', `status = 'recovery_required'`], ['confirm', `status = 'awaiting_confirmation'`],
+    ['strict-check', `recovery = 'skip', rules = 2, proofs = 1`], ['strict-spare', `proved_at = now(), sealed = repeat('x', 200), sealed_until = now() + interval '44 days', sealed_saved_at = now()`],
+    ['strict-first-hour', `status = 'active', started_at = now(), unlock_at = now() + interval '30 days'`],
     ['active', `status = 'active', started_at = now() - interval '11 days 3 hours', unlock_at = now() + interval '18 days 21 hours'`],
-    ['expired', `unlock_at = now() - interval '1 minute'`], ['revealed', `status = 'revealed'`], ['completed', `status = 'completed', purge_after = now() + interval '7 days'`],
+    ['expired', `rules = 1, unlock_at = now() - interval '1 minute'`], ['revealed', `status = 'revealed'`], ['completed', `status = 'completed', purge_after = now() + interval '7 days'`],
   ]) {
     await put(sql); await page.goto('/devices/' + id)
     if (name === 'revealed') await page.getByRole('button', { name: 'Show the passcode' }).click()
+    if (name === 'strict-first-hour') for (const t of ['I set something up wrong', 'I’ve changed my mind', 'Something is wrong']) await page.getByText(t).click()
     await inspect(page, 'state-' + name)
     if (name === 'active' || name === 'expired') { await page.goto('/dashboard'); await inspect(page, 'app-dashboard-' + name) }
   }
@@ -82,6 +85,7 @@ test('requests, payment trouble, support and the split password', async ({ page 
   await db.query(`insert into ts_private.emergencies(device_id, owner_id, reason, token_hash) values ($1, $2, 'health', 'x')`, [id, uid])
   await see('/devices/' + id, 'emergency-confirm'); await see(`/devices/${id}/emergency?token=abc`, 'emergency-link')
   await db.query(`update ts_private.emergencies set confirmed_at = now(), release_at = now() + interval '1 day' where device_id = $1`, [id]); await see('/devices/' + id, 'emergency-waiting')
+  await db.query(`update ts_private.emergencies set release_at = 'infinity', note = 'The bank app is blocked' where device_id = $1`, [id]); await see('/devices/' + id, 'emergency-review')
   await db.query(`insert into ts_private.operators(user_id) values ($1)`, [uid]); 
   await page.goto('/support'); await page.getByLabel('Your message').fill('Something looks different on my iPhone.'); await page.getByRole('button', { name: 'Send message' }).click(); await expect(page.getByText(/Your reference is/)).toBeVisible()
   await see('/support', 'support-ticket')

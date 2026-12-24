@@ -11,10 +11,19 @@ Updated December 24, 2026.
 | Tested on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
 | Tested on an iPhone | **No** |
 
+## Phase 3, on the branch only: a commitment that holds at 2 AM
+**Can someone alone lock this for 30 days, keep their Apple Account, and not undo it in 30 seconds? On our side, yes. On Apple's side, nobody knows yet.** If someone skips Apple's recovery step while signed in, can their own Apple Account still reset the code? Sources disagree, so IPHONE_TEST.md test B has to answer it.
+
+- **Three modes:** Standard (own Apple Account, easy to undo), Accountability (a trusted person) and Strict (recovery skipped). Each says how it can be undone, before payment.
+- **Strict is built and switched off.** Someone who asks for it is told so and chooses for themselves. They are never given Standard instead.
+- **Three ways out:** first hour for a setup mistake, 72 hours for a change of mind, and a person for a real problem. Commitments that already exist keep their old terms.
+- **Voice:** the last two digits no longer come back to back, and it carries on through Apple's recovery screen. Whether people really forget the code is untested. `/voice-test` is ready for about 12 people.
+- **Not in production:** neither the app nor `20261224150000_strict_commitment.sql`.
+
 ## Built
 Brand, homepage, setup questions, guide, practice, dashboard, support desk, emergency requests, sealed copy, and all eleven audit issues except real email delivery. FEATURE_PARITY.md has the evidence for each.
 
-Built but switched off: the split password, until IPHONE_TEST.md passes.
+The split password was built, never offered, and is now withdrawn.
 
 ## Test results, December 24, 2026
 | Suite | Result |
@@ -36,7 +45,8 @@ Three more run only with Supabase's default emails, and are skipped in each brow
 ## Only the owner can do these
 | What | Why it matters | How long |
 | --- | --- | --- |
-| **Spare iPhone test** (IPHONE_TEST.md) | Decides whether the main claim holds. If iOS 27 lets a signed-in owner reset the code with Face ID alone, the wording must change before launch | 30 minutes |
+| **Spare iPhone, test B** (IPHONE_TEST.md) | Decides whether Strict can exist | 20 minutes |
+| About 12 people for `/voice-test` | Before we say that the code is hard to remember | 13 minutes each |
 | Domain and email provider | Nobody new can join without them | An hour, plus waiting for DNS |
 | Backups: a paid Supabase plan | Losing the database would mean losing customers' codes. Needed before the first real customer | Minutes |
 | Stripe test key | Checkout has only met a stand-in | Minutes |
@@ -48,5 +58,6 @@ Three more run only with Supabase's default emails, and are skipped in each brow
 - Every Screen Time path is written from Apple's pages and has not been checked on a device.
 - “About 20 minutes” for setup is an estimate.
 - Spoken instructions are English only, and there is no visual alternative. A helper route exists.
-- The recording does not yet talk the customer through Apple's recovery screen. The page does.
+- In Strict, that the lock opened and that recovery was skipped are the customer's word. We cannot see the device.
+- Someone can lie about a problem and be out after 24 hours, once per commitment. The alternative is a real emergency that waits for us to wake up.
 - Opal and Fortify could not be viewed.

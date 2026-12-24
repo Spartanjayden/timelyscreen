@@ -37,7 +37,7 @@ const goes = [
 const versus = [
   ['What you install', 'Nothing', 'An app', 'Nothing'],
   ['Who knows the code', 'You do', 'Depends on the app', 'Held until your date'],
-  ['Undoing it at 1 AM', 'Type the code', 'Often: switch off its permission, or delete it', 'No code to type. Resetting it depends on who you chose for recovery'],
+  ['Undoing it at 1 AM', 'Type the code', 'Often: switch off its permission, or delete it', 'No code to type. How hard it is depends on the mode you choose'],
   ['Sees your browsing', 'Stays on your device', 'Depends on the app', 'No'],
   ['Can it be beaten?', 'Yes, in seconds', 'Yes', 'Yes, with effort.'],
 ]
@@ -106,7 +106,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <div className="two">
           <div><h3>What we keep</h3><p>Your email, a nickname for each device, the kinds of limits you chose, your dates, and the code, encrypted.</p></div>
           <div><h3>What we can’t see</h3><p>Your screen, your history, your list of sites. We have no access to your device at all.</p></div>
-          <div><h3>Opening a code early</h3><p>Only you can ask, through your own account. There’s a 24 hour wait, it goes on record, and the people who answer support never see a code.</p></div>
+          <div><h3>Opening a code early</h3><p>Only you can ask, through your own account. Changing your mind takes three days, a real problem goes to a person, both go on record, and the people who answer support never see a code.</p></div>
         </div>
         <p><a href="/privacy">Read the whole privacy page</a>. It’s short.</p>
       </div></section>

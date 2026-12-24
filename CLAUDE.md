@@ -8,7 +8,9 @@ Web app for adults quitting porn: it guides them through Apple's Screen Time set
 - Show, log, store in the browser or put in a URL a passcode, or the instructions that spell one. The only exits are the recording and `reveal`.
 - Weaken the lock in the app layer. Rules live in Postgres (`ts_private.api`), and the web server has no privileged key.
 - Discard a code that may be on a device, or tie returning one to billing.
-- Ask for Apple passwords, or suggest skipping Apple's recovery step.
+- Ask for Apple passwords, or suggest skipping Apple's recovery step anywhere but in Strict.
+- Turn on Strict, or add a version to it, before IPHONE_TEST.md test B has passed there and backups, email and support are in place. Never give someone Standard in its place.
+- Change the way out of a commitment that is already running (`devices.rules`).
 - Claim that we can see or change a device, that nothing gets past the lock, or that a feature works on Apple hardware before IPHONE_TEST.md says so.
 - Add invented customers, numbers, testimonials or scores. No analytics or ad scripts.
 - Add a native app. Web only.
@@ -31,7 +33,7 @@ Production deploys and migrations, spending, domains, live charges, public posts
 | --- | --- |
 | `lib/brand.ts`, `components/logo.tsx`, top of `app/globals.css` | Name, marks, colours. Red means struck out, or the one main action |
 | `lib/guide.ts` | Every Screen Time step, by device, version and choice |
-| `lib/practice.ts` | Must match `ts_private.instructions`. `tests/db/practice.test.ts` compares them |
+| `lib/practice.ts` | Must match `ts_private.script`. `tests/db/practice.test.ts` compares them |
 | `lib/assess.ts`, `components/assessment.tsx` | Setup questions. Answers must never leave the page |
 | `components/use-op.ts` | Server calls, and the queue behind “Saved” |
 | `supabase/migrations/` | All rules. The newest file replaces `ts_private.api` |

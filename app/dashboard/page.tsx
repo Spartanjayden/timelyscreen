@@ -46,8 +46,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
             <section className="device" key={d.id} aria-labelledby={'d' + d.id}>
               <div className="stack tight"><h2 id={'d' + d.id}><a href={'/devices/' + d.id}>{d.name}</a></h2>
                 <p>{running(d) ? <><b><Remaining short until={d.unlockAt!} now={now} /></b>, until <When at={d.unlockAt!} day /></> : <>{next[d.status][0]} {progress(d)}</>}</p>
-                {running(d) && <p className="soft small">{listOf(d.restrictions)}. Reset by: {recoveries[d.recovery ?? 'own'].name} ({recoveries[d.recovery ?? 'own'].strength.toLowerCase()}).{mark && <> Next milestone: {dayCount(mark.days)}, on <When at={mark.at} day />.</>}</p>}
-                {d.emergency && <p className="small"><b>{d.emergency.stage === 'open' ? 'Your emergency request is ready.' : d.emergency.stage === 'waiting' ? 'Emergency request waiting.' : 'Emergency request: check your email.'}</b></p>}
+                {running(d) && <p className="soft small">{listOf(d.restrictions)}. Mode: {recoveries[d.recovery ?? 'own'].name} ({recoveries[d.recovery ?? 'own'].strength.toLowerCase()}).{mark && <> Next milestone: {dayCount(mark.days)}, on <When at={mark.at} day />.</>}</p>}
+                {d.emergency && <p className="small"><b>{d.emergency.kind === 'mind' ? d.emergency.stage === 'open' ? 'You can open your passcode now.' : 'You asked to stop early. Waiting.' : d.emergency.stage === 'open' ? 'Your emergency request is ready.' : d.emergency.stage === 'review' ? 'A person is looking at your request.' : d.emergency.stage === 'waiting' ? 'Emergency request waiting.' : 'Emergency request: check your email.'}</b></p>}
               </div>
               <a className={'btn small' + (urgent(d) ? '' : ' alt')} href={'/devices/' + d.id}>{next[d.status][1]}<span className="sr"> {d.name}</span></a>
               {running(d) && <Calendar from={d.startedAt!} to={d.unlockAt!} now={now} />}

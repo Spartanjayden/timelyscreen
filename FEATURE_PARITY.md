@@ -24,7 +24,7 @@ Reference: ScreenTimely's public site, read December 2026, and two videos the ow
 | Step-by-step settings with pictures (video 09:55, guides) | Partial, old labels, lost on refresh | One action per screen, original drawings, expected result, help, saved place | “It looks different” on every step | `journey`, `layout` | Verified as software |
 | Those paths match a real device | Not checked | Written from Apple's pages where they exist | Alternative routes given | none | Unverified: hardware |
 | Adult sites, chosen sites, installs, deletions, account, app time, hours | Partial | All seven, with steps built from choices | At least one needed | Unit suite, `setup` | Verified as software |
-| Hold recovery so the owner cannot reset (W 8:55, W 14:14, site) | Not offered | A trusted person's account, or the owner's. A split password is built and switched off until it is tested | | `setup`, `audit` | Deliberately different, see below |
+| Hold recovery so the owner cannot reset (W 8:55, W 14:14, site) | Not offered | Accountability uses a trusted person’s account. Strict skips the recovery step, and is built but closed | | `setup`, `strict` | **Strict is unproven on a device**, see IPHONE_TEST.md |
 | Blocked-site list | Lost silently on another device | Warns that it stays in this browser; copy, or a link for another screen | Old lists carried over | `audit` 5, 5b | Verified |
 | Correct the software version | Impossible | In choices and in the guide | Steps start again | `audit` 4 | Verified |
 | Saved place | “Saved” even when it was not | Saving, saved, or not saved with a retry | Offline, fast taps, slow replies | `audit` 8 | Verified |
@@ -45,7 +45,7 @@ Reference: ScreenTimely's public site, read December 2026, and two videos the ow
 | Locked until the date | Implemented | Enforced by the database clock | `journey` calls the API directly and is refused | Verified |
 | Extend at the end (video 16:00) | Implemented | Same code, no new setup | `journey` | Verified |
 | Reveal, then turn off (video 17:00) | Implemented | Code, steps, earlier codes, seven-day safety copy | `journey` | Verified |
-| Emergency release | Operator function | Request, email check, 24 hour wait, 48 hours to open. An operator can shorten the wait, and never sees the code | `audit`, DB suite | Verified, except the email itself |
+| Getting out early | Operator function | Three routes: first hour, 72 hour change of mind, or a problem that a person reviews. An operator never sees the code | `strict`, `audit`, DB suite | Verified, except the email itself |
 | Dashboard (W 15:57) | List of devices | Crossed-off calendar, history, milestones, recovery strength, every state | `layout` | Verified |
 | “What's next” and an end notice (P 11:15) | Missing | Next steps in the first three days, first-days guide, email at the end | DB suite | Verified, except the email itself |
 | Copy that opens without us | Missing | Sealed file, opens 14 days after the date | Unit suite opens one with a real drand round | Verified as software |
@@ -67,7 +67,7 @@ Support messages now have a reference, a status and replies (`audit` 7). Telling
 
 | Time | What it shows | DETOXXX | Decision |
 | --- | --- | --- | --- |
-| W 3:55–5:15 | A passcode set by a friend is beaten in about a minute: Change Passcode, Forgot Passcode?, Apple login | Same weakness when the owner's own account is the recovery account | Labelled “Easy to undo” before the choice. A trusted person is the firm option |
+| W 3:55–5:15 | A passcode set by a friend is beaten in about a minute: Change Passcode, Forgot Passcode?, Apple login | Same weakness when the owner's own account is the recovery account | “How you’d undo it” is said beside each mode, before the choice |
 | W 7:09–7:36 | Sign-up, dashboard with 1 of 6 devices, device type and nickname. iPhone and iPad only | iPhone, iPad and Mac | Keep |
 | W 7:53 | A tutorial page before setup | Homepage practice, step count and time stated first | Done |
 | W 8:01–8:10 | Two modes. *Lockup* can still be bypassed “using hack tools”. *Unbreakable*, for accounts over 30 days old, locks the iPhone to iCloud and removes the device passcode and Face ID | One mode | Never copy it. It risks locking someone out for good |
@@ -84,7 +84,7 @@ Support messages now have a reference, a status and replies (`audit` 7). Telling
 | W 12:45 | Volume to maximum | Sound test | Keep |
 | W 13:05 | Example cues: “Hit number 6”, “Hit backspace once”, letter B is 2, 2 + 3 | Table of examples before the practice | Done |
 | W 13:15–14:14 | 30 second countdown, digits and deletions about 2 seconds apart, entered twice. The sound plays once | 20, 30 or 60 seconds, 4 or 5.5 seconds apart, sums and letters too, and a pause | Keep. Easier to follow, harder to remember |
-| W 14:14–14:25, P 10:41 | The voice says not to log in to iCloud: Cancel, then **Skip** | Tells the customer not to skip | Refused. [Apple says](https://support.apple.com/126533) that skipping can leave no way to reset the code |
+| W 14:14–14:25, P 10:41 | The voice says not to log in to iCloud: Cancel, then **Skip** | Strict says the same, after proving the lock and saving a sealed file | Built, closed. Other apps report that a signed-in account can still reset the code, so it needs test B |
 | P 10:30 | “You can also do this without a computer (using Safari)” | Possible, with a warning that the sound may pause | Unproven on hardware |
 | W 14:30–14:55 | Four confirmations, or Try Again with a new code | Three or four checks. The old code is kept | Keep |
 | W 15:25–15:50 | “Forgot Passcode?” is gone | None | Check 2 in IPHONE_TEST.md |

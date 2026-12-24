@@ -2,7 +2,7 @@ const dev = process.env.NODE_ENV === 'development'
 export default {
   poweredByHeader: false,
   devIndicators: false,
-  outputFileTracingIncludes: { '/api/devices/[id]/instructions': ['./voice/clips.pcm'] },
+  outputFileTracingIncludes: { '/api/devices/[id]/instructions': ['./voice/clips.pcm'], '/api/devices/[id]/proof': ['./voice/clips.pcm'] },
   async headers() {
     return [{
       source: '/:path*',

@@ -3,12 +3,12 @@ import { timelockDecrypt } from 'tlock-js'
 import { change } from '@/components/choices'
 import { questions, recommend } from '@/lib/assess'
 import { daysIn, nextMilestone, totals } from '@/lib/history'
-import { chain, seal } from '@/lib/seal'
+import { chain, seal, typed } from '@/lib/seal'
 import { decode, encode, join, make } from '@/lib/split'
 import index from '@/voice/clips.json'
 import { compose } from '@/lib/audio'
 import { paces } from '@/lib/pace'
-import { answer, sample, sums } from '@/lib/practice'
+import { answer, describe as inWords, fillers, sample, sums } from '@/lib/practice'
 import { describe, expect, it } from 'vitest'
 import { hostname, remaining, safePath } from '@/lib/format'
 import { buildGuide, minutesText, passcodePath } from '@/lib/guide'
@@ -18,7 +18,7 @@ const all = { web: true, sites: true, install: true, remove: true, account: true
 describe('guide', () => {
   it.each(['iphone', 'ipad', 'mac'] as const)('is complete for %s in both versions', (kind) => {
     for (const os of ['27', '26'] as const) {
-      const steps = buildGuide({ kind, os, restrictions: all, recovery: 'own' })
+      const steps = buildGuide({ kind, os, restrictions: all })
       for (const s of steps) {
         expect(s.title && s.expect && s.help.length).toBeTruthy()
         if (s.screen && s.title !== 'Check that it works') expect(s.screen.rows.some((r) => r.tap), s.title).toBe(true)
@@ -28,19 +28,19 @@ describe('guide', () => {
     }
   })
   it('uses the names each version shows', () => {
-    const text = (os: '27' | '26') => JSON.stringify(buildGuide({ kind: 'iphone', os, restrictions: all, recovery: 'own' }).map((s) => [s.title, s.path, s.screen]))
+    const text = (os: '27' | '26') => JSON.stringify(buildGuide({ kind: 'iphone', os, restrictions: all }).map((s) => [s.title, s.path, s.screen]))
     expect(text('27')).toContain('Time Allowances'); expect(text('27')).not.toMatch(/App Limits|Downtime/)
     expect(text('26')).toContain('App Limits'); expect(text('26')).not.toMatch(/Time Allowances|Screen Time Schedule/)
     expect(passcodePath({ kind: 'iphone', os: '27' })).toContain('Passcode & Management')
     expect(passcodePath({ kind: 'iphone', os: '26' })).not.toContain('Passcode & Management')
   })
   it('covers only what was chosen', () => {
-    const sections = (r: object) => [...new Set(buildGuide({ kind: 'iphone', os: '27', restrictions: r, recovery: 'own' }).map((s) => s.section))]
+    const sections = (r: object) => [...new Set(buildGuide({ kind: 'iphone', os: '27', restrictions: r }).map((s) => s.section))]
     expect(sections({ limits: 30 })).toEqual(['Get ready', 'Limit app time'])
     expect(sections({ web: true })).toEqual(['Get ready', 'Your apps', 'Block websites'])
   })
   it('inverts quiet hours for version 27 windows', () => {
-    const s = buildGuide({ kind: 'iphone', os: '27', restrictions: { schedule: ['22:00', '07:00'] }, recovery: 'own' }).at(-1)!
+    const s = buildGuide({ kind: 'iphone', os: '27', restrictions: { schedule: ['22:00', '07:00'] } }).at(-1)!
     expect(s.screen!.rows.slice(0, 2).map((r) => r.value)).toEqual(['7:00 AM', '10:00 PM'])
   })
 })
@@ -73,7 +73,7 @@ it('puts the countdown and both sequences in one recording', async () => {
 })
 it('never runs one spoken instruction into the next', () => {
   for (const [key, [, count]] of Object.entries(index.clips as unknown as Record<string, [number, number]>))
-    if (/^([dm]\d|l[A-Z]|x$)/.test(key)) expect(count / index.rate, key).toBeLessThan(paces.normal - 0.8)
+    if (/^([dmn]\d|l[A-Z]|x$)/.test(key)) expect(count / index.rate, key).toBeLessThan(paces.normal - 0.8)
 })
 describe('practice', () => {
   it('describes the same sums that were recorded', () => {
@@ -84,9 +84,16 @@ describe('practice', () => {
       for (const s of sums(d)) { const [a, op, b] = s.split(' '); expect(op === '+' ? +a + +b : +a - +b, s).toBe(d) }
     }
   })
+  it('never asks for a tap on the sums that are only noise', () => {
+    const script = readFileSync('scripts/build-voice.py', 'utf8').match(/FILLERS = \[(.*)\]/)![1]
+    expect([...script.matchAll(/\((\d+), (-?\d+)\)/g)].map(([, a, b]) => `${a} ${+b > 0 ? '+' : '−'} ${Math.abs(+b)}`)).toEqual(fillers)
+    fillers.forEach((_, i) => { expect(answer('n' + i)).toBe(''); expect(inWords('n' + i)).toMatch(/^Don’t tap/) })
+    expect(typed(['d1', 'n3', 'd2', 'd3', 'n0', 'd4'])).toBe('1234')
+  })
   it('always leaves the sample code on the keypad, and never submits early', () => {
     for (let i = 0; i < 3000; i++) {
-      const s = sample(i % 2 === 0)
+      const s = sample(i % 2 === 0, i % 3 === 0)
+      expect(s.passes).toHaveLength(i % 3 === 0 ? 3 : 2)
       for (const pass of s.passes) {
         let entry = ''
         pass.forEach((cue, n) => { const a = answer(cue); entry = a === 'x' ? entry.slice(0, -1) : entry + a; if (entry.length === 4) expect(n).toBe(pass.length - 1) })
@@ -102,7 +109,16 @@ describe('the setup a visitor builds', () => {
     expect(p.reasons.every((r) => r.title && r.why)).toBe(true)
   })
   it('gives something sensible when everything is skipped', () => {
-    expect(recommend({})).toMatchObject({ kind: 'iphone', days: 7, recovery: 'own', sites: [], restrictions: { web: true, install: true } })
+    expect(recommend({})).toMatchObject({ kind: 'iphone', days: 7, recovery: null, sites: [], restrictions: { web: true, install: true } })
+  })
+  it('never gives the easy mode to someone who asked for the hard one', () => {
+    for (const person of ['no', '?', undefined]) {
+      expect(recommend({ person, firm: 'firm' })).toMatchObject({ recovery: null, strictClosed: true })
+      expect(recommend({ person, firm: 'firm' }, ['mac:27'])).toMatchObject({ recovery: null, strictClosed: true })
+      expect(recommend({ person, firm: 'firm' }, ['iphone:27'])).toMatchObject({ recovery: 'skip', restrictions: { install: true, account: true } })
+    }
+    expect(recommend({ person: 'no', firm: 'easy' }, ['iphone:27']).recovery).toBe('own')
+    expect(recommend({ person: 'yes', firm: 'firm' }, ['iphone:27']).recovery).toBe('partner')
   })
   it('never scores or diagnoses anyone', () => {
     const all = JSON.stringify(questions) + JSON.stringify(recommend(Object.fromEntries(questions.map((q) => [q.key, q.many ? q.options.map((o) => o[0]) : q.options[0][0]]))))
@@ -114,12 +130,10 @@ it('drops the website list with the website filter', () => {
   expect(change({ install: true }, 'limits', 30)).toEqual({ install: true, limits: 30 })
 })
 it('guides through apps by name, with a reason for each protective step', () => {
-  const steps = buildGuide({ kind: 'iphone', os: '27', restrictions: all, recovery: 'solo' })
+  const steps = buildGuide({ kind: 'iphone', os: '27', restrictions: all })
   expect(steps.find((s) => s.title.startsWith('Delete the apps'))!.detail).toMatch(/X, Reddit/)
   expect(steps.findIndex((s) => s.title.startsWith('Install what'))).toBeLessThan(steps.findIndex((s) => s.title.startsWith('Set Installing')))
   expect(steps.filter((s) => s.why).length).toBeGreaterThanOrEqual(7)
-  expect(steps.at(-1)!.solo).toBe(true)
-  expect(buildGuide({ kind: 'iphone', os: '27', restrictions: all, recovery: 'own' }).some((s) => s.solo)).toBe(false)
 })
 it('splits a recovery password so that neither half says anything alone', () => {
   const seen = new Set<string>()

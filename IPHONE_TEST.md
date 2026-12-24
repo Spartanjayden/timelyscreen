@@ -1,42 +1,97 @@
 # iPhone test
 
-About 30 minutes. It decides what DETOXXX may claim, and whether the split password can be offered. **Nobody has done it yet, so everything about real devices is still an assumption.**
+**Nothing here has been run yet.** Until test B passes, Strict stays off and nobody is offered it. Desktop browser tests are not iPhone results.
+
+**The question:** if someone skips Apple's recovery step and stays signed in, can they still reset the Screen Time passcode with Face ID, the iPhone's own code or their everyday Apple Account?
+
+B takes about 20 minutes. All of it takes about an hour. **B goes first**, because an earlier recovery setup may leave something behind and spoil the result.
 
 ## Before you start
-- Use a **spare** iPhone that you can afford to erase, never your own. Update it to iOS 27 and back up anything on it.
-- Have a second Apple Account ready. Make a new one at account.apple.com, or use one belonging to someone with you.
-- You choose the codes in part A yourself, so you can always undo it. Write them down.
+- Use a spare iPhone on iOS 27, signed in to an ordinary Apple Account whose password you know. It must have Face ID, a device passcode and Find My on. **Leave all of them on throughout.**
+- Never sign out, never erase, and don't use your main phone.
+- Write down two codes on paper: **2580** (first) and **1470** (after a reset). Whenever you're stuck, one of them opens it.
+- Turn **Share Across Devices off** first: Settings › Screen Time › Passcode & Management.
+- Photograph each new screen. Cover any password.
 
-If you get stuck: Settings › Screen Time › Passcode & Management › Change Screen Time Passcode › Turn Off, with the code you wrote down.
+**"Set the code"** = Settings › Screen Time › Passcode & Management › Lock Screen Time Settings › 2580 twice.
+**"Try to get in"** = same page › Change Screen Time Passcode › Change Screen Time Passcode. **Pretend you don't know 2580.** Use Face ID if asked, and tap any "Forgot Passcode?".
+**"Restore"** = same page › Change Screen Time Passcode › Turn Off Screen Time Passcode, with 2580, or 1470 if you reset it. Finish when the page says *Lock Screen Time Settings* again.
 
-## A. Four checks that decide the claims
-Set a passcode you know, such as 2580, at Settings › Screen Time › Passcode & Management › Lock Screen Time Settings.
+## Test B: signed in, recovery skipped (do this first)
+*Needs:* no Screen Time passcode on the phone, ideally ever.
+1. Set the code. At Screen Time Passcode Recovery, tap **Cancel**, then **Skip**. *Expect a warning. Write down its exact words.*
+2. Check Settings › your name. *Expect: still signed in, iCloud and Find My on.*
+3. Try to get in. **Record exactly what it asks for:** 2580, Face ID, the iPhone's code, or an Apple Account, and *which* account it names.
+4. If it asks for an Apple Account, enter your everyday one. If it lets you, set 1470.
+5. Restart the phone, wait 10 minutes and repeat step 3 if it held.
+6. Restore.
 
-| # | Do this | Write down |
-| --- | --- | --- |
-| 1 | When it asks for an Apple Account, use the **second** one. Did it accept it while your usual account stayed signed in? | Yes or no, and any warning |
-| 2 | Now tap Change Screen Time Passcode, then **Forgot Passcode?** What does it ask for? | Face ID only, the iPhone's own code, or an Apple Account. **Which** account? |
-| 3 | If it asks for the second account, tap “Forgot password” there. How long does it take to reset that password from this phone? | Minutes, and what it needed |
-| 4 | Open the site's practice in Safari on this phone, press start, then switch to Settings. Does the voice keep going? | Yes, stops, or stops after how long |
+**Pass:** there is no way in without 2580, and iCloud and Find My still work. **Fail:** Face ID, the iPhone's code or your everyday account lets you set a new code.
 
-Undo: turn the passcode off with the code you wrote down.
+## Test A: signed in, own recovery (the comparison)
+*Needs:* Test B restored.
+1. Set the code. At recovery, enter your everyday Apple Account.
+2. Try to get in, timing it with a stopwatch. Set 1470.
+3. Restore.
 
-**What the answers mean**
-- Check 2 says *Face ID only* or *the iPhone's own code*: anyone holding the phone can reset the passcode. Every recovery choice is then weaker than we say, and the wording has to change before launch.
-- Check 1 says *no*, or check 3 takes a few minutes: the split password stays off.
-- Check 4 says *stops*: keep the current advice to use a second screen.
+**Pass:** the reset works with the Apple Account. Record the seconds and whether the password was really needed. **Fail:** the reset is refused, or Face ID alone was enough.
 
-## B. One real commitment, one day long
-1. On a computer, sign in and add the iPhone. Choose adult websites, one website of your own, and installing apps. Choose 1 day.
-2. Follow every step. For each, note whether the setting was where the guide said.
-3. Do the practice, then the real passcode by voice. Did it end with the passcode set? Could you say the code afterwards?
-4. Check that example.org is blocked in Safari and in a private tab, and that the App Store does not install.
-5. Open “I need to get in before my date” and send a request, then cancel it.
-6. The next day, get the passcode and turn it off with it.
+## Test C: a trusted person
+*Needs:* an adult with you, with their own Apple Account. They type; you look away.
+1. Set the code. They enter their account at recovery. *Record any warning or code sent to their phone.*
+2. Try to get in with **your** account, once.
+3. They enter theirs. Set 1470.
+4. Restore. Check that their account isn't listed under Settings › your name.
 
-If something goes wrong in part B, the second Apple Account can reset the passcode, and an operator can release the code (OPERATIONS.md).
+**Pass:** your account is refused, theirs works, and nothing else of theirs is on the phone. **Fail:** yours works, or Face ID is enough.
 
-## C. If you have them
-Repeat B1 to B4 on an iPad, a Mac, and a device still on version 26.
+## Test D: a separate recovery account (optional now)
+Nothing we have built depends on this. It only tells us whether another route exists if B fails.
 
-Send back the notes and photos of any screen that differs.
+*Needs:* a new test Apple Account made on a computer at account.apple.com, using a phone number that isn't in the spare iPhone.
+1. Set the code. At recovery, enter the test account. *Record whether it needs a sign-in code.*
+2. Try to get in with your **everyday** account, once.
+3. On the computer, change the test account's password. On the phone, try the **old** one, once.
+4. Try "Forgot password" for the test account on the phone. **Stop before finishing.** Record what it asks for.
+5. Enter the **new** password. Set 1470. Restore.
+
+**Pass:** the everyday account and the old password are refused, and the new password works. **Fail:** either of them works, or Face ID is enough.
+
+## Optional
+Repeat B on a device with iOS 26. Then repeat B on iOS 27 with Share Across Devices **on**.
+
+**If a restore fails:** stop, don't guess codes, and send me photos. Erasing is the last resort, which is why it's a spare.
+
+## What the results decide
+
+| Result | Strict becomes |
+|---|---|
+| B passes | **Skip**, guided by the voice. Strict can be switched on once backups, email and someone to answer are in place (OPERATIONS.md) |
+| B fails | **Not offered.** Accountability is the strongest mode, and the site says so. I'd come back to you with options, not swap in another method |
+| Only one iOS version passes | Offered on that version only |
+
+## Write down
+
+Copy this for each test.
+
+| | |
+| --- | --- |
+| Test, date, iPhone model, exact iOS version | |
+| Was there ever a Screen Time passcode on it before? | |
+| Recovery screen: buttons and exact warning | |
+| Still signed in, with iCloud and Find My on? | |
+| Is "Forgot Passcode?" there? Where? | |
+| What it asked for, in order | |
+| Did anything let you set 1470 without 2580? What? | |
+| Seconds from start to reset | |
+| Pass or fail | |
+
+## Later, once B has passed: the site itself
+
+These need a spare iPhone and a test account on a preview with its own database. Never the live site.
+
+1. Set up a one-day Strict commitment from start to finish on the phone. Does the voice give enough time for Cancel, then Skip?
+2. Do the lock check. Does a keypad appear on the page we name, and does the setting open?
+3. Hide the browser during the voice. Does the sound go on? We promise nothing until this is known.
+4. Open an adult site, example.org and the App Store. Make a call. Open an allowed app.
+5. After the end, turn the passcode off with the code from the site. Are the normal settings back, with no data lost?
