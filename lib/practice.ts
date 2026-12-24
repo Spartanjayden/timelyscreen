@@ -17,16 +17,31 @@ export function describe(cue: string) {
 }
 export const answer = (cue: string) => (cue === 'x' ? 'x' : cue[0] === 'l' ? String(keys.findIndex((k) => k.includes(cue[1])) + 2) : cue[1])
 
+/**
+ * The same rules as ts_private.cue and ts_private.instructions: ten instructions, three decoys, each
+ * deleted again, and the fourth digit always last. tests/db/practice.test.ts compares the two, so
+ * that practice can never quietly become easier than the real thing.
+ */
+function cue(d: number, useLetters: boolean) {
+  const roll = rnd(100)
+  if (useLetters && d >= 2 && roll < 40) return 'l' + letters[d][rnd(letters[d].length)]
+  return roll < 85 ? `m${d}${'abcd'[rnd(4)]}` : `d${d}`
+}
+export function instructions(code: number[], useLetters: boolean) {
+  const decoys = [0, 0, 0], out: string[] = []
+  const decoy = () => cue(rnd(10), useLetters)
+  for (let i = 0; i < 3; i++) decoys[rnd(3)]++
+  code.forEach((d, i) => {
+    let left = decoys[i] ?? 0
+    while (left > 0) {
+      if (left >= 2 && i <= 1 && rnd(2) === 0) { out.push(decoy(), decoy(), 'x', 'x'); left -= 2 }
+      else { out.push(decoy(), 'x'); left-- }
+    }
+    out.push(cue(d, useLetters))
+  })
+  return out
+}
 export function sample(useLetters: boolean) {
-  const make = (d: number) => {
-    const roll = rnd(100)
-    if (useLetters && d >= 2 && roll < 45) return 'l' + letters[d][rnd(letters[d].length)]
-    return roll < 85 ? `m${d}${'abcd'[rnd(4)]}` : `d${d}`
-  }
   const code = Array.from({ length: 4 }, () => rnd(10))
-  const pass = () => {
-    const skip = rnd(3)
-    return code.flatMap((d, i) => (i < 3 && i !== skip ? [make(rnd(10)), 'x', make(d)] : [make(d)]))
-  }
-  return { passes: [pass(), pass()], code: code.join('') }
+  return { passes: [instructions(code, useLetters), instructions(code, useLetters)], code: code.join('') }
 }

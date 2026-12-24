@@ -7,7 +7,7 @@ import { lookupKey, plans } from './plans'
 import { siteUrl } from './site'
 import { billingOpen, stripe } from './stripe'
 import { supabase } from './supabase'
-import type { Device, Result } from './types'
+import type { Code, Device, Result } from './types'
 
 export type FormState = { error?: string; notice?: string; email?: string }
 const text = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
@@ -101,28 +101,50 @@ export async function deleteAccount(_: FormState, form: FormData): Promise<FormS
   redirect('/?deleted=1')
 }
 export async function support(_: FormState, form: FormData): Promise<FormState> {
-  const message = text(form, 'message').slice(0, 4000), email = text(form, 'email')
+  const message = text(form, 'message').slice(0, 4000), email = text(form, 'email'), topic = text(form, 'topic')
   if (message.length < 10) return { email, error: 'Tell us a little more so that we can help.' }
+  type Sent = { reference: string; mail: boolean }
   const user = await currentUser()
+  let sent: Sent
   if (user) {
-    const r = await api('support', { message })
-    return r.ok ? { notice: 'Your message was saved. We will reply to your account email.' } : { error: r.message }
+    const r = await api<Sent>('support', { message, topic })
+    if (!r.ok) return { error: r.message }
+    sent = r.data
+  } else {
+    const { data, error } = await (await supabase()).rpc('ts_contact', { sender: email, body: message, topic })
+    if (error) return { email, error: error.code === 'P0001' ? error.message : 'We could not save your message. Please try again.' }
+    sent = data
   }
-  const { error } = await (await supabase()).rpc('ts_contact', { sender: email, body: message })
-  if (error) return { email, error: error.code === 'P0001' ? error.message : 'We could not save your message. Please try again.' }
-  return { notice: 'Your message was saved. We will reply to the address you gave us.' }
+  if (user) revalidatePath('/support')
+  // Never promise an email while no provider is connected.
+  return { notice: `We have your message. Your reference is ${sent.reference}. ${sent.mail ? 'We sent you a copy, and will reply to the same address.' : user ? 'Our reply will appear on this page.' : 'Keep it. Email replies are not switched on yet, so create an account if you can: replies also appear on this page when you are signed in.'}` }
+}
+export async function replyToTicket(_: FormState, form: FormData): Promise<FormState> {
+  const r = await api('ticket_reply', { ticket: text(form, 'ticket'), message: text(form, 'message').slice(0, 4000) })
+  if (!r.ok) return { error: r.message }
+  revalidatePath('/support')
+  return { notice: 'Sent.' }
+}
+/** Refused by the database for anyone who is not an operator. */
+export async function operate(_: FormState, form: FormData): Promise<FormState> {
+  const op = text(form, 'op')
+  if (!['reply', 'close', 'release'].includes(op)) return { error: 'Unknown action.' }
+  const { error } = await (await supabase()).rpc('ts_operator', { op, args: { id: text(form, 'id'), body: text(form, 'body').slice(0, 4000) } })
+  if (error) return { error: error.code === 'P0001' ? error.message : 'That did not save. Please try again.' }
+  revalidatePath('/operator')
+  return { notice: 'Done.' }
 }
 
 // -------------------------------------------------------------- devices
 
-const deviceOps = ['rename', 'configure', 'progress', 'ready', 'played', 'interrupted', 'resolve', 'activate', 'extend', 'complete', 'restart', 'remove'] as const
+const deviceOps = ['version', 'practiced', 'share', 'emergency', 'emergency_confirm', 'emergency_cancel', 'rename', 'configure', 'progress', 'ready', 'played', 'interrupted', 'resolve', 'activate', 'extend', 'complete', 'restart', 'remove'] as const
 export async function deviceAction(op: (typeof deviceOps)[number], id: string, args: object = {}): Promise<Result<Device>> {
   if (!deviceOps.includes(op)) return { ok: false, code: 'invalid', message: 'Unknown action.' }
   const r = await api<Device>(op, { ...args, id })
   if (r.ok && op !== 'progress') revalidatePath('/dashboard')
   return r
 }
-export const revealCode = async (id: string) => api<{ code: string; earlier: string[] }>('reveal', { id })
+export const revealCode = async (id: string) => api<Code>('reveal', { id })
 export async function addDevice(_: FormState, form: FormData): Promise<FormState> {
   const r = await api<Device>('create', { name: text(form, 'name'), kind: text(form, 'kind'), os: text(form, 'os') })
   if (!r.ok) return { error: r.message }

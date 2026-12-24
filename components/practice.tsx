@@ -8,16 +8,21 @@ import type { Kind } from '@/lib/types'
 
 const clips = index.clips as unknown as Record<string, [number, number]>
 type Outcome = 'good' | 'missed'
+type Props = { kind?: Kind; quiz?: boolean; onDone?: () => void; onOutcome?: (good: boolean) => void }
 
-/** A made-up code, on a keypad in the page. Nothing here is sent anywhere. */
-export function Practice({ kind = 'iphone', slow = false, onDone }: { kind?: Kind; slow?: boolean; onDone?: () => void }) {
+/** A made-up code, on a keypad in the page. Nothing here is sent anywhere, or can touch a device. */
+export function Practice({ kind = 'iphone', quiz = false, onDone, onOutcome }: Props) {
+  const [slow, setSlow] = useState(false)
   const [text, setText] = useState('')
   const [count, setCount] = useState(0)
   const [part, setPart] = useState<'idle' | 'loading' | 1 | 2 | 'over'>('idle')
   const [entry, setEntry] = useState('')
   const [outcome, setOutcome] = useState<Outcome>('good')
   const [problem, setProblem] = useState('')
+  const [guess, setGuess] = useState('')
+  const [told, setTold] = useState('')
   const now = useRef('')
+  const code = useRef('')
   const run = useRef(0)
   const ctx = useRef<AudioContext | null>(null)
   const live = part === 1 || part === 2
@@ -37,7 +42,7 @@ export function Practice({ kind = 'iphone', slow = false, onDone }: { kind?: Kin
   async function start() {
     const id = ++run.current
     const mine = () => run.current === id
-    setProblem(''); setPart('loading')
+    setProblem(''); setGuess(''); setTold(''); setPart('loading')
     try {
       const audio = (ctx.current ??= new AudioContext())
       await audio.resume()
@@ -53,6 +58,7 @@ export function Practice({ kind = 'iphone', slow = false, onDone }: { kind?: Kin
       }
       const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000))
       const s = sample(kind !== 'mac')
+      code.current = s.code
       let good = true
       for (const p of [0, 1]) {
         setPart((p + 1) as 1 | 2)
@@ -68,36 +74,49 @@ export function Practice({ kind = 'iphone', slow = false, onDone }: { kind?: Kin
         }
         if (now.current !== s.code) good = false
       }
-      play('done'); setOutcome(good ? 'good' : 'missed'); setPart('over')
+      play('done'); setOutcome(good ? 'good' : 'missed'); setPart('over'); onOutcome?.(good)
     } catch {
       if (mine()) { setPart('idle'); setProblem('The practice sound did not load. Check your connection and try again.') }
     }
   }
   function stop() { run.current++; void ctx.current?.close(); ctx.current = null; now.current = ''; setEntry(''); setPart('idle') }
 
+  const pace = <fieldset><legend className="sr">Speed</legend><div className="segment" style={{ justifyContent: 'center' }}>{[false, true].map((v) => <label key={String(v)}><input type="radio" name="practice-pace" checked={slow === v} onChange={() => setSlow(v)} />{v ? 'Slower' : 'Normal speed'}</label>)}</div></fieldset>
+  const label = <p className="tag">Practice code. Not connected to any device.</p>
+
   if (part === 'over') return (
-    <div className="stack" role="status">
-      <div className="stack tight">
+    <div className="practice">
+      {label}
+      <div className="stack tight" role="status">
         <h2>{outcome === 'good' ? 'You got it both times.' : 'That one went off track.'}</h2>
-        <p>{outcome === 'good' ? 'You entered the same four digits twice, from two different sets of instructions. The real one works the same way.' : 'That is what practice is for. Follow each instruction as you hear it, and do not try to correct earlier ones. A slower pace can help.'}</p>
+        <p>{outcome === 'good' ? 'Same four digits, twice, from two different sets of instructions. The real one works the same way.' : 'That is what practice is for. Follow each instruction as you hear it, and do not try to fix earlier ones. The slower speed can help.'}</p>
       </div>
+      {quiz && (told ? <div className="stack tight" role="status">
+        <p><b>{told === code.current ? 'You remembered it.' : 'Not quite.'} The code was <span className="nums">{code.current}</span>.</b></p>
+        <p>{told === code.current ? 'It happens. Most of the difficulty is that you are busy following along, and you were ready for the question. It is hard to remember, not impossible.' : 'You just typed it twice. Now imagine trying to recall it next Thursday.'}</p>
+      </div> : <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (guess.length === 4) setTold(guess) }}>
+        <label className="field">So, what was the code?<input value={guess} onChange={(e) => setGuess(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" placeholder="Four digits" /></label>
+        <div className="actions"><button className="btn alt" disabled={guess.length < 4}>Check</button><button type="button" className="link" onClick={() => setTold('?')}>I have no idea</button></div>
+      </form>)}
       <div className="actions">
         {onDone && <button className="btn" onClick={onDone}>Continue</button>}
-        <button className={onDone ? 'btn alt' : 'btn'} onClick={start}>Practice again</button>
+        <button className={onDone || quiz ? 'btn alt' : 'btn'} onClick={start}>Practice again</button>
       </div>
+      {!onDone && pace}
     </div>
   )
   return (
-    <div className="stack">
+    <div className="practice">
+      {label}
       {live ? <>
-        <p className="soft small" style={{ textAlign: 'center' }}>{part === 1 ? 'First entry' : 'Second entry'}</p>
+        <p className="small" style={{ textAlign: 'center' }}>{part === 1 ? 'First entry' : 'Second entry'}</p>
         <p className="cue" data-n={count}>{text}</p>
-      </> : <button className="btn" style={{ justifySelf: 'center' }} disabled={part === 'loading'} onClick={start}>{part === 'loading' ? 'Loading sound…' : 'Start practice'}</button>}
+      </> : <>{pace}<button className="btn" style={{ justifySelf: 'center' }} disabled={part === 'loading'} onClick={start}>{part === 'loading' ? 'Loading sound…' : 'Start practice'}</button></>}
       {problem && <p className="note bad" role="alert">{problem}</p>}
       <div className="dots" aria-label={`${entry.length} of 4 digits entered`} role="img">{[0, 1, 2, 3].map((i) => <i key={i} className={i < entry.length ? 'on' : ''} />)}</div>
       <div className="pad">
-        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'x'].map((k, i) => k === '' ? <span key={i} /> : (
-          <button key={k} type="button" disabled={!live} aria-label={k === 'x' ? 'Delete' : undefined} onClick={() => tap(k)}>{k === 'x' ? <Delete size={24} /> : k}{k !== 'x' && kind !== 'mac' && <small>{letters[+k]}</small>}</button>
+        {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'x'].map((k, i) => k === '' ? <span key="gap" /> : (
+          <button key={k} type="button" disabled={!live} aria-label={k === 'x' ? 'Delete' : undefined} onClick={() => tap(k)}>{k === 'x' ? <Delete size={26} /> : k}{k !== 'x' && kind !== 'mac' && <small>{letters[+k]}</small>}</button>
         ))}
       </div>
       {live && <button className="link" style={{ justifySelf: 'center' }} onClick={stop}>Stop practice</button>}

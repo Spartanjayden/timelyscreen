@@ -1,4 +1,10 @@
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { timelockDecrypt } from 'tlock-js'
+import { change } from '@/components/choices'
+import { questions, recommend } from '@/lib/assess'
+import { daysIn, nextMilestone, totals } from '@/lib/history'
+import { chain, seal } from '@/lib/seal'
+import { decode, encode, join, make } from '@/lib/split'
 import index from '@/voice/clips.json'
 import { compose } from '@/lib/audio'
 import { paces } from '@/lib/pace'
@@ -31,7 +37,7 @@ describe('guide', () => {
   it('covers only what was chosen', () => {
     const sections = (r: object) => [...new Set(buildGuide({ kind: 'iphone', os: '27', restrictions: r, recovery: 'own' }).map((s) => s.section))]
     expect(sections({ limits: 30 })).toEqual(['Get ready', 'Limit app time'])
-    expect(sections({ web: true })).toEqual(['Get ready', 'Remove apps', 'Block websites'])
+    expect(sections({ web: true })).toEqual(['Get ready', 'Your apps', 'Block websites'])
   })
   it('inverts quiet hours for version 27 windows', () => {
     const s = buildGuide({ kind: 'iphone', os: '27', restrictions: { schedule: ['22:00', '07:00'] }, recovery: 'own' }).at(-1)!
@@ -88,4 +94,68 @@ describe('practice', () => {
       }
     }
   })
+})
+describe('the setup a visitor builds', () => {
+  it('explains every choice and stays editable', () => {
+    const p = recommend({ goal: 'quit', devices: ['iphone', 'mac'], times: ['night'], sites: ['web', 'reddit', 'x'], tried: ['screentime'], failed: ['code'], length: '30', person: 'yes', firm: 'firm' })
+    expect(p).toMatchObject({ kind: 'iphone', days: 30, recovery: 'partner', sites: ['reddit.com', 'x.com', 'twitter.com'], restrictions: { web: true, sites: true, install: true, schedule: ['23:00', '07:00'], account: true } })
+    expect(p.reasons.every((r) => r.title && r.why)).toBe(true)
+  })
+  it('gives something sensible when everything is skipped', () => {
+    expect(recommend({})).toMatchObject({ kind: 'iphone', days: 7, recovery: 'own', sites: [], restrictions: { web: true, install: true } })
+  })
+  it('never scores or diagnoses anyone', () => {
+    const all = JSON.stringify(questions) + JSON.stringify(recommend(Object.fromEntries(questions.map((q) => [q.key, q.many ? q.options.map((o) => o[0]) : q.options[0][0]]))))
+    expect(all).not.toMatch(/addict|score|severity|sever|%|scientific|proven|dopamine|shame/i)
+  })
+})
+it('drops the website list with the website filter', () => {
+  expect(change({ web: true, sites: true, install: true }, 'web', false)).toEqual({ install: true })
+  expect(change({ install: true }, 'limits', 30)).toEqual({ install: true, limits: 30 })
+})
+it('guides through apps by name, with a reason for each protective step', () => {
+  const steps = buildGuide({ kind: 'iphone', os: '27', restrictions: all, recovery: 'solo' })
+  expect(steps.find((s) => s.title.startsWith('Delete the apps'))!.detail).toMatch(/X, Reddit/)
+  expect(steps.findIndex((s) => s.title.startsWith('Install what'))).toBeLessThan(steps.findIndex((s) => s.title.startsWith('Set Installing')))
+  expect(steps.filter((s) => s.why).length).toBeGreaterThanOrEqual(7)
+  expect(steps.at(-1)!.solo).toBe(true)
+  expect(buildGuide({ kind: 'iphone', os: '27', restrictions: all, recovery: 'own' }).some((s) => s.solo)).toBe(false)
+})
+it('splits a recovery password so that neither half says anything alone', () => {
+  const seen = new Set<string>()
+  for (let i = 0; i < 200; i++) {
+    const p = make()
+    expect(p.ours).toMatch(/^[A-Z2-7]{16}$/); expect(p.password).toMatch(/^Dx7(-[a-z2-7]{4}){4}$/)
+    expect(join(p.mine, p.ours)).toBe(p.password); expect(join(p.mine.toLowerCase().replaceAll('-', ' '), p.ours)).toBe(p.password)
+    expect(join(p.mine.slice(0, -2), p.ours)).toBeNull(); expect(p.password.toUpperCase()).not.toContain(p.mine.slice(0, 9))
+    seen.add(p.password)
+  }
+  expect(seen.size).toBe(200)
+  expect(decode(encode(Uint8Array.from([0, 255, 7, 128, 9])))).toEqual(Uint8Array.from([0, 255, 7, 128, 9]))
+})
+it('counts committed days without claiming anything about them', () => {
+  const day = 864e5, now = Date.parse('2026-12-24T12:00:00Z'), at = (d: number) => new Date(now + d * day).toISOString()
+  const base = { device: 'x', kind: 'iphone' as const, extensions: 0, endedEarlyAt: null }
+  const done = { ...base, id: '1', startedAt: at(-30), endsAt: at(-9), days: 21, doneDays: 21 }
+  const running = { ...base, id: '2', startedAt: at(-3.5), endsAt: at(3.5), days: 7, doneDays: 0 }
+  const early = { ...base, id: '3', startedAt: at(-20), endsAt: at(10), days: 30, doneDays: 0, endedEarlyAt: at(-15) }
+  const extended = { ...base, id: '4', startedAt: at(-9), endsAt: at(5), days: 21, doneDays: 7, extensions: 1 }
+  expect([done, running, early, extended].map((p) => daysIn(p, now))).toEqual([21, 3, 5, 16])
+  expect(totals([done, running, early], now)).toEqual({ committed: 29, longest: 21, running: 1 })
+  expect(nextMilestone(at(-11), at(19), now)).toEqual({ days: 14, at: at(3) })
+  expect(nextMilestone(at(-0.5), at(0.5), now)).toBeNull()
+})
+it('seals a copy that opens with the public round, and with nothing else', async () => {
+  // Round 1,000,000 of the public drand quicknet chain.
+  const beacon = JSON.parse(readFileSync('tests/unit/drand-round.json', 'utf8'))
+  const { text, round } = await seal('0407', (chain.genesis_time + (beacon.round - 1) * chain.period) * 1000)
+  expect(round).toBe(beacon.round); expect(text).not.toContain('0407')
+  const client = (b: object) => ({ options: { disableBeaconVerification: false, noCache: true }, chain: () => ({ baseUrl: '', info: async () => chain }), get: async () => b, latest: async () => b }) as never
+  expect((await timelockDecrypt(text, client(beacon))).toString()).toBe('Your Screen Time passcode is 0407')
+  const later = await seal('0407', Date.now() + 864e5)
+  await expect(timelockDecrypt(later.text, client(beacon))).rejects.toThrow()
+}, 20_000)
+it('names nothing after the old brand', () => {
+  const files = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((f) => f.isDirectory() ? files(d + '/' + f.name) : [d + '/' + f.name])
+  for (const f of ['app', 'components', 'lib', 'supabase/templates'].flatMap(files).filter((f) => /\.(tsx?|css|html|txt|svg)$/.test(f))) expect(readFileSync(f, 'utf8'), f).not.toContain('TimelyScreen')
 })

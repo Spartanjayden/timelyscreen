@@ -2,32 +2,37 @@
 import { useState } from 'react'
 import { revealCode } from '@/lib/actions'
 import { dayCount } from '@/lib/format'
-import { minutesText, passcodePath } from '@/lib/guide'
-import { kindName, osName, type Account, type Device } from '@/lib/types'
-import { Choices, DayPicker, siteKey } from './choices'
+import { nextMilestone } from '@/lib/history'
+import { passcodePath } from '@/lib/guide'
+import { kindName, osName, type Account, type Code as Codes, type Device } from '@/lib/types'
+import { Calendar } from './calendar'
+import { Choices, DayPicker, forgetSites } from './choices'
+import { listOf, recoveries } from './describe'
+import { Emergency } from './emergency'
 import { GuideRunner } from './guide-runner'
+import { forgetPassword, JoinPassword, SplitPassword } from './split-password'
 import { PasscodeSetup } from './passcode'
 import { Crumbs, DeviceScreen, Problem, Track } from './ui'
 import { useOp } from './use-op'
 import { Remaining, When } from './when'
 
-type Props = { device: Device; account: Account; now: string }
+type Props = { device: Device; account: Account; now: string; practiced?: boolean; soloLock?: boolean; mail?: boolean }
 type Ops = ReturnType<typeof useOp>
 
-export function DeviceView({ device, account, now }: Props) {
+export function DeviceView({ device, account, now, practiced = false, soloLock, mail }: Props) {
   const ops = useOp(device.id)
   const [live, setLive] = useState(false)
   const [edit, setEdit] = useState(false)
   const s = device.status
   // While instructions play, nothing may replace this screen.
-  if (live || s === 'ready_for_passcode' && !edit) return <><PasscodeSetup device={device} ops={ops} onLive={setLive} />{!live && <div className="narrow" style={{ marginTop: 28 }}><button className="link" onClick={() => setEdit(true)}>Go back to my choices</button></div>}</>
-  if (s === 'draft' || edit) return account.entitled ? <Choices device={device} maxDays={account.maxDays} onDone={() => setEdit(false)} /> : <NoPlan />
+  if (live || s === 'ready_for_passcode' && !edit) return <><PasscodeSetup device={device} ops={ops} onLive={setLive} practiced={practiced} />{!live && <div className="narrow" style={{ marginTop: 28 }}><button className="link" onClick={() => setEdit(true)}>Go back to my choices</button></div>}</>
+  if (s === 'draft' || edit) return account.entitled ? <Choices device={device} maxDays={account.maxDays} soloLock={soloLock} onDone={() => setEdit(false)} /> : <NoPlan />
   if (s === 'configuring') return <GuideRunner device={device} onEdit={() => setEdit(true)} />
   return (
     <div className="narrow stack">
       {(s === 'passcode_issued' || s === 'recovery_required') && <Recover device={device} ops={ops} />}
       {s === 'awaiting_confirmation' && <Confirm device={device} ops={ops} />}
-      {(s === 'active' || s === 'extended') && <Locked device={device} now={now} />}
+      {(s === 'active' || s === 'extended') && <Locked device={device} now={now} ops={ops} mail={mail} />}
       {s === 'expired' && <Ended device={device} account={account} ops={ops} />}
       {s === 'revealed' && <Revealed device={device} ops={ops} />}
       {s === 'completed' && <Completed device={device} ops={ops} />}
@@ -74,6 +79,8 @@ function Confirm({ device, ops: { op, busy, error } }: { device: Device; ops: Op
   const checks = [
     device.recovery === 'partner'
       ? ['Passcode recovery is set by someone I trust', `When your ${name} asks for an Apple Account, hand it over. They type their own account and password, and you look away. Do not skip this.`]
+      : device.recovery === 'solo'
+      ? ['Passcode recovery is set with my second Apple Account', `When your ${name} asks for an Apple Account, use the second one you made, with the password below. Do not skip this.`]
       : ['Passcode recovery is set with my Apple Account', `When your ${name} asks for an Apple Account, sign in with your own. This is your way back in if anything ever goes wrong. Do not skip it.`],
     [`My ${name} now asks for a passcode`, `Leave Screen Time, go back in and try to change a restriction. A keypad should appear. Press Cancel.`],
     ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Open ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}, and check that the switch is on. If it is off, choose “Something is not right” below.`]] : []),
@@ -81,12 +88,13 @@ function Confirm({ device, ops: { op, busy, error } }: { device: Device; ops: Op
   const [on, setOn] = useState<number[]>([])
   async function start() {
     const x = await op('activate', { confirmed: true })
-    if (x?.ok) { try { localStorage.removeItem(siteKey(device.id)) } catch {}; window.scrollTo({ top: 0 }) }
+    if (x?.ok) { forgetSites(device.id); forgetPassword(device.id); window.scrollTo({ top: 0 }) }
   }
   return <>
     <Track at={3} />
     <h1>Last checks on your {name}</h1>
     <p>Nothing has started yet. Tick each one as you finish it.</p>
+    {device.recovery === 'solo' && <SplitPassword id={device.id} saved={device.hasShare} />}
     <div className="options">{checks.map(([t, d], i) => <label className="option" key={t}><input type="checkbox" checked={on.includes(i)} onChange={(e) => setOn(e.target.checked ? [...on, i] : on.filter((x) => x !== i))} /><span><b>{t}</b><small>{d}</small></span></label>)}</div>
     <p className="note">Your {dayCount(device.days ?? 0)} begin when you press start. After that, we will not show the passcode until they are over.</p>
     <Problem>{error}</Problem>
@@ -95,24 +103,33 @@ function Confirm({ device, ops: { op, busy, error } }: { device: Device; ops: Op
   </>
 }
 
-const chosen = ({ restrictions: r }: Device) => [r.web && 'Adult websites', r.sites && 'Specific websites', r.install && 'Installing apps', r.remove && 'Deleting apps', r.limits && `Apps (${minutesText(r.limits)} a day)`, r.schedule && `Hours (${r.schedule[0]} to ${r.schedule[1]})`, r.account && 'Account changes'].filter(Boolean).join(', ')
-
-function Locked({ device, now }: { device: Device; now: string }) {
-  const name = kindName[device.kind]
+const day = 864e5
+function Locked({ device, now, ops, mail }: { device: Device; now: string; ops: Ops; mail?: boolean }) {
+  const name = kindName[device.kind], t = Date.parse(now), started = Date.parse(device.startedAt!)
+  const next = nextMilestone(device.startedAt!, device.unlockAt!, t)
   return <>
     <div className="stack tight"><p className="soft">{device.name}</p><h1>Your commitment is running</h1></div>
     <Remaining until={device.unlockAt!} now={now} />
+    {device.emergency && <Emergency device={device} ops={ops} mail={mail} />}
+    <div className="stack tight"><Calendar from={device.startedAt!} to={device.unlockAt!} now={now} /><p className="small soft">Days committed. This counts time, not what happened in it.</p></div>
+    {t - started < 3 * day && <section className="stack tight"><h2>What’s next</h2><ol>
+      <li><a href="/guides/first-days">Read what the first few days are like</a>, while it’s quiet.</li>
+      <li>Try one of the sites you blocked, once, to be sure that it is.</li>
+      <li>Think of the next screen you’d reach for. <a href="/devices/new">Set that one up too</a>, or put it in another room.</li>
+    </ol></section>}
     <dl className="facts">
       <dt>Passcode available</dt><dd><When at={device.unlockAt!} /></dd>
       <dt>Started</dt><dd><When at={device.startedAt!} /></dd>
-      {chosen(device) && <><dt>You chose to restrict</dt><dd>{chosen(device)}</dd></>}
-      <dt>Reset by</dt><dd>{device.recovery === 'partner' ? 'Someone you trust, with their Apple Account' : 'You, with your Apple Account'}</dd>
+      {next && <><dt>Next milestone</dt><dd>{dayCount(next.days)}, on <When at={next.at} day /></dd></>}
+      {listOf(device.restrictions) && <><dt>You chose to restrict</dt><dd>{listOf(device.restrictions)}</dd></>}
+      <dt>Reset by</dt><dd>{recoveries[device.recovery ?? 'own'].short}<br /><span className="soft">{recoveries[device.recovery ?? 'own'].strength}</span></dd>
     </dl>
     <p className="soft small">This is what you told us you set up. We cannot see your {name}, so check now and then that your limits still work.</p>
     <div>
-      <details><summary>Can I end this early?</summary><p>Not through us. That is the promise you made to yourself. If tonight is hard, wait ten minutes and do something in another room.</p></details>
-      <details><summary>I need to change something urgent on my {name}</summary><div className="stack tight"><p>Phone calls and emergency calls always work. Apps in Always Allowed keep working too.</p><p>If you must change a setting for safety, health or work, choose “Forgot Passcode?” where your {name} asks for the Screen Time passcode. {device.recovery === 'partner' ? 'The person you trust can reset it with their Apple Account.' : 'You can reset it with your Apple Account.'}</p><p>If that is not possible, <a href="/support">contact us</a>.</p></div></details>
-      <details><summary>What happens at the end?</summary><p>You choose: extend it, or get the passcode. Your limits stay on until you turn them off. If your plan ends first, you can still get the passcode here.</p></details>
+      <details><summary>Tonight is hard</summary><div className="stack tight"><p>Put the {name} in another room and give it ten minutes. Urges peak and pass, usually faster than they promise to.</p><p>A slip doesn’t cancel your commitment, and there is nothing to reset here. The date stays the date.</p><p>If this is bigger than a blocker, <a href="/guides/more-help">talking to someone helps</a>.</p></div></details>
+      <details><summary>What happens at the end?</summary><p>You choose: extend it, or get the passcode. {mail && 'We’ll email you when it’s time. '}Your limits stay on until you turn them off. If your plan ends first, you can still get the passcode here.</p></details>
+      {device.sealedUntil && <details><summary>What if you disappear?</summary><div className="stack tight"><p>We keep your passcode encrypted. If we ever vanished, you could still get it: this file holds it too, sealed until <b><When at={device.sealedUntil} day /></b>. Nobody can open it sooner, including us.</p><p>It relies on a public time service called drand still running then. If you extend, this file still opens on that date, so skip it if you’d rather not have it around.</p><div><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download>Download the sealed file</a></div></div></details>}
+      {!device.emergency && <Emergency device={device} ops={ops} mail={mail} />}
     </div>
   </>
 }
@@ -122,7 +139,7 @@ function Ended({ device, account, ops: { op, run, busy, error, router } }: { dev
   const [days, setDays] = useState(Math.min(device.days ?? 7, account.maxDays || 1))
   if (extend) return <>
     <h1>How much longer?</h1>
-    <DayPicker days={days} max={account.maxDays} onChange={setDays} />
+    <DayPicker days={days} max={account.maxDays} onChange={setDays} verb="extend" />
     <p>Your passcode stays the same, so there is nothing to change on your {kindName[device.kind]}. The new time starts now.</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={busy} onClick={() => op('extend', { days })}>{busy ? 'Saving…' : `Extend by ${dayCount(days)}`}</button><button className="link" onClick={() => setExtend(false)}>Back</button></div>
@@ -141,12 +158,13 @@ function Ended({ device, account, ops: { op, run, busy, error, router } }: { dev
 }
 
 function Code({ device, ops: { run, busy, error } }: { device: Device; ops: Ops }) {
-  const [code, setCode] = useState<{ code: string; earlier: string[] } | null>(null)
+  const [code, setCode] = useState<Codes | null>(null)
   if (!code) return <div className="stack tight"><Problem>{error}</Problem><div><button className="btn" disabled={busy} onClick={async () => { const r = await run(() => revealCode(device.id), false); if (r?.ok) setCode(r.data) }}>{busy ? 'One moment…' : 'Show the passcode'}</button></div></div>
   return <div className="stack tight">
     <p className="code nums" aria-label={'Passcode ' + code.code.split('').join(' ')} data-testid="code">{code.code}</p>
     <div><button className="link" onClick={() => setCode(null)}>Hide it</button></div>
     {code.earlier.length > 0 && <details><summary>It does not work</summary><p>During setup you started again {code.earlier.length === 1 ? 'once' : `${code.earlier.length} times`}. Your device may have kept an earlier code. Try {code.earlier.length === 1 ? 'this one' : 'these, newest first'}: <b className="nums">{code.earlier.join(', ')}</b>.</p></details>}
+    {code.share && <JoinPassword ours={code.share} />}
   </div>
 }
 
@@ -163,7 +181,7 @@ function Revealed({ device, ops }: { device: Device; ops: Ops }) {
     <ol><li>Tap Change Screen Time Passcode.</li><li>Tap Turn Off Screen Time Passcode.</li><li>Enter the code above.</li></ol>
     <DeviceScreen kind={device.kind} screen={{ title: 'Change passcode', rows: [{ label: 'Change Screen Time Passcode', link: true }, { label: 'Turn Off Screen Time Passcode', link: true, tap: true }, { label: 'Cancel', link: true }] }} />
     <p className="soft">Turning it off leaves your limits in place, but anyone can change them. Adjust or remove them in Screen Time as you like. If the code is refused several times, wait for as long as your {name} asks before you try again.</p>
-    <label className="check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /><span>The TimelyScreen passcode is off on my {name}.</span></label>
+    <label className="check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /><span>The passcode is off on my {name}.</span></label>
     <div className="actions"><button className="btn" disabled={!off || busy} onClick={() => op('complete', { confirmed: true })}>Finish</button></div>
   </>
 }
@@ -199,7 +217,7 @@ export function Settings({ device, ops }: { device: Device; ops: Ops }) {
         <div className="actions"><button className="btn alt small" disabled={busy || !name.trim() || name === device.name}>Save name</button>{saved && <span role="status">Saved.</span>}</div>
       </form>
       {removable ? <div className="stack tight">
-        <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>{codes ? 'This device has no Screen Time passcode from TimelyScreen, and I no longer need its old code.' : 'Remove this device from my account.'}</span></label>
+        <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>{codes ? 'This device has no Screen Time passcode from us, and I no longer need its old code.' : 'Remove this device from my account.'}</span></label>
         <div><button className="btn danger small" disabled={!sure || busy} onClick={async () => { const r = await op('remove', { confirmed: true }, false); if (r?.ok) router.push('/dashboard') }}>Remove device</button></div>
       </div> : <p className="soft">You can remove this device after its commitment ends and its passcode is off. Until then, we need to keep the passcode safe for you.</p>}
       <Problem>{error}</Problem>

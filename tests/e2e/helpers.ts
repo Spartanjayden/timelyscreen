@@ -93,11 +93,42 @@ export async function walkGuide(page: Page) {
   await expect(page.getByRole('heading', { name: 'Check your sound' })).toBeVisible()
   return seen
 }
+/** Follows the practice voice from its caption, one key per instruction. */
+export async function practise(page: Page, wrong = false) {
+  await page.getByRole('button', { name: /^(Start practice|Practice again)$/ }).click()
+  const over = page.getByRole('heading', { name: wrong ? 'That one went off track.' : 'You got it both times.' })
+  const key = (t: string) => {
+    if (t.includes('delete')) return 'Backspace'
+    let m = t.match(/^Tap (\d)\./); if (m) return m[1]
+    m = t.match(/with ([A-Z]),/); if (m) return String(['ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'].findIndex((k) => k.includes(m![1])) + 2)
+    m = t.match(/(\d+) ([+−]) (\d+)/); if (m) return String(m[2] === '+' ? +m[1] + +m[3] : +m[1] - +m[3])
+    return null
+  }
+  let last = ''
+  const end = Date.now() + 150_000
+  while (Date.now() < end && !(await over.isVisible())) {
+    const now = await page.evaluate(() => { const c = document.querySelector('.cue'); return c ? c.textContent + '|' + c.getAttribute('data-n') : '' })
+    const text = now.split('|')[0]
+    if (text && now !== last) { last = now; const k = key(text); if (k && !wrong) await page.keyboard.press(k) }
+    await page.waitForTimeout(100)
+  }
+  await expect(over).toBeVisible()
+}
+/** Leaves the practice step: by doing it, by skipping it once it is known, or with a helper. */
+export async function passPractice(page: Page, real = false) {
+  await expect(page.getByRole('heading', { name: /ractice/ }).first()).toBeVisible()
+  if (real) { await practise(page); await page.getByRole('button', { name: 'Continue', exact: true }).click(); return }
+  const skip = page.getByRole('button', { name: 'Skip practice' })
+  if (await skip.count()) return skip.click()
+  await page.getByText('This is hard for me to do').click()
+  await page.getByRole('checkbox', { name: /Someone is here to help/ }).check()
+  await page.getByRole('button', { name: 'Continue with a helper' }).click()
+}
 /** Runs the real passcode step. `fast` jumps the player ahead from outside, as the app has no such shortcut. */
-export async function hearPasscode(page: Page, { fast = true, finish = true } = {}) {
+export async function hearPasscode(page: Page, { fast = true, finish = true, practice = false } = {}) {
   await page.getByRole('button', { name: 'Play test sound' }).click()
   await page.getByRole('button', { name: 'Yes, clearly' }).click()
-  await page.getByRole('button', { name: 'Skip practice' }).click()
+  await passPractice(page, practice)
   await page.getByText('20 seconds', { exact: true }).click()
   const reply = page.waitForResponse('**/instructions?*')
   await page.getByRole('button', { name: /Start the 20 second/ }).click()

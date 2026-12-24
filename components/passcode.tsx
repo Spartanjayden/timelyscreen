@@ -15,7 +15,7 @@ type Clock = { lead: number; second: number; length: number }
  * element the customer has already played. The recording is downloaded in full before it starts, so
  * a dropped connection cannot cut an instruction short.
  */
-export function PasscodeSetup({ device, ops, onLive }: { device: Device; ops: ReturnType<typeof useOp>; onLive: (v: boolean) => void }) {
+export function PasscodeSetup({ device, ops, onLive, practiced }: { device: Device; ops: ReturnType<typeof useOp>; onLive: (v: boolean) => void; practiced: boolean }) {
   const { op, busy, error, setError, router } = ops
   const name = kindName[device.kind]
   const audio = useRef<HTMLAudioElement>(null)
@@ -28,6 +28,9 @@ export function PasscodeSetup({ device, ops, onLive }: { device: Device; ops: Re
   const [clock, setClock] = useState<Clock>({ lead: 30, second: 0, length: 1 })
   const [at, setAt] = useState(0)
   const [paused, setPaused] = useState(false)
+  const [passed, setPassed] = useState(practiced)
+  const [tries, setTries] = useState(0)
+  const [helper, setHelper] = useState(false)
 
   useEffect(() => { if (stage !== 'sound') { window.scrollTo({ top: 0 }); title.current?.focus() } }, [stage])
   useEffect(() => () => { if (url.current) URL.revokeObjectURL(url.current) }, [])
@@ -74,7 +77,7 @@ export function PasscodeSetup({ device, ops, onLive }: { device: Device; ops: Re
     } catch {
       // The request may have reached us even though the reply did not. The server knows.
       forget(); onLive(false); setStage('prepare')
-      setError(issued ? 'The download was cut off before anything played.' : 'We could not reach TimelyScreen. Check your connection and try again.')
+      setError(issued ? 'The download was cut off before anything played.' : 'We could not reach the server. Check your connection and try again.')
       router.refresh()
     }
   }
@@ -112,10 +115,11 @@ export function PasscodeSetup({ device, ops, onLive }: { device: Device; ops: Re
 
       {stage === 'practice' && <div className="narrow stack">
         {h1('Practice once first')}
-        <p>This uses a made-up code on the keypad below. {device.kind === 'mac' ? 'You can type the numbers on your keyboard.' : `It looks like the one on your ${name}.`} In practice we show the words too. In the real one you will only hear them.</p>
-        <label className="check"><input type="checkbox" checked={slow} onChange={(e) => setSlow(e.target.checked)} /><span>Speak more slowly</span></label>
-        <Practice key={String(slow)} kind={device.kind} slow={slow} onDone={() => setStage('prepare')} />
-        <button className="link" style={{ justifySelf: 'start' }} onClick={() => setStage('prepare')}>Skip practice</button>
+        <p>{passed ? 'You’ve done this before, so practice is up to you.' : 'Get one practice right, then you’re ready.'} It uses a made-up code on the keypad below{device.kind === 'mac' ? '. You can type the numbers on your keyboard' : ''}. We show the words here. In the real one you only hear them.</p>
+        <Examples letters={device.kind !== 'mac'} />
+        <Practice kind={device.kind} onDone={passed ? () => setStage('prepare') : undefined} onOutcome={(good) => { if (good) { setPassed(true); void op('practiced', {}, false) } else setTries((n) => n + 1) }} />
+        {passed ? <button className="link" style={{ justifySelf: 'start' }} onClick={() => setStage('prepare')}>Skip practice</button>
+          : <details open={tries >= 2 || undefined}><summary>This is hard for me to do</summary><div className="stack tight"><p>Try the slower speed, and repeat it as often as you like. If hearing the voice or tapping in time is difficult, ask someone to do it with you. They hear and tap the code, so pick someone who won’t tell you.</p><label className="check"><input type="checkbox" checked={helper} onChange={(e) => setHelper(e.target.checked)} /><span>Someone is here to help me with the real one.</span></label><div><button className="btn alt" disabled={!helper} onClick={() => setStage('prepare')}>Continue with a helper</button></div></div></details>}
       </div>}
 
       {(stage === 'prepare' || stage === 'loading') && <div className="guide">
@@ -131,7 +135,7 @@ export function PasscodeSetup({ device, ops, onLive }: { device: Device; ops: Re
             <li>If you miss one, press “I made a mistake”. We will start again with a new code.</li>
             <li>Do not write anything down or record the sound. That would undo the point.</li>
           </ul>
-          <details><summary>Are you using this page on the same {name}?</summary><p>That works too. Press start, switch to {path[0]}, and the sound keeps playing. Come back here when it ends. A second device is easier if you have one.</p></details>
+          {device.kind !== 'mac' && <details><summary>This page is open on the same {name}</summary><div className="stack tight"><p><b>Use another screen if you possibly can.</b> When you switch to {path[0]}, your browser may pause the sound. We can’t promise that it keeps playing.</p><p>If you have only this {name}, keep the volume up and choose 60 seconds. If the voice stops, come back here and press Resume. If you lose your place, press “I made a mistake”. Your passcode is saved either way, so you can’t get locked out.</p></div></details>}
           <Problem>{error}</Problem>
           <div className="actions"><button className="btn" disabled={stage === 'loading'} onClick={begin}>{stage === 'loading' ? 'Preparing your passcode…' : `Start the ${lead} second countdown`}</button><button className="link" disabled={stage === 'loading'} onClick={() => setStage('practice')}>Practice more</button></div>
         </div>
@@ -162,3 +166,13 @@ export function PasscodeSetup({ device, ops, onLive }: { device: Device; ops: Re
     </div>
   )
 }
+
+/** What the voice sounds like in words, before it matters. */
+const Examples = ({ letters }: { letters: boolean }) => (
+  <table className="cues"><thead><tr><th scope="col">You hear</th><th scope="col">You tap</th></tr></thead><tbody>
+    <tr><td>“Tap four.”</td><td>4</td></tr>
+    <tr><td>“What is two plus three? Tap the answer.”</td><td>5</td></tr>
+    {letters && <tr><td>“Tap the key with B, as in boat.”</td><td>2, the ABC key</td></tr>}
+    <tr><td>“Tap delete, once.”</td><td>The delete key</td></tr>
+  </tbody></table>
+)

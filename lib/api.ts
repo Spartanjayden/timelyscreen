@@ -12,7 +12,7 @@ export async function api<T = unknown>(op: string, args: object = {}): Promise<R
   if (error.code === '42501' || error.code?.startsWith('PGRST3')) return { ok: false, code: 'signed_out', message: 'Your session ended. Please sign in again.' }
   // Never log arguments or results: only what failed.
   console.error('ts_api failed', op, error.code)
-  return { ok: false, code: 'unavailable', message: 'We could not reach TimelyScreen. Check your connection and try again.' }
+  return { ok: false, code: 'unavailable', message: 'We could not reach the server. Check your connection and try again.' }
 }
 
 export const currentUser = cache(async () => {

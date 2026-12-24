@@ -13,8 +13,8 @@ const call = async (method, body) => {
 const template = (n) => readFileSync(new URL(`../supabase/templates/${n}.html`, import.meta.url), 'utf8')
 const want = {
   site_url: site, uri_allow_list: site + '/**', password_min_length: 10, mailer_autoconfirm: false, mailer_secure_email_change_enabled: true,
-  mailer_subjects_confirmation: 'Confirm your TimelyScreen account', mailer_templates_confirmation_content: template('confirmation'),
-  mailer_subjects_recovery: 'Reset your TimelyScreen password', mailer_templates_recovery_content: template('recovery'),
+  mailer_subjects_confirmation: 'Confirm your email address', mailer_templates_confirmation_content: template('confirmation'),
+  mailer_subjects_recovery: 'Reset your password', mailer_templates_recovery_content: template('recovery'),
   mailer_subjects_email_change: 'Confirm your new email address', mailer_templates_email_change_content: template('email_change'),
 }
 const have = await call('GET')

@@ -5,7 +5,7 @@ import { currentUser, requireOverview } from '@/lib/api'
 import { planName } from '@/lib/plans'
 import { billingOpen } from '@/lib/stripe'
 
-export const metadata = { title: 'Account' }
+export const metadata = { title: { absolute: 'Account' } }
 export default async function Account({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
   const { billing } = await searchParams
   const { account: a, devices } = await requireOverview('/account')

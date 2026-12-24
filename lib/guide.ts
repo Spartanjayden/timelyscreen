@@ -9,12 +9,16 @@ export type Step = {
   /** Where to go, when the step starts from a different place. */
   path?: string[]
   detail?: string
+  /** Why this step protects anything. */
+  why?: string
   screen?: Screen
   expect: string
   help: string[]
   /** Something only the customer can check. The app cannot see it. */
   confirm?: string
   sites?: boolean
+  /** Makes the split recovery password. */
+  solo?: boolean
 }
 type Setup = { kind: Kind; os: Os; restrictions: Restrictions; recovery: Recovery | null }
 
@@ -32,7 +36,7 @@ export function passcodePath({ kind, os }: Pick<Setup, 'kind' | 'os'>) {
 }
 
 /** Builds the settings walkthrough for one device from the choices its owner made. */
-export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
+export function buildGuide({ kind, os, restrictions: r, recovery }: Setup): Step[] {
   const mac = kind === 'mac', now = os === '27'
   const root = mac ? 'System Settings' : 'Settings'
   const device = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac' }[kind]
@@ -75,12 +79,13 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
         ? { title: 'Passcode & Management', back: 'Screen Time', rows: [{ label: 'Turn On App & Website Activity', tap: true, link: true }, { label: 'Share Across Devices' }] }
         : { title: 'App & Website Activity', back: 'Screen Time', rows: [{ label: 'App & Website Activity', on: true, tap: true }] },
       expect: 'The switch is on, or you already see a chart of your activity.',
-      help: ['If you see a chart, or an option to turn it off, it is already on.', now ? 'This page may be called Manage Screen Time. You can also turn it on from Screen Time Schedule or Time Allowances.' : 'On some versions the switch is on the first Screen Time page.', 'Limits and schedules need this. It records usage on your device, and TimelyScreen never sees it.'],
+      help: ['If you see a chart, or an option to turn it off, it is already on.', now ? 'This page may be called Manage Screen Time. You can also turn it on from Screen Time Schedule or Time Allowances.' : 'On some versions the switch is on the first Screen Time page.', 'Limits and schedules need this. It records usage on your device, and we never see it.'],
     },
     {
       title: 'Turn off Share Across Devices',
       path: now ? ['Screen Time', 'Passcode & Management'] : ['Screen Time'],
-      detail: `With sharing on, Apple copies one Screen Time passcode to all your devices. A passcode set on another device could then replace the one we hold for this ${device}.`,
+      detail: `Find it at the bottom of the page.`,
+      why: `With sharing on, Apple copies one Screen Time passcode to all your devices. A passcode set on another device could then replace the one we hold for this ${device}.`,
       screen: { title: now ? 'Passcode & Management' : 'Screen Time', back: now ? 'Screen Time' : root, rows: [{ label: 'Share Across Devices', value: 'Off', tap: true }] },
       expect: 'The switch is off.',
       help: ['Scroll to the bottom of the page if you do not see it.', now ? 'This page may be called Manage Screen Time.' : search, 'Do the same on every device you set up. Each one gets its own limits and its own passcode.'],
@@ -89,21 +94,32 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
     {
       title: 'Keep essential apps available',
       path: ['Screen Time', 'Always Allowed'],
+      why: 'You won’t be able to change this list during your commitment. Getting it right now is what keeps the lock from becoming a problem.',
       detail: 'Add anything you need for safety, health, work or signing in, such as Maps, your bank and your authenticator app.',
       screen: { title: 'Always Allowed', back: 'Screen Time', rows: [{ label: now ? 'Add Apps' : 'Choose Apps', tap: true, link: true }, { label: 'Phone', value: 'Allowed' }, { label: 'Messages', value: 'Allowed' }, { label: 'Maps', value: 'Allowed' }] },
       expect: 'Everything you cannot do without is listed as allowed.',
-      help: ['You will not be able to change this list during your commitment, so think about travel, emergencies and two-step sign-in.', 'Do not add the apps you are trying to limit.'],
+      help: ['Think about travel, emergencies and two-step sign-in.', 'Do not add the apps you are trying to limit.'],
       confirm: 'I can still reach everything I need for safety, health and work.',
     })
 
   // ------------------------------------------------------------ apps to remove
-  if (r.web || r.install) add('Remove apps', {
-    title: mac ? 'Delete apps that get around the filter' : 'Delete other browsers and unwanted apps',
-    detail: mac ? 'Move browsers other than Safari, and any app you want to stop using, to the Trash.' : 'Website rules may not reach inside other browsers and social apps. Delete the ones you do not need, and use their websites in Safari instead.',
+  if (r.install) add('Your apps', {
+    title: 'Install what you still need',
+    detail: 'Open the App Store and add anything missing: a bank, work, travel, health or sign-in app.',
+    why: 'Installing will be blocked until your date. This is the last easy moment.',
+    screen: { title: 'App Store', rows: [{ label: 'Search', tap: true }, { label: 'Updates' }] },
+    expect: 'Every app you rely on is on the device.',
+    help: ['Not sure? Look at what you used this week, and at anything you only need when travelling.', 'Updates to apps you already have still arrive.'],
+    confirm: 'I have the apps I need.',
+  })
+  if (r.web || r.install) add('Your apps', {
+    title: mac ? 'Delete apps that get around the filter' : 'Delete the apps that pull you back',
+    detail: mac ? 'Move browsers other than Safari, and any app you want to stop using, to the Trash.' : 'Usually that means other browsers, X, Reddit and Telegram. If you still need one for something else, use its website in Safari.',
+    why: 'Apple’s website filter works in Safari. Inside other browsers and social apps it may not, and it can’t remove adult posts from an app.',
     screen: mac ? undefined : { title: 'Remove app?', rows: [{ label: 'Delete App', tap: true, link: true }, { label: 'Remove from Home Screen', link: true }, { label: 'Cancel', link: true }] },
     expect: 'The apps are gone, not only hidden.',
-    help: [mac ? 'Open Finder, then Applications, to check.' : 'Touch and hold the app, tap Remove App, then Delete App. “Remove from Home Screen” only hides it.', 'Back up anything you want to keep first. Install anything you still need now.'],
-    confirm: 'I deleted the apps I want gone and installed the ones I need.',
+    help: [mac ? 'Open Finder, then Applications, to check.' : 'Touch and hold the app, tap Remove App, then Delete App. “Remove from Home Screen” only hides it.', 'Back up anything you want to keep first.', 'Deleting an app does not close your account with it.'],
+    confirm: 'The apps I want gone are deleted.',
   })
 
   // ------------------------------------------------------------ websites
@@ -114,11 +130,12 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
       path: ['Screen Time', 'Apps & Websites', 'Restrictions'],
       screen: { title: 'Restrictions', back: 'Apps & Websites', rows: [{ label: 'Websites', head: true }, { label: 'Filtering', value: 'Unrestricted', tap: true }] },
       expect: 'You see Filtering under Websites.',
-      help: ['On some devices this is under Content & Privacy Restrictions, then App Store, Media, Web, & Games, then Web Content.', 'If you see neither, remove this device and add it again as version 26 or earlier, to follow the older route.', 'Some countries ask you to confirm your age with Apple before these options appear.'],
+      help: ['On some devices this is under Content & Privacy Restrictions, then App Store, Media, Web, & Games, then Web Content.', 'If you see neither, change the software version at the top of this page, to follow the older route.', 'Some countries ask you to confirm your age with Apple before these options appear.'],
     }, {
       title: 'Choose Limit Adult Websites',
       path: ['Restrictions', 'Filtering'],
       screen: { title: 'Filtering', back: 'Restrictions', rows: [{ label: 'Unrestricted' }, { label: 'Limit Adult Websites', check: true, tap: true }, { label: 'Approved Websites Only' }] },
+      why: 'This is the main filter. It blocks many adult sites by itself, and any address you add.',
       expect: 'A tick appears next to Limit Adult Websites.',
       help: ['“Approved Websites Only” blocks everything except a list you write. Most people do not want that.', search],
     })
@@ -137,6 +154,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
     }, {
       title: 'Choose Limit Adult Websites',
       screen: { title: 'Web Content', back: 'Back', rows: [{ label: 'Unrestricted' }, { label: 'Limit Adult Websites', check: true, tap: true }, { label: mac ? 'Allowed Websites Only' : 'Only Approved Websites' }] },
+      why: 'This is the main filter. It blocks many adult sites by itself, and any address you add.',
       expect: 'A tick appears, and lists called Always Allow and Never Allow show below.',
       help: ['The approved-only option blocks everything except a list you write. Most people do not want that.', 'If the lists do not appear, go back one page and open Web Content again.'],
     })
@@ -148,7 +166,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
         ? { title: 'Apps & Websites', back: 'Screen Time', rows: [{ label: 'Blocked', head: true }, { label: 'example.org', value: 'Blocked' }, { label: 'Add Website', tap: true, link: true }] }
         : { title: 'Web Content', back: 'Back', rows: [{ label: 'Limit Adult Websites', check: true }, { label: 'Never Allow', head: true }, { label: 'https://example.org' }, { label: 'Add Website', tap: true, link: true }] },
       expect: 'Each address is listed as blocked.',
-      help: ['Blocking a site such as reddit.com blocks all of it, not only adult posts.', 'Leave your email, bank and TimelyScreen off the list.', now ? 'If you cannot add an address here, visit the site once in Safari, then find it in this list and choose Block Website.' : mac ? 'On a Mac, choose Customize next to Limit Adult Websites, then the plus button under Restricted.' : 'Enter the address only, with no page after it.'],
+      help: ['Blocking reddit.com or x.com blocks all of it, not only adult posts. For X, add twitter.com too.', 'Leave your email, your bank and this site off the list.', now ? 'If you cannot add an address here, visit the site once in Safari, then find it in this list and choose Block Website.' : mac ? 'On a Mac, choose Customize next to Limit Adult Websites, then the plus button under Restricted.' : 'Enter the address only, with no page after it.'],
       sites: r.sites,
     }, {
       title: 'Check that it works',
@@ -166,7 +184,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
     if (now) add('Limit app time', {
       title: 'Open Time Allowances', path: ['Screen Time', 'Time Allowances'], screen: home('Time Allowances'),
       expect: 'You see a daily total and a list of categories.',
-      help: ['Time Allowances replaced App Limits in version 27.', 'If you see App Limits instead, your device has an earlier version. Go back to your choices and change the software version.'],
+      help: ['Time Allowances replaced App Limits in version 27.', 'If you see App Limits instead, your device has an earlier version. Change it at the top of this page.'],
     }, {
       title: `Set your category to ${t} a day`, path: ['Time Allowances'],
       detail: 'Tap a category such as Social Media, then drag the slider. Use Manage Categories to add one that is missing.',
@@ -201,7 +219,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
       detail: 'Turn on Schedule, tap Add Schedule and choose your days.',
       screen: { title: 'Screen Time Schedule', back: 'Screen Time', rows: [{ label: 'Schedule', on: true, tap: true }, { label: 'Add Schedule', link: true }] },
       expect: 'You see a schedule with at least one time window.',
-      help: ['Screen Time Schedule replaced Downtime in version 27. If you see Downtime, change the software version in your choices.'],
+      help: ['Screen Time Schedule replaced Downtime in version 27. If you see Downtime, change the software version at the top of this page.'],
     }, {
       title: 'Set the hours when apps are available', path: ['Screen Time Schedule', 'Time Window'],
       detail: `You want time away from ${from} to ${to}. In version 27 a window is the time you can use apps, so set it from ${to} to ${from}.`,
@@ -230,7 +248,7 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
     add('Lock the App Store', {
       title: `Set ${label.join(' and ')} to ${value}`,
       path: now ? ['Screen Time', 'Apps & Websites', 'App Store'] : ['Screen Time', 'Content & Privacy Restrictions', 'iTunes & App Store Purchases'],
-      detail: r.install ? 'Do this after you have installed everything you need. App updates still arrive.' : undefined,
+      why: r.install ? 'A new browser is the quickest way around a website filter. This closes that door.' : 'It keeps the apps that help you from disappearing on a bad night.',
       screen: { title: now ? 'App Store' : 'iTunes & App Store Purchases', back: 'Back', rows: label.map((l) => ({ label: l, value, tap: true })) },
       expect: `${label.join(' and ')} ${label.length > 1 ? 'both show' : 'shows'} ${value}.`,
       help: [now ? 'If you do not see App Store here, open Content & Privacy Restrictions and look for app installation settings.' : 'Content & Privacy Restrictions must be on at the top of the previous page.', 'You will not be able to add apps until your commitment ends. Choose a shorter commitment if that worries you.', search],
@@ -240,11 +258,19 @@ export function buildGuide({ kind, os, restrictions: r }: Setup): Step[] {
   if (r.account) add('Lock account changes', {
     title: 'Set Account Changes to Don’t Allow',
     path: ['Screen Time', 'Content & Privacy Restrictions', 'Allow Changes To'],
-    detail: 'This stops someone signing out of your Apple Account to get around your limits.',
+    why: 'Signing out of an Apple Account can loosen Screen Time. This stops it being used as a shortcut.',
     screen: { title: 'Allow Changes To', back: 'Back', rows: [{ label: 'Passcode & Face ID', value: 'Allow' }, { label: 'Accounts', value: 'Don’t Allow', tap: true }, { label: 'Cellular Data', value: 'Allow' }] },
     expect: 'Accounts shows Don’t Allow.',
     help: ['It may be called Account Changes. Scroll to the bottom half of the page.', 'Leave Passcode & Face ID on Allow, so that you can still change your unlock passcode.', search],
     confirm: 'Account changes are not allowed.',
+  })
+  if (recovery === 'solo') add('Recovery account', {
+    title: 'Make a second Apple Account', solo: true,
+    detail: 'You use it for one thing: recovering this passcode. Your everyday account stays signed in and unchanged. Use an email address you don’t use for anything else.',
+    why: 'Whoever can sign in to the recovery account can reset the passcode. Splitting its password means neither of us can do that alone.',
+    expect: 'You have a new Apple Account, and your half of its password is somewhere safe.',
+    help: ['Create the account at account.apple.com, on this screen.', 'Apple also asks for a phone number. Anyone who can use that number may be able to reset the account, so this is slow rather than impossible.'],
+    confirm: 'The account exists, and I saved my half.',
   })
   return steps
 }

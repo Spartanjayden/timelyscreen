@@ -220,7 +220,7 @@ describe('emergency route', () => {
 })
 
 describe('split recovery password', () => {
-  const half = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'
+  const half = 'ABCDEFGHIJKL2345'
   it('needs our half before it starts, and returns it with the code', async () => {
     const u = await person('annual'); const { id } = await device(u)
     await api(u, 'configure', { id, ...choices, recovery: 'solo' })
@@ -246,5 +246,27 @@ describe('split recovery password', () => {
       await c.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: u, role: 'authenticated' })])
       await expect(c.query(`select public.ts_api('configure', $1)`, [JSON.stringify({ id, ...choices, recovery: 'solo' })])).rejects.toMatchObject({ hint: 'invalid' })
     } finally { await c.query('rollback'); c.release(); }
+  })
+})
+describe('sealed copy', () => {
+  const round = (days: number) => Math.floor((Date.now() / 1000 + days * 86400 - 1692803367) / 3) + 1
+  const text = 'x'.repeat(200)
+  it('is kept only while it opens well after the commitment', async () => {
+    const u = await person('annual')
+    const { id } = await upTo(u, 'issued')
+    expect(await code(api(u, 'sealed', { id }))).toBe('not_found')
+    await api(u, 'seal', { id, text, round: round(21) })
+    expect(await code(api(await person('annual'), 'sealed', { id }))).toBe('not_found')
+    await api(u, 'played', { id }); await api(u, 'activate', { id, confirmed: true })
+    expect((await api(u, 'sealed', { id })).text).toBe(text)
+    expect(await code(api(u, 'seal', { id, text, round: round(1) }))).toBe('wrong_state')
+    await expire(id); await api(u, 'extend', { id, days: 30 })
+    expect(await code(api(u, 'sealed', { id }))).toBe('not_found')
+  })
+  it('is dropped when setup was finished long after the code was made', async () => {
+    const u = await person('annual')
+    const { id } = await upTo(u, 'issued')
+    await api(u, 'seal', { id, text, round: round(8) }); await api(u, 'played', { id }); await api(u, 'activate', { id, confirmed: true })
+    expect(await code(api(u, 'sealed', { id }))).toBe('not_found')
   })
 })

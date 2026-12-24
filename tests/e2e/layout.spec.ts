@@ -1,22 +1,25 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
-import { addDevice, db, member } from './helpers'
+import { addDevice, db, member, passPractice } from './helpers'
 
 // Every screen at phone, tablet and laptop sizes: nothing overflows, and no accessibility faults.
 // Set SHOTS to a folder to keep a picture of each.
-const sizes = [['phone', 390, 844], ['tablet', 820, 1180], ['laptop', 1440, 900]] as const
+const sizes = [['320', 320, 640], ['375', 375, 667], ['390', 390, 844], ['430', 430, 932], ['768', 768, 1024], ['1024', 1024, 768], ['1440', 1440, 900], ['1920', 1920, 1080]] as const
 async function inspect(page: Page, name: string) {
   for (const [size, width, height] of sizes) {
     await page.setViewportSize({ width, height })
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     expect(wide, `${name} overflows at ${size}`).toBeLessThanOrEqual(0)
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${size}.png`, fullPage: true })
+    if (process.env.SHOTS && (width === 390 || width === 1440)) await page.screenshot({ path: `${process.env.SHOTS}/${name}-${size}.png`, fullPage: true })
   }
-  const { violations } = await new AxeBuilder({ page }).analyze()
-  expect(violations.map((v) => `${name}: ${v.id} ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 })
+    const { violations } = await new AxeBuilder({ page }).analyze()
+    expect(violations.map((v) => `${name} at ${width}: ${v.id} ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
+  }
 }
 test('public pages', async ({ page }) => {
-  for (const p of ['/', '/pricing', '/login', '/signup', '/signup?sent=a@example.test', '/forgot', '/reset', '/demo', '/guides', '/guides/limits', '/support', '/terms', '/privacy', '/nothing-here']) {
+  for (const p of ['/', '/start', '/pricing', '/login', '/signup', '/signup?sent=a@example.test', '/forgot', '/reset', '/demo', '/guides', '/guides/limits', '/guides/first-days', '/guides/more-help', '/support', '/terms', '/privacy', '/nothing-here']) {
     await page.goto(p)
     await inspect(page, 'public' + p.replace(/\W+/g, '-'))
   }
@@ -43,7 +46,7 @@ test('choosing and guided setup', async ({ page }) => {
   }
   await page.getByRole('button', { name: 'Play test sound' }).click(); await inspect(page, 'passcode-1-sound')
   await page.getByRole('button', { name: 'Yes, clearly' }).click(); await inspect(page, 'passcode-2-practice')
-  await page.getByRole('button', { name: 'Skip practice' }).click(); await inspect(page, 'passcode-3-prepare')
+  await passPractice(page); await inspect(page, 'passcode-3-prepare')
   await page.getByRole('button', { name: /^Start the/ }).click()
   await expect(page.getByRole('timer')).toBeVisible(); await inspect(page, 'passcode-4-countdown')
   await page.locator('audio').evaluate((a: HTMLAudioElement) => { a.currentTime = 50 })

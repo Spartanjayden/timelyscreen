@@ -1,4 +1,4 @@
-TimelyScreen spoken instructions. Original wording, synthesized offline with Kokoro-82M, voice af_heart.
+DETOXXX spoken instructions. Original wording, synthesized offline with Kokoro-82M, voice af_heart.
 Clips were trimmed, levelled and joined.
 Model: https://huggingface.co/hexgrad/Kokoro-82M
 Licence: Apache License 2.0, https://www.apache.org/licenses/LICENSE-2.0

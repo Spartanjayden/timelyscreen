@@ -1,13 +1,13 @@
 import { Practice } from '@/components/practice'
 
-export const metadata = { title: 'Try the passcode practice', description: 'Hear how TimelyScreen helps you set a passcode without learning it.' }
+export const metadata = { title: 'Try the passcode', description: 'Enter a made-up code by ear and see how much of it you remember. Nothing on your device changes.' }
 export default function Demo() {
   return (
     <main id="main"><div className="narrow stack">
-      <div className="stack tight"><h1>Try setting a passcode</h1><p>Turn your sound on. A voice will tell you what to tap, twice, because an iPhone asks twice. The code is made up, and nothing on your device changes.</p></div>
-      <Practice />
-      <p className="soft small">In the real one, the instructions are spoken only, and you tap on your own device.</p>
-      <p><a href="/signup">Create an account</a> or <a href="/pricing">see prices</a>.</p>
+      <div className="stack tight"><h1>Try to remember it</h1><p className="soft">Turn your sound on and tap what you hear. At the end, tell us the code. It takes about two minutes, and nothing on your device changes.</p></div>
+      <Practice quiz />
+      <p className="soft small">Here you see the words too. The real instructions are spoken only, follow the same rules, and you tap on your own device.</p>
+      <p><a href="/start">Build your setup</a> or <a href="/pricing">see prices</a>.</p>
     </div></main>
   )
 }

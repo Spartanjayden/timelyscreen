@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { addDevice, choose, db, endNow, hearPasscode, member, readCode, startCommitment, walkGuide } from './helpers'
+import { addDevice, choose, db, endNow, hearPasscode, member, passPractice, practise, readCode, startCommitment, walkGuide } from './helpers'
 
 const recover = 'Let’s see where your iPhone got to'
 async function ready(page: Parameters<typeof member>[0], name = 'My iPhone') {
@@ -58,7 +58,7 @@ test('a dropped connection while preparing loses nothing', async ({ page }) => {
   await page.route('**/instructions?*', async (r) => { await r.fetch({ headers: { ...(await r.request().allHeaders()), 'sec-fetch-site': 'same-origin' } }); await r.abort() })
   await page.getByRole('button', { name: 'Play test sound' }).click()
   await page.getByRole('button', { name: 'Yes, clearly' }).click()
-  await page.getByRole('button', { name: 'Skip practice' }).click()
+  await passPractice(page)
   await page.getByRole('button', { name: /^Start the/ }).click()
   await expect(page.getByRole('heading', { name: recover })).toBeVisible()
   expect((await secrets(id)).held).toBe(true)
@@ -91,7 +91,7 @@ test('two tabs cannot create two codes', async ({ page, context }) => {
   await hearPasscode(page, { finish: false })
   await other.getByRole('button', { name: 'Play test sound' }).click()
   await other.getByRole('button', { name: 'Yes, clearly' }).click()
-  await other.getByRole('button', { name: 'Skip practice' }).click()
+  await passPractice(other)
   await other.getByRole('button', { name: /^Start the/ }).click()
   await expect(other.getByRole('heading', { name: recover })).toBeVisible()
   expect(await secrets(id)).toEqual({ retired: 0, held: true, status: 'passcode_issued' })
@@ -139,22 +139,8 @@ test('choices can be changed before the passcode, and need at least one limit', 
 test('practice accepts the right taps', async ({ page }) => {
   test.setTimeout(150_000)
   await page.goto('/demo')
-  await page.getByRole('button', { name: 'Start practice' }).click()
-  const key = (t: string) => {
-    if (t.includes('delete')) return 'Backspace'
-    let m = t.match(/^Tap (\d)\./); if (m) return m[1]
-    m = t.match(/with ([A-Z]),/); if (m) return String(['ABC', 'DEF', 'GHI', 'JKL', 'MNO', 'PQRS', 'TUV', 'WXYZ'].findIndex((k) => k.includes(m![1])) + 2)
-    m = t.match(/(\d+) ([+−]) (\d+)/); if (m) return String(m[2] === '+' ? +m[1] + +m[3] : +m[1] - +m[3])
-    return null
-  }
-  let last = ''
-  const over = page.getByRole('heading', { name: 'You got it both times.' })
-  const end = Date.now() + 100_000
-  while (Date.now() < end && !(await over.isVisible())) {
-    const now = await page.evaluate(() => { const c = document.querySelector('.cue'); return c ? c.textContent + '|' + c.getAttribute('data-n') : '' })
-    const text = now.split('|')[0]
-    if (text && now !== last) { last = now; const k = key(text); if (k) await page.keyboard.press(k) }
-    await page.waitForTimeout(150)
-  }
-  await expect(over).toBeVisible()
+  await practise(page)
+  await expect(page.getByLabel('So, what was the code?')).toBeVisible()
+  await page.getByRole('button', { name: 'I have no idea' }).click()
+  await expect(page.getByText(/The code was \d{4}/)).toBeVisible()
 })

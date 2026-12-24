@@ -2,15 +2,6 @@ import type { Screen } from '@/lib/guide'
 import type { Kind } from '@/lib/types'
 import { Check, ChevronRight } from 'lucide-react'
 
-export function Mark({ size = 32 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true">
-      <rect width="40" height="40" rx="12" fill="#14523f" />
-      <path fill="#fff" d="M9 8h22c0 6-5 10-9 12 4 2 9 6 9 12H9c0-6 5-10 9-12-4-2-9-6-9-12Z" />
-      <path fill="#14523f" d="M14 29q6-9 12 0Z" />
-    </svg>
-  )
-}
 export function Track({ at }: { at: number }) {
   const names = ['Choose', 'Set up', 'Passcode', 'Start']
   return (

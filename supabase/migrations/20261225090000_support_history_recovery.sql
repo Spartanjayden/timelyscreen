@@ -19,7 +19,9 @@ alter table ts_private.devices add constraint devices_recovery_check check (reco
 alter table ts_private.devices
   add column practiced_at timestamptz,
   add column share_id uuid unique references vault.secrets(id) on delete restrict,
-  add column end_notice_for timestamptz;
+  add column end_notice_for timestamptz,
+  add column sealed text,             -- the code, locked by a public time service we do not run
+  add column sealed_until timestamptz;
 
 -- One row per commitment. It outlives the device, so that history is not lost by tidying up.
 create table ts_private.history (
@@ -185,7 +187,7 @@ language sql stable set search_path = '' as $$
     'status', ts_private.status_of(d), 'days', d.days, 'recovery', d.recovery,
     'restrictions', d.restrictions, 'guideStep', d.guide_step, 'issuedAt', d.issued_at,
     'startedAt', d.started_at, 'unlockAt', d.unlock_at, 'extensions', d.extensions,
-    'purgeAfter', d.purge_after, 'hasCode', d.secret_id is not null, 'hasShare', d.share_id is not null,
+    'purgeAfter', d.purge_after, 'hasCode', d.secret_id is not null, 'hasShare', d.share_id is not null, 'sealedUntil', d.sealed_until,
     'emergency', case when d.status in ('active', 'extended') and d.unlock_at > now() then ts_private.emergency_of(d.id) end,
     'earlierCodes', (select count(*) from ts_private.retired_codes r where r.device_id = d.id))
 $$;
@@ -385,7 +387,7 @@ begin
       or st not in ('configuring', 'ready_for_passcode', 'passcode_issued', 'awaiting_confirmation', 'recovery_required') then
       perform ts_private.fail('wrong_state', 'This device is not using a split recovery password.');
     end if;
-    if coalesce(args->>'share', '') !~ '^[A-Z2-7]{32}$' then perform ts_private.fail('invalid', 'That recovery half is not valid.'); end if;
+    if coalesce(args->>'share', '') !~ '^[A-Z2-7]{16}$' then perform ts_private.fail('invalid', 'That recovery half is not valid.'); end if;
     update ts_private.devices set share_id = vault.create_secret(args->>'share') where id = d.id;
     delete from vault.secrets where id = d.share_id;
 
@@ -411,12 +413,25 @@ begin
         and ts_private.read_code(r.secret_id) = pin);
     end loop;
     secret := vault.create_secret(pin);
-    update ts_private.devices set secret_id = secret, issued_at = now() where id = d.id;
+    update ts_private.devices set secret_id = secret, issued_at = now(), sealed = null, sealed_until = null where id = d.id;
     perform ts_private.move(d, 'passcode_issued');
     -- Mac keyboards have no letters under the numbers.
     first := ts_private.instructions(pin, d.kind <> 'mac');
     loop second := ts_private.instructions(pin, d.kind <> 'mac'); exit when second <> first; end loop;
-    return jsonb_build_object('passes', jsonb_build_array(first, second));
+    return jsonb_build_object('passes', jsonb_build_array(first, second), 'days', d.days);
+
+  when 'seal' then
+    if st <> 'passcode_issued' then perform ts_private.fail('wrong_state', 'This device has moved on to another step.'); end if;
+    if coalesce(length(args->>'text'), 0) not between 100 and 4000 or coalesce(args->>'round', '') !~ '^[0-9]{1,10}$' then
+      perform ts_private.fail('invalid', 'That sealed copy is not valid.');
+    end if;
+    -- drand quicknet: one round every three seconds since its first.
+    update ts_private.devices set sealed = args->>'text', sealed_until = to_timestamp(1692803367 + ((args->>'round')::bigint - 1) * 3) where id = d.id;
+
+  when 'sealed' then
+    if st not in ('active', 'extended') or d.sealed is null then perform ts_private.fail('not_found', 'There is no sealed copy for this commitment.'); end if;
+    perform ts_private.log('owner', 'sealed_copy_downloaded', d);
+    return jsonb_build_object('text', d.sealed, 'until', d.sealed_until);
 
   when 'played' then
     if st = 'passcode_issued' then perform ts_private.move(d, 'awaiting_confirmation');
@@ -446,6 +461,8 @@ begin
       update ts_private.devices set started_at = now(), unlock_at = now() + d.days * interval '24 hours' where id = d.id;
       -- A request left over from the last commitment must not open this one.
       update ts_private.emergencies set cancelled_at = now() where device_id = d.id and cancelled_at is null and released_at is null;
+      -- A copy sealed for an earlier date would open too soon, so it is dropped.
+      update ts_private.devices set sealed = null, sealed_until = null where id = d.id and sealed_until < unlock_at + interval '7 days';
       perform ts_private.move(d, 'active');
       insert into ts_private.history(owner_id, device_id, device_name, kind, started_at, ends_at, days)
       values (uid, d.id, d.name, d.kind, now(), now() + d.days * interval '24 hours', d.days);
@@ -461,7 +478,8 @@ begin
         case when (plan->>'entitled')::boolean then 'Your plan allows up to ' || (plan->>'maxDays') || ' days at a time.'
         else 'Your plan has ended. You can still get your passcode, or renew to extend.' end);
     end if;
-    update ts_private.devices set days = n, unlock_at = now() + n * interval '24 hours', extensions = extensions + 1 where id = d.id;
+    update ts_private.devices set days = n, unlock_at = now() + n * interval '24 hours', extensions = extensions + 1,
+      sealed = null, sealed_until = null where id = d.id;
     update ts_private.emergencies set cancelled_at = now() where device_id = d.id and cancelled_at is null and released_at is null;
     perform ts_private.move(d, 'extended');
     update ts_private.history set done_days = days, days = days + n, extensions = extensions + 1, ends_at = now() + n * interval '24 hours'

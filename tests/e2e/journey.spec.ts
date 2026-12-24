@@ -12,6 +12,7 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
   await test.step('discover and sign up', async () => {
     await page.goto('/')
     await page.getByRole('link', { name: 'Get started' }).first().click()
+    await page.getByRole('link', { name: /Skip this/ }).click()
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Password', { exact: true }).fill(password)
     await page.getByRole('checkbox', { name: /I am an adult/ }).check()
@@ -61,7 +62,7 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
     const { rows } = await db.query('select status, unlock_at, secret_id from ts_private.devices where id = $1', [id])
     expect(rows[0]).toEqual({ status: 'ready_for_passcode', unlock_at: null, secret_id: null })
   })
-  const heard = await test.step('test sound, then hear the real instructions in full', () => hearPasscode(page, { fast: false }))
+  const heard = await test.step('test sound, then hear the real instructions in full', () => hearPasscode(page, { fast: false, practice: true }))
   expect(heard.code).toMatch(/^\d{4}$/)
   expect(heard.again).toBe(heard.code)
   expect(heard.second).not.toEqual(heard.first)
@@ -89,6 +90,7 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
 
   await test.step('early retrieval is refused by the database itself', async () => {
     await expect(other.getByRole('button', { name: /passcode/i })).toHaveCount(0)
+    await expect(other.getByRole('heading', { name: 'What’s next' })).toBeVisible()
     const auth = await (await fetch('http://127.0.0.1:54321/auth/v1/token?grant_type=password', { method: 'POST', headers: { apikey: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) })).json()
     const ask = (op: string) => fetch('http://127.0.0.1:54321/rest/v1/rpc/ts_api', { method: 'POST', headers: { apikey: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH', authorization: 'Bearer ' + auth.access_token, 'content-type': 'application/json' }, body: JSON.stringify({ op, args: { id } }) }).then((r) => r.json())
     expect((await ask('reveal')).hint).toBe('still_locked')

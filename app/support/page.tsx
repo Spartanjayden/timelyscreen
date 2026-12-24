@@ -1,22 +1,37 @@
 import { ActionForm } from '@/components/forms'
-import { support } from '@/lib/actions'
-import { currentUser } from '@/lib/api'
+import { When } from '@/components/when'
+import { replyToTicket, support } from '@/lib/actions'
+import { api, currentUser } from '@/lib/api'
+import type { Ticket } from '@/lib/types'
 
 export const metadata = { title: 'Help' }
-export default async function Support() {
+const topics = [['setup', 'Setting up'], ['passcode', 'My passcode'], ['emergency', 'An emergency request'], ['billing', 'Payment'], ['account', 'My account'], ['other', 'Something else']]
+export default async function Support({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
+  const { topic } = await searchParams
   const user = await currentUser()
+  const r = user ? await api<Ticket[]>('tickets') : null
+  const tickets = r?.ok && Array.isArray(r.data) ? r.data : []
   return (
     <main id="main"><div className="narrow stack wide">
       <h1>Help</h1>
-      <div className="stack tight"><h2>Common problems</h2><div>
+      {tickets.length > 0 && <section className="stack tight"><h2>Your messages</h2><div>{tickets.map((t, i) => (
+        <details key={t.id} open={i === 0 && t.status === 'answered'}><summary>{t.reference}: {t.status === 'open' ? 'waiting for us' : t.status === 'answered' ? 'we replied' : 'closed'}</summary><div className="stack">
+          <div className="thread">{t.events.map((e, n) => <div key={n} className={e.author}><p className="small soft">{e.author === 'team' ? 'DETOXXX' : 'You'}, <When at={e.at} /></p>{e.body}</div>)}</div>
+          <ActionForm action={replyToTicket} label="Send" hidden={{ ticket: t.id }} alt><label className="field">Reply<textarea name="message" required maxLength={4000} style={{ minHeight: 90 }} /></label></ActionForm>
+        </div></details>
+      ))}</div></section>}
+      <section className="stack tight"><h2>Common problems</h2><div>
         <details><summary>My device does not accept the passcode</summary><p>Open the device from your list and choose “It does not work” under the code. If you restarted setup, your device may have kept an earlier code, and we show those too. After several wrong tries, your device makes you wait. Let that time pass first.</p></details>
-        <details><summary>Something stopped halfway through the voice instructions</summary><p>Your passcode is saved. Open your device in TimelyScreen, and tell us what its settings show. We will either carry on or start again with a new code.</p></details>
-        <details><summary>A setting is not where the guide says</summary><p>Apple moves settings between versions. Use the search field at the top of Settings and type the name of the setting. Then check that you chose the right software version for your device.</p></details>
-        <details><summary>I need to get in before my date</summary><p>We do not release passcodes early. For a real emergency, choose “Forgot Passcode?” on your device and reset it with the Apple Account that you, or the person you trust, used for recovery.</p></details>
+        <details><summary>Something stopped halfway through the voice instructions</summary><p>Your passcode is saved. Open your device from your list, and tell us what its settings show. We will either carry on or start again with a new code.</p></details>
+        <details><summary>A setting is not where the guide says</summary><p>Apple moves settings between versions. Check the software version at the bottom of the guide step first. Then use the search field at the top of Settings and type the name of the setting.</p></details>
+        <details><summary>I need to get in before my date</summary><p>Calls and the apps you allowed always work. To change a setting, use “Forgot Passcode?” with the Apple Account chosen for recovery, or open your device here and ask for an emergency release. There is a 24 hour wait, which we can shorten for a real safety or health need.</p></details>
         <details><summary>I cannot sign in</summary><p><a href="/forgot">Reset your password</a> first. If you no longer have the email address, write to us below from an address you do have. We will need to check that the account is yours.</p></details>
-      </div><p><a href="/guides">Browse all guides</a></p></div>
-      <div className="stack" id="contact"><div className="stack tight"><h2>Write to us</h2><p className="soft">Tell us which device you have, its software version and what you see. Never send a passcode, an Apple Account password or a card number.</p></div>
-        <ActionForm action={support} label="Send message" email={user ? undefined : true}><label className="field">Your message<textarea name="message" required minLength={10} maxLength={4000} /></label></ActionForm></div>
+      </div><p><a href="/guides">Browse all guides</a></p></section>
+      <section className="stack" id="contact"><div className="stack tight"><h2>Write to us</h2><p className="soft">Tell us which device you have, its software version and what you see. You don’t need to explain anything personal. Never send a passcode, an Apple Account password or a card number.</p></div>
+        <ActionForm action={support} label="Send message" email={user ? undefined : true}>
+          <label className="field">About<select name="topic" defaultValue={topics.some(([v]) => v === topic) ? topic : 'setup'}>{topics.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
+          <label className="field">Your message<textarea name="message" required minLength={10} maxLength={4000} /></label>
+        </ActionForm></section>
     </div></main>
   )
 }
