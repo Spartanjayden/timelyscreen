@@ -3,13 +3,14 @@ import { When } from '@/components/when'
 import { deleteAccount, portal, setEmail, setPassword, signOut } from '@/lib/actions'
 import { currentUser, requireOverview } from '@/lib/api'
 import { planName } from '@/lib/plans'
+import { signsInWith } from '@/lib/social'
 import { billingOpen } from '@/lib/stripe'
 
 export const metadata = { title: { absolute: 'Account' } }
 export default async function Account({ searchParams }: { searchParams: Promise<{ billing?: string }> }) {
   const { billing } = await searchParams
   const { account: a, devices } = await requireOverview('/account')
-  const user = await currentUser()
+  const user = await currentUser(), ways = signsInWith(user)
   const held = devices.filter((d) => !['draft', 'configuring', 'ready_for_passcode', 'completed'].includes(d.status))
   const manage = a.customer && billingOpen()
   return (
@@ -29,7 +30,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
 
       <section className="stack"><h2>Email</h2><p>You need this address to sign in and get your passcodes back. Keep it up to date.</p>
         <ActionForm action={setEmail} label="Change email" email={user?.email} alt /></section>
-      <section className="stack"><h2>Password</h2><ActionForm action={setPassword} label="Change password" alt><Password fresh label="New password" /></ActionForm></section>
+      <section className="stack"><h2>Password</h2>{ways.length > 0 && <p>You can sign in with {ways.join(' or ')}. Set a password too, in case you lose access to {ways.length > 1 ? 'them' : 'it'}.</p>}<ActionForm action={setPassword} label={ways.length ? 'Set password' : 'Change password'} alt><Password fresh label="New password" /></ActionForm></section>
 
       <section className="stack"><h2>Delete account</h2>
         {held.length ? <p className="note warn">We still hold a passcode for {held.map((d) => d.name).join(', ')}. Deleting your account now could lock you out of your own settings. Finish with {held.length === 1 ? 'that device' : 'those devices'} first.</p> : <>

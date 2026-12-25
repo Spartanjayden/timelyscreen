@@ -45,6 +45,7 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `lib/guide.ts` | Every Screen Time step, by device, version and choice |
 | `lib/practice.ts` | Must match `ts_private.script`. `tests/db/practice.test.ts` compares them |
 | `lib/assess.ts`, `components/assessment.tsx` | Setup questions. Answers must never leave the page |
+| `lib/social.ts`, `app/auth/callback`, `app/welcome` | Google and Apple sign-in. Buttons follow what is on in Supabase |
 | `components/use-op.ts` | Server calls, and the queue behind “Saved” |
 | `supabase/migrations/` | All rules. The newest file replaces `ts_private.api` |
 

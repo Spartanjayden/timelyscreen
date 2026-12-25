@@ -19,6 +19,13 @@ This has only been tested against the Stripe stand-in.
 
 To go back, promote the previous deployment in Vercel. Leave the database as it is. **Not once anyone has started a lockdown:** the version before it cannot show a lockdown, and its support desk stops working. Pause new lockdowns instead, and fix forward.
 
+## Sign in with Google and Apple
+The buttons appear within a minute or so of a provider being switched on in Supabase (Authentication, Sign In / Providers), and go the same way. No release is needed. Both use the callback `https://bfsgeruojmvzxnmqbkpd.supabase.co/auth/v1/callback`. Secrets go only in Supabase.
+- **Someone with a password** gets the same account when Google or Apple confirms the same email address.
+- **Someone who hides their email from Apple** gets a new, separate account. The page after sign-in says so, before it is used. Mail to them arrives only if `detoxx.ca` is registered with Apple under Sign in with Apple for Email Communication.
+- **Apple's secret expires** after six months at most. Make a new one before then, or the Apple button stops working. People can still get in with `/forgot`.
+- **Before switching a provider off,** remember that its users need `/forgot` to set a password.
+
 ## Support
 Give someone the support desk at `/operator`:
 ```sql

@@ -12,6 +12,9 @@ Updated December 24, 2026.
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
 
+## Phase 8: sign in with Google and Apple
+Built and tested against a stand-in for Google and Apple, through the real local auth server. **Not tried with either of them yet**, and neither button shows until its provider is switched on in Supabase, which needs the owner's Google and Apple credentials. New people still confirm that they are an adult and accept the terms, on `/welcome`, before anything opens. How it behaves is in OPERATIONS.md.
+
 ## Phase 7: shorter copy
 December 25, 2026. **Live**, with the emails. Same design, prices, lock and behaviour.
 - **Homepage** went from 1,358 words to 674, with familiar headings and one slogan. The late-night timeline and the comparison table are gone. Their one unique point, that the lock can be beaten, is in the FAQ and on the security page.

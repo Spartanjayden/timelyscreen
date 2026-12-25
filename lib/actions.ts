@@ -9,6 +9,7 @@ import { tell, visitor } from './meta'
 import { lookupKey, plans } from './plans'
 import { brand } from './brand'
 import { siteUrl } from './site'
+import { isSocial, mustAgree } from './social'
 import { billingOpen, stripe } from './stripe'
 import { supabase } from './supabase'
 import type { Code, Device, Result } from './types'
@@ -59,6 +60,29 @@ export async function signIn(_: FormState, form: FormData): Promise<FormState> {
   const { error } = await db.auth.signInWithPassword({ email, password: String(form.get('password') ?? '') })
   if (error) return { email, error: authError(error) }
   redirect(safePath(form.get('next')))
+}
+/** Sends the browser to Google or Apple. They bring it back to auth/callback. */
+export async function social(form: FormData): Promise<void> {
+  const provider = form.get('provider'), next = safePath(form.get('next'))
+  if (!isSocial(provider)) redirect('/login')
+  const { data } = await (await supabase()).auth.signInWithOAuth({ provider, options: { redirectTo: siteUrl() + '/auth/callback?next=' + encodeURIComponent(next), skipBrowserRedirect: true } })
+  redirect(data.url ?? '/login?link=failed')
+}
+/** The part of the sign-up form that Google and Apple leave out. Only now is it a new account, so only now is it reported as one. */
+export async function agree(_: FormState, form: FormData): Promise<FormState> {
+  if (form.get('adult') !== 'on') return { error: 'Confirm that you are an adult setting up your own device.' }
+  const user = await currentUser(), next = safePath(form.get('next'))
+  if (!user) redirect('/login?next=' + encodeURIComponent(next))
+  if (mustAgree(user)) {
+    const { error } = await (await supabase()).auth.updateUser({ data: { agreed: new Date().toISOString() } })
+    if (error) return { error: authError(error) }
+    const who = await visitor()
+    if (who) after(() => Promise.all([
+      tell('Lead', { id: 'lead-' + user.id, page: '/signup', who, email: user.email, user: user.id }),
+      tell('CompleteRegistration', { id: 'joined-' + user.id, page: '/signup', who, email: user.email, user: user.id }),
+    ]))
+  }
+  redirect(next)
 }
 export async function signOut() {
   const db = await supabase()
@@ -175,6 +199,7 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
   if (!plan) return { error: 'Choose a plan.' }
   const user = await currentUser()
   if (!user) redirect('/signup?next=' + encodeURIComponent('/pricing?plan=' + plan.id))
+  if (mustAgree(user)) redirect('/welcome?next=' + encodeURIComponent('/pricing?plan=' + plan.id))
   if (!billingOpen()) return { error: 'Checkout is not open yet.' }
   // Nobody pays for something they could not use today.
   if (!(await offers()).selling) return { error: 'New lockdowns are not open yet, so there is nothing to buy. You have not been charged.' }

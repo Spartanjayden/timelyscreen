@@ -30,7 +30,7 @@ export default async function Support({ searchParams }: { searchParams: Promise<
         <details><summary>A setting isn’t where the guide says</summary><p>Check that the software version at the bottom of the guide step matches yours. Then search for the setting’s name at the top of Settings.</p></details>
         <details><summary>I need my passcode before my date</summary><p>Open your device page and choose “Get help or stop early”. You can open your passcode 72 hours later. If something is wrong, say so there, and a person can open it sooner. Older commitments show the options you agreed to.</p></details>
         <details><summary>Apple won’t let me create a second account</summary><p>Apple limits how many accounts a person or phone number can have. Try again tomorrow, or contact us below. Nothing is locked until you activate it.</p></details>
-        <details><summary>I can’t sign in</summary><p><a href="/forgot">Reset your password</a>. If you no longer have that email address, contact us below. We’ll need to check that the account is yours.</p></details>
+        <details><summary>I can’t sign in</summary><p>Sign in the same way you did when you joined. If you used a password, you can <a href="/forgot">reset it</a>. If you no longer have that email address, contact us below. We’ll need to check that the account is yours.</p></details>
       </div></section>
       <section className="stack" id="contact"><div className="stack tight"><h2>Contact us</h2><p className="soft">Tell us your device, its software version and what you see. Never send a passcode, an Apple Account password or a card number.</p></div>
         <ActionForm action={support} label="Send message" email={user ? undefined : true}>

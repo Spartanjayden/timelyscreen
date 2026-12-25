@@ -1,6 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
+import { mustAgree } from './social'
 import { supabase } from './supabase'
 import type { Overview, Result } from './types'
 
@@ -32,7 +33,9 @@ export const offers = cache(async () => {
 })
 
 export async function requireOverview(next: string) {
-  if (!(await currentUser())) redirect('/login?next=' + encodeURIComponent(next))
+  const user = await currentUser()
+  if (!user) redirect('/login?next=' + encodeURIComponent(next))
+  if (mustAgree(user)) redirect('/welcome?next=' + encodeURIComponent(next))
   const r = await api<Overview>('overview')
   if (r.ok) return r.data
   if (r.code === 'signed_out') redirect('/login?next=' + encodeURIComponent(next))

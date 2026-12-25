@@ -1,16 +1,18 @@
 import { AdButtons } from '@/components/ad-buttons'
 import { adState } from '@/lib/meta'
 import { page } from '@/lib/seo'
+import { socialNames, socials } from '@/lib/social'
 
 export const metadata = page('Privacy', 'What DETOXX stores, what we never receive, who can open a passcode, and your choices.', '/privacy')
 export default async function Privacy() {
-  const ads = await adState(), on = ads !== 'off'
+  const ads = await adState(), on = ads !== 'off', others = (await socials()).map((p) => socialNames[p]).join(' or ')
   return (
     <main id="main"><article className="narrow prose">
       <h1>Privacy</h1><p className="soft">Effective December 25, 2026</p>
       <p>We collect what we need to hold your passcode and run your account. {on ? <>We advertise with Meta, and tell it about visits, sign-ups and purchases unless you say no. We never tell it what you block, how you set up a device, or anything about a lockdown. <a href="#ads">What we send, and how to stop it</a>.</> : 'There is no advertising, no analytics and no tracking on this site. We never share what you use DETOXX for with anyone who sells ads.'}</p>
       <h2>What we store</h2><ul>
         <li>Your email address, and a protected form of your password.</li>
+        {others && <li>If you sign in with {others}: the email address, name and account number they send us, and a link to your picture if they include one. We only use the email address and number. We never receive that password.</li>}
         <li>For each device: the name you give it, its type and software version, which kinds of limits you chose, your dates and where you are in setup.</li>
         <li>Each passcode, encrypted.</li>
         <li>The password we make for your second Apple Account, encrypted. You use that account only to protect your Screen Time passcode. We store its password so that we can keep it from you until your date, and give it back then. We don’t ask for the account’s email address.</li>
@@ -27,7 +29,7 @@ export default async function Privacy() {
         <li>Your card number. Stripe handles that.</li></ul>
       <h2>Who can open a passcode or password</h2><p>You can, on your date, or early in the ways the terms describe. The people who answer support cannot see either, and every step they take is logged. Because we have to be able to give them back, they are encrypted with a key our systems hold. That means whoever administers the database could technically decrypt them. We limit that access to the owner of the service, and use it only to restore a customer’s own code. If someone broke into our systems, these passwords could be exposed. That is one reason the account should be used for nothing else. <a href="/security">More about security and recovery</a>.</p>
       <h2>How long we keep things</h2><p>A passcode, its sealed copy and the second account’s password are deleted seven days after you tell us you have finished, or when you remove the device. If you start again on the same device before then, we keep the last password until the next lockdown ends, because your account may still use it. Your lockdown history stays until you delete your account. Emails we have sent are removed from our queue after 30 days. Support messages stay while your account exists. Deleting your account deletes your devices, history and messages.</p>
-      <h2>Who helps us run it</h2><p>Supabase stores account data, in Canada. Vercel hosts the website. Stripe takes payments. Resend delivers our emails, so it handles your address and what we write to you. Each handles data only to provide that service.</p>
+      <h2>Who helps us run it</h2><p>Supabase stores account data, in Canada. Vercel hosts the website. Stripe takes payments. Resend delivers our emails, so it handles your address and what we write to you. Each handles data only to provide that service.{others && ` If you sign in with ${others}, they know that you use DETOXX.`}</p>
       {on && <><h2 id="ads">Ads and Meta</h2>
         <p>We use Meta’s pixel and its Conversions API to learn which ads on Facebook and Instagram bring people here. Meta can connect this to your account there, and may use it for its own purposes, such as choosing the ads you see. That means Meta can learn that you visited, joined or paid for DETOXX.</p>
         <p><b>What we send:</b> that you opened the home, demo, pricing, setup or sign-up page, created an account, started a checkout or paid, with the plan and the amount. Also your IP address, browser type and Meta’s cookie or ad click number. When you join or pay, we add your email address, our number for your account and your country in a scrambled form that Meta can match with its own records.</p>

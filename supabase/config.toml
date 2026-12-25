@@ -42,3 +42,18 @@ content_path = "./supabase/templates/recovery.html"
 [auth.email.template.email_change]
 subject = "Confirm your new email address"
 content_path = "./supabase/templates/email_change.html"
+# Local only, with made-up ids. Production's are set in the Supabase dashboard: see OPERATIONS.md.
+[auth.external.google]
+enabled = true
+client_id = "local-stand-in"
+secret = "local-stand-in"
+[auth.external.apple]
+enabled = true
+client_id = "local-stand-in"
+secret = "local-stand-in"
+# The tests send the Google and Apple buttons here, because nobody can sign in to the real ones from a test.
+[auth.external.keycloak]
+enabled = true
+client_id = "local-stand-in"
+secret = "local-stand-in"
+url = "http://host.docker.internal:3199/id"

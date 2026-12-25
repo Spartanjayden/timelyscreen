@@ -4,7 +4,7 @@ const meta = Boolean(process.env.META_PIXEL_ID)
 const policy = (ads) => ({ key: 'Content-Security-Policy', value: [
   "default-src 'self'", `script-src 'self' 'unsafe-inline'${dev ? " 'unsafe-eval'" : ''}${ads ? ' https://connect.facebook.net' : ''}`, "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data:${ads ? ' https://www.facebook.com' : ''}`, "font-src 'self'", `connect-src 'self'${ads ? ' https://www.facebook.com https://connect.facebook.net' : ''}`, "media-src 'self' blob:", "object-src 'none'",
-  "base-uri 'self'", "form-action 'self' https://checkout.stripe.com https://billing.stripe.com", "frame-ancestors 'none'",
+  "base-uri 'self'", `form-action 'self' https://checkout.stripe.com https://billing.stripe.com https://accounts.google.com https://appleid.apple.com ${process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://bfsgeruojmvzxnmqbkpd.supabase.co'}`, "frame-ancestors 'none'",
 ].join('; ') })
 export default {
   poweredByHeader: false,

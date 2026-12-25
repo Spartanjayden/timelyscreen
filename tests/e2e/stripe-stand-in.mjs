@@ -20,6 +20,9 @@ createServer(async (req, res) => {
   const body = new URLSearchParams(raw)
   if (url.pathname.startsWith('/v1/')) calls.push({ method: req.method, path: url.pathname, body: Object.fromEntries(body) })
   if (url.pathname.startsWith('/meta/')) { ads.push({ path: url.pathname, ...JSON.parse(raw) }); return json(res, { events_received: 1 }) }
+  // A stand-in for Google and Apple. The local auth server really exchanges the code and reads the profile; the test decides who signs in.
+  if (url.pathname === '/id/protocol/openid-connect/token') return json(res, { access_token: body.get('code'), token_type: 'bearer', expires_in: 300 })
+  if (url.pathname === '/id/protocol/openid-connect/userinfo') { const email = Buffer.from(req.headers.authorization.slice(7), 'base64url').toString(); return json(res, { sub: 'id-' + email, name: 'Test Person', email, email_verified: true }) }
   if (url.pathname === '/ads') return json(res, ads)
   if (url.pathname === '/calls') return json(res, calls)
   if (url.pathname === '/v1/prices') { const key = url.searchParams.get('lookup_keys[0]'); return json(res, { object: 'list', data: [{ id: 'price_' + key, lookup_key: key }] }) }
@@ -40,4 +43,4 @@ createServer(async (req, res) => {
     res.writeHead(303, { location: s.get('success_url') }); return res.end()
   }
   res.writeHead(404).end('{}')
-}).listen(3199, '127.0.0.1')
+}).listen(3199, '0.0.0.0') // the auth server reaches it from its container
