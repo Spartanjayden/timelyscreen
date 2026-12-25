@@ -2,7 +2,7 @@
 
 Updated December 24, 2026.
 
-**The lockdown is live at https://detoxx.ca. Strangers cannot join yet**, because no email provider is connected. What is left, in order: LAUNCH.md.
+**The lockdown is live at https://detoxx.ca. Anyone can create an account**, but nobody can buy or start a lockdown yet. What is left, in order: LAUNCH.md.
 
 | | State |
 | --- | --- |
@@ -10,7 +10,7 @@ Updated December 24, 2026.
 | Live site and database | One lockdown, below. Released December 24, 2026 |
 | Tested by us on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
-| Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. **The database still refuses until email works and someone is on the support desk** |
+| Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. **The database still refuses until someone is on the support desk** |
 
 ## Phase 5: one lockdown
 **Can someone alone, who knows their own Apple password, lock this at 1 PM and not undo it at 2 AM? On our side, yes. On Apple's, it depends on round 2 of IPHONE_TEST.md:** how long Apple makes them wait to reset the second account's password with their own phone.

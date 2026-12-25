@@ -20,7 +20,7 @@
 | 7 Support goes nowhere | 7, and `service.test.ts` |
 | 8 “Saved” when it was not | 8 |
 | 9 Background sound promised | 9 |
-| 10 New customers get no email | Queue and templates in `service.test.ts`. **Delivery to a real inbox: not tested, needs a provider** |
+| 10 New customers get no email | Queue and templates in `service.test.ts`. Live sign-up, confirm link and reset link tested with Resend's test address. **Delivery to an ordinary inbox: not tested** |
 | 11 Prices shown while checkout is closed | `closed.spec.ts` |
 
 **What this does not prove.** End dates are moved in the local database only. Stripe is replaced by `tests/e2e/stripe-stand-in.mjs`, and the keypad is a model. Desktop WebKit is not an iPhone.

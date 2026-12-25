@@ -9,16 +9,12 @@ In order. Steps marked **Owner** need an account, a payment or a decision that o
 
 ## 2. Domain and email
 - [x] detoxx.ca is connected. DNS is at Hover. The site and its links use it, and timelyscreen.vercel.app still works.
-- [ ] **Owner:** create an account with an email provider and verify the domain. Resend works without changes.
-- [ ] Supabase › Authentication › SMTP: add the provider, for confirmation and reset emails.
-- [ ] For our own messages, in the Supabase SQL editor:
+- [x] Resend sends for detoxx.ca, from `hello@detoxx.ca`: sign-in emails through Supabase's SMTP settings, our own messages with the Vault secret `email_api_key`.
+- [ ] **Owner:** choose the inbox for alerts. It must be one that someone reads every day. Mail to `support@detoxx.ca` only shows in Resend. Then:
 ```sql
-select vault.create_secret('<api key>', 'email_api_key');
-update ts_private.settings set value = 'DETOXX <hello@detoxx.ca>' where key = 'mail_from';
-update ts_private.settings set value = 'support@detoxx.ca' where key = 'team_email';
+update ts_private.settings set value = 'someone@example.com' where key = 'team_email';
 ```
-- [ ] Set `EMAIL_READY=1` in Vercel. Until then the sign-up page says that emails may not arrive.
-- [ ] Sign up with an address outside the team, and check that every email arrives and is not in spam.
+- [ ] Sign up with an ordinary address, such as Gmail or iCloud, and check that the emails arrive and are not in spam.
 
 ## 3. Backups
 **Losing the database means losing every customer's passcode and password.** The free Supabase plan has no backups.

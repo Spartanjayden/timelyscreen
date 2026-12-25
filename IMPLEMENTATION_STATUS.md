@@ -2,7 +2,7 @@
 
 Updated December 24, 2026. DETOXXX went live on this date, and was replaced by DETOXX later the same day. See PROJECT_STATUS.md for what comes next.
 
-**The site is live at https://detoxx.ca, but new customers cannot join yet.** Supabase's built-in email only delivers to members of the owner's Supabase organization, so a stranger's sign-up is refused until an email provider is added. Checkout is closed until Stripe is connected.
+**The site is live at https://detoxx.ca, and anyone can create an account.** Email goes through Resend since December 25, 2026. Checkout is closed until Stripe is connected.
 
 ## Where things are
 | Part | State |
@@ -13,7 +13,7 @@ Updated December 24, 2026. DETOXXX went live on this date, and was replaced by D
 | Second upgrade | `20261224070624_support_history_recovery.sql`, December 24, 2026. The existing accounts, device and held passcode were compared before and after, and are identical |
 | Third upgrade | `20261224204651_strict_commitment.sql`, December 24, 2026. The accounts, device and held passcode were compared before and after, and are identical. The device keeps its earlier terms, and Strict is off |
 | Fourth upgrade | `20261224232829_one_lockdown.sql`, December 24, 2026. The accounts, plans, events, devices and held passcode were compared before and after, and are unchanged |
-| Production sign-in settings | Links go to the live site and passwords need 10 characters. Our email templates are not installed, because Supabase's free tier only allows them with your own email provider. Its plain emails work, and are tested in `default-email.spec.ts` |
+| Production sign-in settings | Links go to detoxx.ca, passwords need 10 characters, and our email templates are installed. Up to 100 sign-in emails an hour |
 
 ## Tested on the live site
 On December 24, 2026, after the DETOXXX release, with a test account added directly to the production database and since deleted: sign in, add an iPhone, 12 guide steps, the recording with both sequences decoded to the same code, start, download the sealed file, ask for an emergency release and see it wait, cancel it, release through the operator function, and the returned code equal to the spoken one.

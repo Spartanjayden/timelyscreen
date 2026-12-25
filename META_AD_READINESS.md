@@ -81,7 +81,7 @@ Name campaigns neutrally, such as `launch-a`. Names can appear in web addresses.
 | Search engines and social apps may show the old name for a while | Refresh the preview with Meta's Sharing Debugger after release |
 
 ## Before the first paid ad
-1. **Email provider and your own domain**, so that strangers can join.
+1. ~~Email provider and your own domain~~. Done December 25, 2026.
 2. **Checkout open and tested**, with Stripe's written approval.
 3. **Refund policy.** On the site: 7 days from the first payment, in full. It needs legal review.
 4. **Your legal business name, address and a working support inbox** in the terms and help page.
