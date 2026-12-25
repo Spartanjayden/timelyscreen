@@ -20,7 +20,7 @@ export function generateMetadata(): Metadata {
     openGraph: { siteName: brand.name, type: 'website' },
   }
 }
-const links = <><a href="/#how">How it works</a><a href="/#features">Features</a><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/login">Sign in</a></>
+const links = <><a href="/#see">How it works</a><a href="/pricing">Pricing</a><a href="/security">Security</a><a href="/support">Help</a><a href="/login">Sign in</a></>
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
@@ -32,14 +32,14 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <header className="top"><div className="wrap">
           <a className="brand" href={user ? '/dashboard' : '/'}><Wordmark height={26} /></a>
           {user ? <nav className="app" aria-label="Main"><a href="/dashboard">Devices</a><a href="/account">Account</a><a className="opt" href="/support">Help</a></nav> : <>
-            <nav aria-label="Main">{links}<a className="btn small" href="/start">Get started</a></nav>
-            <details className="menu"><summary>Menu</summary><div>{links}<a href="/start">Get started</a></div></details>
+            <nav aria-label="Main">{links}<a className="btn small" href="/start">Set up my lockdown</a></nav>
+            <details className="menu"><summary>Menu</summary><div>{links}<a href="/start">Set up my lockdown</a></div></details>
           </>}
         </div></header>
         {children}
         <footer><div className="wrap">
           <Wordmark height={20} />
-          <div className="links"><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/support">Help</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>{pixelId && <a href="/privacy#ads">Ad choices</a>}</div>
+          <div className="links"><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/support">Help</a><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>{pixelId && <a href="/privacy#ads">Ad choices</a>}</div>
           <p>For adults, on their own devices. Independent, and not affiliated with Apple. Not medical care.</p>
         </div></footer>
       </body>

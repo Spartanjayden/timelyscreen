@@ -61,7 +61,7 @@ const setUp = async (page: Page) => {
 
 test('a version that is not open says so, next to one that is', async ({ page }) => {
   await page.goto('/pricing')
-  await expect(page.getByText('lockdowns work on iPhone (iOS 27 or later)')).toBeVisible()
+  await expect(page.getByText('iPhone with iOS 27. Check in Settings')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Choose / }).first()).toBeVisible()
   await member(page); await page.goto('/devices/new')
   await expect(page.getByText('Not available yet.')).toHaveCount(0)
@@ -71,7 +71,7 @@ test('a version that is not open says so, next to one that is', async ({ page })
   await expect(page.getByText('We can’t lock a Mac on version 27 or later yet.')).toBeVisible()
 })
 test('no public page offers the earlier modes', async ({ page }) => {
-  for (const p of ['/', '/start', '/pricing', '/support', '/privacy', '/terms', '/guides', '/guides/recovery', '/guides/limits', '/guides/first-days', '/guides/ending']) {
+  for (const p of ['/', '/start', '/pricing', '/security', '/support', '/privacy', '/terms', '/guides', '/guides/recovery', '/guides/limits', '/guides/first-days', '/guides/ending']) {
     await page.goto(p); expect(await page.locator('main').innerText(), p).not.toMatch(old)
   }
 })
@@ -80,7 +80,7 @@ test('one person sets it up, cannot undo it at 2 AM, and gets everything back', 
   const urls: string[] = [], logs: string[] = [], bodies: string[] = []
   page.on('request', (r) => urls.push(r.url())); page.on('console', (m) => logs.push(m.text()))
   const email = await member(page)
-  await page.goto('/start'); await page.getByRole('button', { name: 'Start' }).click()
+  await page.goto('/start')
   for (const pick of ['Adult content', 'Reddit', 'iPhone', 'Overnight', 'Stopping new apps', 'A month']) { await page.locator('.option', { hasText: pick }).first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
   expect(await page.locator('main').innerText()).not.toMatch(old)
   await page.getByRole('button', { name: 'Use this setup' }).click()

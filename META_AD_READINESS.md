@@ -1,10 +1,10 @@
 # Meta advertising readiness
 
-December 24, 2026. **Do not run paid ads yet.** The pages are ready for review, but nobody can join or pay. Meta decides each ad itself, so nothing here means an ad will be approved.
+December 24, 2026. **Do not run paid ads yet.** Checkout is open since December 25, 2026, but no real purchase has been tested, and there are no database backups. Meta decides each ad itself, so nothing here means an ad will be approved.
 
 ## The short answer
-- **The wording is no longer the main risk. Tracking and the closed shop are.** We found no Meta rule against a website blocker, or against naming adult content filtering.
-- **The Meta pixel and Conversions API are built, and switched off.** We advised against them, and the owner chose to have them. What they send, and the risks, are under “Measurement”.
+- **The wording is no longer the main risk. Tracking is.** We found no Meta rule against a website blocker, or against naming adult content filtering.
+- **The Meta pixel and Conversions API are built.** We advised against them, and the owner asked for them live on December 25, 2026. LAUNCH.md, step 9, says what is on. What they send, and the risks, are under “Measurement”.
 - **Every visitor sees the same site.** There is no reviewer detection, hidden page or misleading redirect. Adult content filtering is named on the homepage, in the setup questions and in the FAQ.
 
 ## What Meta says, and where we stand
@@ -17,7 +17,7 @@ Read as Meta's own help text on December 24, 2026, through its advertising conne
 | [Adult nudity and sexual activity](https://www.facebook.com/business/help/819870269165994) | Covers images and sound, including logos or screenshots of known adult websites | We have none. Never use them, not even crossed out |
 | [Health and wellness](https://www.facebook.com/business/help/2489235377779939) | Weight loss, cosmetics, sexual health, and claims of health outcomes | We make no health claims. “Detox” may still bring closer review |
 | [Addiction treatment](https://www.facebook.com/business/help/383110896305204) | Drug and alcohol treatment needs certification | Does not apply. We are not treatment |
-| [Landing pages and ad quality](https://www.facebook.com/business/help/1767120243598011) | Ads must not mislead, sensationalise or lead to a page that does not work | **A closed checkout is a problem.** Open it before buying ads |
+| [Landing pages and ad quality](https://www.facebook.com/business/help/1767120243598011) | Ads must not mislead, sensationalise or lead to a page that does not work | Checkout is open. Buy once ourselves before buying ads |
 | [Subscriptions](https://www.facebook.com/business/help/4718253321552152) | Price and terms must be clear | Prices, renewal, cancelling and a 7-day refund are shown |
 | [Prohibited information](https://www.facebook.com/business/help/361948878201809) | No health or sensitive data in web addresses, event names, parameters or audiences. The advertiser is responsible even with Meta's filters on | We send only the events listed under “Measurement” |
 | [Data source categories](https://www.facebook.com/business/help/1402913027039332) and [limits](https://www.facebook.com/business/help/511197658391698) | Meta can put a site in a category and restrict its events. A category set by Meta can be reviewed, not edited | If it happens, use Meta's review process. Never work around it |

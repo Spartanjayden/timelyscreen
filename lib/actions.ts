@@ -42,6 +42,9 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const id = data.user?.identities?.length ? data.user.id : null // none: the address already has an account
   if (who && id) after(() => tell('Lead', { id: 'lead-' + id, page: '/signup', who, email, user: id }))
   if (data.session) redirect(safePath(form.get('next')))
+  // The email link is the same for everyone, so a chosen plan waits in this browser. See auth/confirm.
+  const plan = plans.find((p) => form.get('next') === '/pricing?plan=' + p.id)
+  if (plan) (await cookies()).set('plan', plan.id, { httpOnly: true, sameSite: 'lax', secure: process.env.VERCEL === '1', path: '/auth', maxAge: 86400 })
   redirect('/signup?sent=' + encodeURIComponent(email))
 }
 export async function resend(_: FormState, form: FormData): Promise<FormState> {

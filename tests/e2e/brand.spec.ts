@@ -3,7 +3,7 @@ import { articles } from '../../lib/articles'
 import { brand } from '../../lib/brand'
 
 // What a shared link, a search result and an advertising reviewer would see. Everybody gets the same pages.
-const pages = ['/', '/start', '/demo', '/pricing', '/guides', '/support', '/privacy', '/terms', ...articles.map((a) => '/guides/' + a.slug)]
+const pages = ['/', '/start', '/demo', '/security', '/pricing', '/guides', '/support', '/privacy', '/terms', ...articles.map((a) => '/guides/' + a.slug)]
 const words = /detoxxx|porn|masturbat|nofap|nsfw|relapse|\burges?\b|addict|sexual|\bshame|reddit-x/i
 
 test('public pages carry one name, plain words, and their own preview', async ({ page, request }) => {

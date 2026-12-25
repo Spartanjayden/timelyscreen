@@ -11,7 +11,7 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
 
   await test.step('discover and sign up', async () => {
     await page.goto('/')
-    await page.getByRole('link', { name: 'Start your detox' }).first().click()
+    await page.getByRole('link', { name: 'Set up my lockdown' }).first().click()
     await page.getByRole('link', { name: /Skip this/ }).click()
     await page.getByLabel('Email').fill(email)
     await page.getByLabel('Password', { exact: true }).fill(password)
@@ -32,7 +32,7 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
   })
   await test.step('choose a plan and pay in the stand-in', async () => {
     await page.getByRole('link', { name: 'See plans' }).click()
-    await page.getByRole('button', { name: 'Choose yearly' }).click()
+    await page.getByRole('button', { name: 'Choose annual' }).click()
     await page.getByRole('link', { name: 'Pay' }).click()
     await expect(page.getByText('Your plan is ready')).toBeVisible()
   })

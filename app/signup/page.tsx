@@ -20,14 +20,14 @@ export default async function Signup({ searchParams }: { searchParams: Promise<{
     </div></main>
   )
   return (
-    <main id="main"><Ads page="/signup" /><div className="narrow stack" style={{ maxWidth: 440 }}>
-      <div className="stack tight"><h1>Create your account</h1><p className="soft">Your account is how you get your passcode back, so use an email address you will keep.</p></div>
+    <main id="main"><div className="narrow stack" style={{ maxWidth: 440 }}>
+      <div className="stack tight"><h1>Create your account</h1><p className="soft">Your account is how you get your passcode back, so use an email address you will keep.</p><p className="small">Next: confirm your email, choose a plan, then set up your phone. Creating an account is free.</p></div>
       {!emailReady() && <p className="note warn">We’re not open to everyone yet, and your confirmation email may not arrive. You can <a href="/demo">try the practice</a> in the meantime.</p>}
       <ActionForm action={signUp} label="Create account" email hidden={{ next: safePath(next) }}>
         <Password fresh />
         <label className="check"><input type="checkbox" name="adult" required /><span>I am an adult setting up my own device, and I accept the <a href="/terms" target="_blank">terms</a> and <a href="/privacy" target="_blank">privacy policy</a>.</span></label>
       </ActionForm>
-      <p>Already have an account? <a href="/login">Sign in</a></p>
-    </div></main>
+      <p>Already have an account? <a href={'/login' + (next ? '?next=' + encodeURIComponent(safePath(next)) : '')}>Sign in</a></p>
+    </div><Ads page="/signup" /></main>
   )
 }

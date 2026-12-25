@@ -7,7 +7,7 @@ export async function Ads({ page }: { page: Tracked }) {
   const state = await adState()
   if (state === 'yes') return <Visit pixel={pages[page] ? pixelId : null} page={page} />
   if (state !== 'ask') return null
-  return <aside className="wrap" aria-label="Ad measurement" style={{ marginBottom: page === '/' ? 0 : 32 }}><div className="note small">
+  return <aside className="consent" aria-label="Ad measurement"><div className="wrap small">
     <p><b>May we tell Meta that you visited?</b> It shows us which ads work. We never share what you block or set up. <a href="/privacy#ads">What we send</a></p>
     <AdButtons />
   </div></aside>

@@ -12,6 +12,14 @@ Updated December 24, 2026.
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
 
+## Phase 6: the site for cold visitors
+December 25, 2026. Same brand, prices, lock and database. No migration.
+- **Homepage** rebuilt around eight questions, from “what is this” to “how do I start”. It has a demo that visitors work themselves, a one-minute passcode challenge, and one action, “Set up my lockdown”.
+- **New Security and recovery page**, and help became one place for every answer.
+- **Pricing** leads with annual and monthly. Six months and lifetime are one tap away. The refund, renewal, devices, second Apple Account and first 7-day limit are shown before payment.
+- **Fixed:** the homepage offered iPad and Mac, which are closed. A plan chosen before signing up was forgotten after the email link. The privacy page did not name Resend. The question about ads pushed the headline down.
+- **How to judge it:** MEASUREMENT.md.
+
 ## Phase 5: one lockdown
 **Can someone alone, who knows their own Apple password, lock this at 1 PM and not undo it at 2 AM? On our side, yes. On Apple's, it depends on round 2 of IPHONE_TEST.md:** how long Apple makes them wait to reset the second account's password with their own phone.
 

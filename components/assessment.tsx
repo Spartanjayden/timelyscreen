@@ -7,37 +7,33 @@ import { DayPicker, Limits, problemWith } from './choices'
 import { closedFor } from './describe'
 import { Problem } from './ui'
 
-/** Six optional questions. Answers live in this component and are gone when it closes. */
+/** Six optional questions, the first of them at once. Answers live in this component and are gone when it closes. */
 export function Assessment({ then, open }: { then: string; open: string[] }) {
   const router = useRouter()
-  const [at, setAt] = useState(-1)
+  const [at, setAt] = useState(0)
   const [a, setA] = useState<Answers>({})
   const [plan, setPlan] = useState<Plan | null>(null)
   const [error, setError] = useState('')
   const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => { if (at >= 0) { window.scrollTo({ top: 0, behavior: 'instant' }); title.current?.focus() } }, [at])
+  const moved = useRef(false)
+  useEffect(() => { if (moved.current) { window.scrollTo({ top: 0, behavior: 'instant' }); title.current?.focus() } }, [at])
   const q = questions[at]
   function go(n: number, answers = a) {
     if (n === questions.length) setPlan(recommend(answers))
-    setAt(n)
+    moved.current = true; setAt(n)
   }
-  if (at < 0) return <div className="narrow stack">
-    <h1 className="big">Let’s build your lock.</h1>
-    <p>Six quick questions, about a minute. You get a setup made from your preferences, and you can change all of it.</p>
-    <p className="note"><b>Your answers never leave this page.</b> Nothing is sent to us or to anyone else. Only the setup you end up with is kept in this browser, so it’s here after you sign up.</p>
-    <div className="actions"><button className="btn" onClick={() => go(0)}>Start</button><a className="link" href={then}>Skip this, I know what I want</a></div>
-  </div>
   if (q) {
     const v = a[q.key], picked = (o: string) => (Array.isArray(v) ? v.includes(o) : v === o)
     const toggle = (o: string) => setA({ ...a, [q.key]: q.many ? (picked(o) ? (v as string[]).filter((x) => x !== o) : [...((v as string[]) ?? []), o]) : o })
     const skip = () => { const { [q.key]: _, ...rest } = a; setA(rest); go(at + 1, rest) }
     return <div className="narrow stack">
       <div className="stack tight"><p className="soft small nums">Question {at + 1} of {questions.length}</p><div className="bar"><i style={{ width: `${((at + 1) / questions.length) * 100}%` }} /></div></div>
-      <div className="stack tight"><h1 id="q" tabIndex={-1} ref={title}>{q.ask}</h1>{q.note && <p className="soft">{q.note}</p>}</div>
+      <div className="stack tight"><h1 id="q" tabIndex={-1} ref={title}>{q.ask}</h1>{q.note && <p className="soft">{q.note}{at === 0 && ' We’ll build a setup from it.'}</p>}</div>
       <div className="options" role={q.many ? 'group' : 'radiogroup'} aria-labelledby="q">{q.options.map(([o, l]) => (
-        <label className="option" key={o}><input type={q.many ? 'checkbox' : 'radio'} name={q.key} checked={picked(o)} onChange={() => toggle(o)} /><span><b>{l}</b></span></label>
+        <label className="option" key={o}><input type={q.many ? 'checkbox' : 'radio'} name={q.key} checked={picked(o)} onChange={() => toggle(o)} /><span><b>{l}</b>{q.key === 'devices' && o !== 'other' && !open.some((v) => v.startsWith(o + ':')) && <small>Not open yet</small>}</span></label>
       ))}</div>
-      <div className="actions"><button className="btn" disabled={!v?.length} onClick={() => go(at + 1)}>Continue</button><button className="link" onClick={skip}>Skip</button><button className="link" onClick={() => go(at - 1)}>Back</button></div>
+      <div className="actions"><button className="btn" disabled={!v?.length} onClick={() => go(at + 1)}>Continue</button>{at > 0 && <button className="link" onClick={skip}>Skip</button>}{at > 0 && <button className="link" onClick={() => go(at - 1)}>Back</button>}</div>
+      {at === 0 && <div className="stack tight small"><p className="soft"><b>Your answers never leave this page.</b> Only the setup you end up with is kept, in this browser, so it’s here after you sign up.</p><p><a href={then}>Skip this, I know what I want</a></p></div>}
     </div>
   }
   if (!plan) return null

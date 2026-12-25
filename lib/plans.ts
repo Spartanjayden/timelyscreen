@@ -12,14 +12,16 @@ export type Plan = {
 export const plans: Plan[] = [
   { id: 'monthly', name: 'Monthly', cents: 2000, months: 1, maxDays: 30, maxDevices: 5 },
   { id: 'semiannual', name: 'Six months', cents: 9000, months: 6, maxDays: 180, maxDevices: 5 },
-  { id: 'annual', name: 'Yearly', cents: 12000, months: 12, maxDays: 365, maxDevices: 5 },
+  { id: 'annual', name: 'Annual', cents: 12000, months: 12, maxDays: 365, maxDevices: 5 },
   { id: 'lifetime', name: 'Lifetime', cents: 29700, months: null, maxDays: 365, maxDevices: 10 },
 ]
 export const lookupKey = (id: PlanId) => `timelyscreen_${id}`
 export const planName = (id: PlanId | null) => plans.find((p) => p.id === id)?.name ?? 'No plan'
 export const dollars = (cents: number) => `$${cents % 100 ? (cents / 100).toFixed(2) : cents / 100}`
+/** Percent less than paying monthly for the same time. */
+export const saving = (p: Plan) => p.months ? Math.round(100 * (1 - p.cents / p.months / plans[0].cents)) : 0
 export function billed(p: Plan) {
-  if (!p.months) return 'One payment'
-  if (p.months === 1) return 'Billed every month'
-  return `${dollars(p.cents)} billed every ${p.months === 12 ? 'year' : `${p.months} months`}`
+  if (!p.months) return 'One payment, no renewal'
+  if (p.months === 1) return 'Billed every month until you cancel'
+  return `Billed US${dollars(p.cents)} every ${p.months === 12 ? 'year' : `${p.months} months`}`
 }

@@ -153,7 +153,6 @@ test('the built setup survives sign-up, and nothing else is kept', async ({ page
   const sent: string[] = []
   page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')))
   await page.goto('/start')
-  await page.getByRole('button', { name: 'Start' }).click()
   for (const picks of [['Adult content', 'Social media'], ['Reddit'], ['iPad'], ['Overnight'], ['Stopping apps'], ['A week']]) {
     for (const p of picks) await page.locator('.option', { hasText: p }).first().click()
     await page.getByRole('button', { name: 'Continue' }).click()

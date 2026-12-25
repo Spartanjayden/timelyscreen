@@ -38,6 +38,9 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `scripts/build-brand.mjs` | Draws every logo, icon and social image |
 | `lib/meta.ts`, `components/visit.tsx` | Meta pixel and Conversions API, off without `META_PIXEL_ID` |
 | `lib/seo.ts` | Title, description and preview of each public page |
+| `app/page.tsx`, `components/walkthrough.tsx` | Homepage and its demo. The demo is an illustration, and must keep its label and match the real screens |
+| `components/plans.tsx`, `lib/faq.ts` | The only copy of the prices, what to know before paying, and every answer |
+| `app/security/page.tsx` | What we hold, who could open it, every way back. Keep it true to `settings`, the database and OPERATIONS.md |
 | `components/lockdown.tsx` | Every screen of a lockdown. The earlier modes have their own in `choices.tsx` and `device-view.tsx` |
 | `lib/guide.ts` | Every Screen Time step, by device, version and choice |
 | `lib/practice.ts` | Must match `ts_private.script`. `tests/db/practice.test.ts` compares them |
