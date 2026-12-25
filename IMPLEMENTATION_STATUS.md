@@ -2,7 +2,7 @@
 
 Updated December 24, 2026. DETOXXX went live on this date, and was replaced by DETOXX later the same day. See PROJECT_STATUS.md for what comes next.
 
-**The site is live at https://detoxx.ca, and anyone can create an account.** Email goes through Resend since December 25, 2026. Checkout is closed until Stripe is connected.
+**The site is live at https://detoxx.ca, and anyone can create an account.** Email goes through Resend since December 25, 2026. Checkout opened the same day, with Stripe.
 
 ## Where things are
 | Part | State |
