@@ -2,7 +2,7 @@
 
 Updated December 24, 2026.
 
-**The lockdown is live at https://timelyscreen.vercel.app. Strangers cannot join yet**, because no email provider is connected. What is left, in order: LAUNCH.md.
+**The lockdown is live at https://detoxx.ca. Strangers cannot join yet**, because no email provider is connected. What is left, in order: LAUNCH.md.
 
 | | State |
 | --- | --- |

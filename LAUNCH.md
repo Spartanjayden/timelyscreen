@@ -8,17 +8,14 @@ In order. Steps marked **Owner** need an account, a payment or a decision that o
 - [ ] **Owner:** decide who answers urgent requests, every day. Without them, an urgent request waits three days.
 
 ## 2. Domain and email
-- [ ] **Owner:** buy the domain. Add it in Vercel, set `SITE_URL` there, and run `scripts/configure-production.mjs`. Then:
-```sql
-update ts_private.settings set value = 'https://your-domain' where key = 'site_url';
-```
+- [x] detoxx.ca is connected. DNS is at Hover. The site and its links use it, and timelyscreen.vercel.app still works.
 - [ ] **Owner:** create an account with an email provider and verify the domain. Resend works without changes.
 - [ ] Supabase › Authentication › SMTP: add the provider, for confirmation and reset emails.
 - [ ] For our own messages, in the Supabase SQL editor:
 ```sql
 select vault.create_secret('<api key>', 'email_api_key');
-update ts_private.settings set value = 'DETOXX <hello@your-domain>' where key = 'mail_from';
-update ts_private.settings set value = 'support@your-domain' where key = 'team_email';
+update ts_private.settings set value = 'DETOXX <hello@detoxx.ca>' where key = 'mail_from';
+update ts_private.settings set value = 'support@detoxx.ca' where key = 'team_email';
 ```
 - [ ] Set `EMAIL_READY=1` in Vercel. Until then the sign-up page says that emails may not arrive.
 - [ ] Sign up with an address outside the team, and check that every email arrives and is not in spam.
@@ -36,7 +33,7 @@ Done December 24, 2026.
 - [ ] **Owner:** get Stripe's approval in writing. Its rules [restrict adult content](https://stripe.com/legal/restricted-businesses) and do not mention tools for blocking it.
 - [ ] With a **test** key, run the script below, put the key in Vercel as `STRIPE_SECRET_KEY`, and run the SQL it prints. Then buy, change, cancel and refund each plan with a test card. This script has only met a stand-in for Stripe.
 ```bash
-STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://your-domain node scripts/setup-stripe.mjs
+STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://detoxx.ca node scripts/setup-stripe.mjs
 ```
 - [ ] **Owner:** repeat with the live key and `--live`, then make one real purchase and refund it.
 
