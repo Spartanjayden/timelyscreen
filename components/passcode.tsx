@@ -71,7 +71,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
   async function test() {
     const a = audio.current!
     a.src = '/sound-test.mp3'; setError('')
-    try { await a.play(); setHeard(true) } catch { setError('Your browser did not play the sound. Check that this tab is not muted, then try again.') }
+    try { await a.play(); setHeard(true) } catch { setError('The sound didn’t play. Check that this tab isn’t muted, then try again.') }
   }
   const play = async () => { try { await audio.current!.play(); setPaused(false) } catch { setPaused(true) } }
   /** Loads the recording again from memory and carries on from the same second. The code does not change. */
@@ -96,7 +96,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
       if (!r.ok) {
         const m = await r.json().catch(() => null)
         onLive(false); setStage('prepare')
-        setError(m?.message ?? 'We could not prepare your passcode. Please try again.')
+        setError(m?.message ?? 'We couldn’t prepare your passcode. Please try again.')
         if (r.status === 401) router.push('/login?next=' + encodeURIComponent(location.pathname))
         else router.refresh()
         return
@@ -111,7 +111,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
     } catch {
       // The request may have reached us even though the reply did not. The server knows.
       forget(); onLive(false); setStage('prepare')
-      setError(issued ? 'The download was cut off before anything played.' : 'We could not reach the server. Check your connection and try again.')
+      setError(issued ? 'The download was cut off before anything played.' : 'We couldn’t reach the server. Check your connection and try again.')
       router.refresh()
     }
   }
@@ -140,20 +140,20 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
       <div className="narrow"><Track at={check ? 3 : 2} /></div>
       {stage === 'sound' && <div className="narrow stack">
         {h1('Check your sound')}
-        <p>A voice will tell you which keys to tap on your {name}. It hides the passcode among sums, letters and deleted digits, so it is hard to remember. You will hear the whole thing twice, because your {name} asks twice.</p>
+        <p>A voice will tell you which keys to tap on your {name}. It mixes the passcode with sums, letters and deleted digits, so it’s hard to remember. You’ll enter it twice, because your {name} asks twice.</p>
         <p>Find somewhere quiet, and turn your volume up.</p>
         <div className="actions"><button className={heard ? 'btn alt' : 'btn'} onClick={test}>{heard ? 'Play it again' : 'Play test sound'}</button></div>
         {heard && <div className="stack tight">
           <p><b>Did you hear “your sound is ready”?</b></p>
           <div className="actions"><button className="btn" onClick={() => setStage('practice')}>Yes, clearly</button></div>
-          <details><summary>No, or not clearly</summary><ul><li>Turn up the volume on this computer or phone, and check that the browser tab is not muted.</li><li>If you use headphones, check that sound is going to them.</li><li>On an iPhone, turn off Silent Mode.</li></ul></details>
+          <details><summary>No, or not clearly</summary><ul><li>Turn up the volume, and check that this browser tab isn’t muted.</li><li>If you use headphones, check that sound is going to them.</li><li>On an iPhone, turn off Silent Mode.</li></ul></details>
         </div>}
         <Problem>{error}</Problem>
       </div>}
 
       {stage === 'practice' && <div className="narrow stack">
-        {h1('Practice once first')}
-        <p>{passed ? 'You’ve done this before, so practice is up to you.' : 'Get one practice right, then you’re ready.'} It uses a made-up code on the keypad below{device.kind === 'mac' ? '. You can type the numbers on your keyboard' : ''}. We show the words here. In the real one you only hear them.</p>
+        {h1('Practice')}
+        <p>{passed ? 'You’ve done this before, so you can skip it.' : 'Get it right once to continue.'} Use the keypad below to enter a made-up passcode{device.kind === 'mac' ? '. You can type the numbers on your keyboard' : ''}. In the real setup, you’ll hear the instructions but not see them.</p>
         <Examples letters={device.kind !== 'mac'} />
         <Practice kind={device.kind} recovery={device.recovery} onDone={passed ? () => setStage('prepare') : undefined} onOutcome={(good) => { if (good) { setPassed(true); void op('practiced', {}, false) } else setTries((n) => n + 1) }} />
         {passed ? <button className="link" style={{ justifySelf: 'start' }} onClick={() => setStage('prepare')}>Skip practice</button>
@@ -162,19 +162,19 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
 
       {(stage === 'prepare' || stage === 'loading') && <div className={check ? '' : 'guide'}>
         <div className="stack">
-          {h1(check ? 'Check the lock' : 'Get ready for the real one')}
-          <p>When you press start, you have {lead} seconds to open this on your {name}:</p>
+          {h1(check ? 'Check the lock' : 'Get ready')}
+          <p>After you press start, you have {lead} seconds to open this on your {name}:</p>
           <Crumbs path={path} />
           <p>{check ? 'Stop when it asks for the Screen Time passcode. The voice will say when to begin. Don’t change anything on that page.' : change ? `Choose Change Screen Time Passcode again, and enter ${temporary}. Stop at the empty keypad that asks for a new passcode. The voice will say when to begin.` : 'Stop when the empty keypad appears. The voice will say when to begin.'}</p>
           <fieldset><legend>Time to get there</legend><div className="segment">{leads.map((n) => <label key={n}><input type="radio" name="lead" checked={lead === n} onChange={() => setLead(n)} />{n} seconds</label>)}</div></fieldset>
           <fieldset><legend>Pace</legend><div className="segment">{[false, true].map((v) => <label key={String(v)}><input type="radio" name="pace" checked={slow === v} onChange={() => setSlow(v)} />{v ? 'Slower' : 'Normal'}</label>)}</div></fieldset>
           <ul>
-            <li>Tap exactly what you hear, even when it sounds odd. Deleting digits is part of it.</li>
-            <li>Some questions start with “Don’t tap this one”. Leave those.</li>
-            <li>If you miss one, press “I made a mistake”. {check ? 'Cancel the keypad and try again. It is the same passcode.' : 'We will start again with a new code.'}</li>
-            <li>Do not write anything down or record the sound. That would undo the point.</li>
+            <li>Tap exactly what you hear, including when it tells you to delete.</li>
+            <li>When you hear “Don’t tap this one”, tap nothing.</li>
+            <li>If you miss one, press “I made a mistake”. {check ? 'Cancel the keypad and try again. The passcode is the same.' : 'You’ll start again with a new passcode.'}</li>
+            <li>Don’t write anything down or record the sound.</li>
           </ul>
-          {device.kind !== 'mac' && <details><summary>This page is open on the same {name}</summary><div className="stack tight"><p><b>Use another screen if you possibly can.</b> When you switch to {path[0]}, your browser may pause the sound. We can’t promise that it keeps playing.</p><p>If you have only this {name}, keep the volume up and choose 60 seconds. If the voice stops, come back here and press Resume. If you lose your place, press “I made a mistake”. Your passcode is saved either way, so you can’t get locked out.</p></div></details>}
+          {device.kind !== 'mac' && <details><summary>This page is open on the same {name}</summary><div className="stack tight"><p><b>Use another screen if you can.</b> When you switch to {path[0]}, your browser may pause the sound.</p><p>If you have only this {name}, keep the volume up and choose 60 seconds. If the voice stops, come back here and press Resume. If you lose your place, press “I made a mistake”. Your passcode is saved, so you can’t get locked out.</p></div></details>}
           <Problem>{error}</Problem>
           <div className="actions"><button className="btn" disabled={stage === 'loading'} onClick={begin}>{stage === 'loading' ? (check ? 'One moment…' : 'Preparing your passcode…') : `Start the ${lead} second countdown`}</button>{!check && <button className="link" disabled={stage === 'loading'} onClick={() => setStage('practice')}>Practice more</button>}</div>
         </div>
@@ -193,7 +193,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
           <div className="bar" role="progressbar" aria-label="Instructions played" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(((at - clock.lead) / (clock.length - clock.lead)) * 100)}><i style={{ width: `${((at - clock.lead) / (clock.length - clock.lead)) * 100}%` }} /></div>
         </>}
         {paused && <p className="note warn" role="status">Paused. Your {name} will wait for you.</p>}
-        {stuck && !paused && <p className="note warn" role="alert"><b>The sound has stopped.</b> Your passcode is saved. Try the sound again. If you’ve lost your place, press “I made a mistake” and we’ll start over.</p>}
+        {stuck && !paused && <p className="note warn" role="alert"><b>The sound has stopped.</b> Your passcode is saved. Try the sound again. If you’ve lost your place, press “I made a mistake” to start over.</p>}
         <div className="actions" style={{ justifyContent: 'center' }}>
           {stuck && !paused ? <button className="btn alt" onClick={again}>Try the sound again</button>
             : <button className="btn alt" onClick={() => (paused ? play() : audio.current!.pause())}>{paused ? 'Resume' : 'Pause'}</button>}
@@ -203,7 +203,7 @@ export function PasscodeSetup({ device, ops, onLive, practiced, check = false, o
 
       {stage === 'saving' && <div className="narrow stack">
         {h1(error ? 'Your passcode is safe' : 'Saving…')}
-        {error && <><Problem>{error}</Problem><p>The instructions finished, and we have your passcode. We only need to record that you are done.</p><div className="actions"><button className="btn" disabled={busy} onClick={finish}>Try again</button></div></>}
+        {error && <><Problem>{error}</Problem><p>We have your passcode, but couldn’t record that you finished.</p><div className="actions"><button className="btn" disabled={busy} onClick={finish}>Try again</button></div></>}
       </div>}
     </div>
   )

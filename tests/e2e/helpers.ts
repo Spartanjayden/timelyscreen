@@ -98,7 +98,7 @@ export async function walkGuide(page: Page) {
 export async function practise(page: Page, ending: false | true | string = false) {
   const wrong = ending === true
   await page.getByRole('button', { name: /^(Start practice|Practice again)$/ }).click()
-  const over = page.getByRole('heading', { name: ending === true ? 'That one went off track.' : ending || /^You got it/ })
+  const over = page.getByRole('heading', { name: ending === true ? 'That didn’t match.' : ending || /^You got it/ })
   const key = (t: string) => {
     if (t.startsWith('Don’t tap')) return null
     if (t.includes('delete')) return 'Backspace'

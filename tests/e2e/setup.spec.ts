@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { addDevice, choose, db, endNow, hearPasscode, skipTo, member, passPractice, practise, readCode, startCommitment, walkGuide } from './helpers'
 
-const recover = 'Let’s see where your iPhone got to'
+const recover = 'Check your iPhone'
 async function ready(page: Parameters<typeof member>[0], name = 'My iPhone') {
   await member(page)
   const id = await addDevice(page, name)
@@ -40,14 +40,14 @@ test('a mistake starts again with a new code and keeps the old one', async ({ pa
   await endNow(id); await page.reload()
   await page.getByRole('button', { name: 'Get my passcode' }).click()
   expect(await readCode(page)).toBe(two.code)
-  await page.getByText('It does not work').click()
+  await page.getByText('It doesn’t work').click()
   await expect(page.getByText(one.code)).toBeVisible()
 })
 test('someone unsure can have the code back before anything starts', async ({ page }) => {
   await ready(page)
   const heard = await hearPasscode(page)
-  await page.getByRole('button', { name: 'Something is not right' }).click()
-  await page.getByText('I am not sure, or I want to stop').click()
+  await page.getByRole('button', { name: 'Something isn’t right' }).click()
+  await page.getByText('I’m not sure, or I want to stop').click()
   await page.getByRole('button', { name: 'Show my passcode' }).click()
   await expect(page.getByText('No commitment has started')).toBeVisible()
   expect(await readCode(page)).toBe(heard.code)
@@ -166,7 +166,7 @@ test('practice accepts the right taps', async ({ page }) => {
   test.setTimeout(150_000)
   await page.goto('/demo')
   await practise(page)
-  await expect(page.getByLabel('So, what was the code?')).toBeVisible()
-  await page.getByRole('button', { name: 'I have no idea' }).click()
-  await expect(page.getByText(/The code was \d{4}/)).toBeVisible()
+  await expect(page.getByLabel('What was the passcode?')).toBeVisible()
+  await page.getByRole('button', { name: 'I don’t remember' }).click()
+  await expect(page.getByText(/The passcode was \d{4}/)).toBeVisible()
 })

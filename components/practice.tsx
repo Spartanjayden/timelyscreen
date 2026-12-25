@@ -13,10 +13,10 @@ type Part = 1 | 2 | 3
 export type Round = { code: string; slow: boolean; missed: number }
 type Props = { kind?: Kind; recovery?: Recovery | null; quiz?: boolean; /** One entry instead of two, for the homepage. */ quick?: boolean; onDone?: () => void; onOutcome?: (good: boolean, round: Round) => void }
 const next: Partial<Record<Recovery, string>> = {
-  own: 'At this point your device asks for an Apple Account. In the real one, you sign in with your own.',
-  partner: 'At this point your device asks for an Apple Account. In the real one, hand it to the person you trust and look away.',
-  skip: 'At this point your device asks for an Apple Account. In the real one, tap Cancel, then Skip.',
-  second: 'At this point your device asks for an Apple Account. In the real one, you look back at this screen, and add your second account.',
+  own: 'At this point your device asks for an Apple Account. In the real setup, you sign in with your own.',
+  partner: 'At this point your device asks for an Apple Account. In the real setup, hand it to the person you trust and look away.',
+  skip: 'At this point your device asks for an Apple Account. In the real setup, tap Cancel, then Skip.',
+  second: 'At this point your device asks for an Apple Account. In the real setup, you add your second account.',
 }
 
 /** A made-up code, on a keypad in the page. Nothing here is sent anywhere, or can touch a device. */
@@ -90,32 +90,32 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
       const good = missed === 0
       play(check ? 'proofdone' : recovery && next[recovery] ? recovery : 'done'); setOutcome(good ? 'good' : 'missed'); setPart('over'); onOutcome?.(good, { code: s.code, slow, missed })
     } catch {
-      if (mine()) { setPart('idle'); setProblem('The practice sound did not load. Check your connection and try again.') }
+      if (mine()) { setPart('idle'); setProblem('The sound didn’t load. Check your connection and try again.') }
     }
   }
   function stop() { run.current++; void ctx.current?.close(); ctx.current = null; now.current = ''; setEntry(''); setPart('idle') }
 
   const pace = <fieldset><legend className="sr">Speed</legend><div className="segment" style={{ justifyContent: 'center' }}>{[false, true].map((v) => <label key={String(v)}><input type="radio" name="practice-pace" checked={slow === v} onChange={() => setSlow(v)} />{v ? 'Slower' : 'Normal speed'}</label>)}</div></fieldset>
-  const label = <p className="tag">Practice code. Not connected to any device.</p>
+  const label = <p className="tag">Practice passcode. Not connected to any device.</p>
 
   if (part === 'over') return (
     <div className="practice">
       {label}
       <div className="stack tight" role="status">
-        <h2>{outcome === 'good' ? check ? 'You got it every time.' : quick ? 'You got it.' : 'You got it both times.' : 'That one went off track.'}</h2>
+        <h2>{outcome === 'good' ? check ? 'You got it every time.' : quick ? 'You got it.' : 'You got it both times.' : 'That didn’t match.'}</h2>
         {!check && recovery && next[recovery] && <p>{next[recovery]}</p>}
-        <p>{outcome === 'good' ? quick ? 'Four digits stayed, in between the ones you deleted. The real one has you enter them again, from different instructions.' : `Same four digits, ${check ? 'three times' : 'twice'}, from different instructions each time. The real one works the same way.` : quick ? 'It’s easy to lose your place the first time. In setup you can go slower, and a mistake only means starting again with a new code.' : 'That is what practice is for. Follow each instruction as you hear it, and do not try to fix earlier ones. The slower speed can help.'}</p>
+        <p>{outcome === 'good' ? quick ? 'In the real setup, you enter it again from different instructions.' : `You entered the same passcode ${check ? 'three times' : 'twice'} from different instructions. The real setup works the same way.` : quick ? 'If this happens in setup, you start again with a new passcode. You can also slow the voice down.' : 'Follow each instruction as you hear it, and don’t go back to fix earlier ones. The slower speed can help.'}</p>
       </div>
       {quiz && (!quick || outcome === 'good') && (told ? <div className="stack tight" role="status">
-        <p><b>{told === code.current ? 'You remembered it.' : 'Not quite.'} The code was <span className="nums">{code.current}</span>.</b></p>
-        <p>{told === code.current ? 'It happens. Most of the difficulty is that you are busy following along, and you were ready for the question. It is hard to remember, not impossible.' : `You just typed it${quick ? '' : ' twice'}. Now imagine trying to recall it next Thursday.`}</p>
+        <p><b>{told === code.current ? 'You remembered it.' : 'That’s not it.'} The passcode was <span className="nums">{code.current}</span>.</b></p>
+        <p>{told === code.current ? 'That can happen. The voice makes it hard to remember, not impossible.' : 'In the real setup, we store it and you don’t see it until your date.'}</p>
       </div> : <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (guess.length === 4) setTold(guess) }}>
-        <label className="field">So, what was the code?<input value={guess} onChange={(e) => setGuess(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" placeholder="Four digits" /></label>
-        <div className="actions"><button className="btn alt" disabled={guess.length < 4}>Check</button><button type="button" className="link" onClick={() => setTold('?')}>I have no idea</button></div>
+        <label className="field">What was the passcode?<input value={guess} onChange={(e) => setGuess(e.target.value.replace(/\D/g, '').slice(0, 4))} inputMode="numeric" autoComplete="off" placeholder="Four digits" /></label>
+        <div className="actions"><button className="btn alt" disabled={guess.length < 4}>Check</button><button type="button" className="link" onClick={() => setTold('?')}>I don’t remember</button></div>
       </form>)}
       <div className="actions">
         {onDone && <button className="btn" onClick={onDone}>Continue</button>}
-        {quick && (told || outcome === 'missed') && <a className="btn" href="/start">Set up my lockdown</a>}
+        {quick && (told || outcome === 'missed') && <a className="btn" href="/start">Get started</a>}
         <button className={onDone || quiz ? 'btn alt' : 'btn'} onClick={start}>{quick ? 'Try again' : 'Practice again'}</button>
       </div>
       {!onDone && !quick && pace}
@@ -127,7 +127,7 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
       {live || part === 'between' ? <>
         <p className="small" style={{ textAlign: 'center' }}>{part === 'between' ? 'Between entries' : ['First entry', 'Second entry', 'Checking the lock'][(part as Part) - 1]}</p>
         <p className="cue" data-n={count}>{text}</p>
-      </> : <>{!quick && pace}<button className="btn" style={{ justifySelf: 'center' }} disabled={part === 'loading'} onClick={start}>{part === 'loading' ? 'Loading sound…' : quick ? 'Start the challenge' : 'Start practice'}</button></>}
+      </> : <>{!quick && pace}<button className="btn" style={{ justifySelf: 'center' }} disabled={part === 'loading'} onClick={start}>{part === 'loading' ? 'Loading sound…' : quick ? 'Start the demo' : 'Start practice'}</button></>}
       {problem && <p className="note bad" role="alert">{problem}</p>}
       {(!quick || live || part === 'between') && <><div className="dots" aria-label={`${entry.length} of 4 digits entered`} role="img">{[0, 1, 2, 3].map((i) => <i key={i} className={i < entry.length ? 'on' : ''} />)}</div>
       <div className="pad">

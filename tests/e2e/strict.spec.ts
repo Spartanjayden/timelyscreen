@@ -95,13 +95,13 @@ test('someone alone who wants it as hard as possible gets Strict, and it can’t
   })
   await test.step('2 AM: a change of mind means three days, and it can be cancelled', async () => {
     await page.getByText('I’ve changed my mind').click()
-    await page.getByRole('button', { name: 'Start the three day wait' }).click()
+    await page.getByRole('button', { name: 'Start the 72-hour wait' }).click()
     await expect(page.getByRole('heading', { name: 'You asked to stop early' })).toBeVisible(); await nothing()
     await expect(page.getByRole('button', { name: /open my passcode/ })).toHaveCount(0)
     await page.getByRole('button', { name: 'Cancel and keep going' }).click()
     await page.getByText('I’ve changed my mind').click()
     await expect(page.getByText('You can ask again from')).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Start the three day wait' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Start the 72-hour wait' })).toHaveCount(0)
   })
   expect(seen.filter((t) => new RegExp(`(code|pin|passcode)\\W{1,6}${heard.code}`, 'i').test(t))).toEqual([])
   await test.step('on the date, the same code comes back without a plan', async () => {

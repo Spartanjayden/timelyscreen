@@ -10,5 +10,5 @@ export function Sticky({ clear }: { clear: string }) {
     document.querySelectorAll(clear).forEach((e) => o.observe(e))
     return () => o.disconnect()
   }, [clear])
-  return <div className="sticky" hidden={!show}><a className="btn" href="/start">Set up my lockdown</a></div>
+  return <div className="sticky" hidden={!show}><a className="btn" href="/start">Get started</a></div>
 }

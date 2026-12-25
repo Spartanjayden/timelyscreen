@@ -69,21 +69,21 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
       title: `Set a temporary passcode: ${temporary}`,
       path: passcodePath({ kind, os }),
       detail: `Enter ${temporary}, then enter it again. When your ${device} asks for an Apple Account, don’t type one yet: tap Cancel, then Skip. If you already have a Screen Time passcode, change it to ${temporary}.`,
-      why: 'Apple only shows some of its blocking switches once a passcode exists. The voice replaces this one at the end, so there’s nothing to hide about it.',
+      why: 'Apple hides some blocking settings until a passcode exists. You’ll replace this one at the end.',
       screen: now
         ? { title: 'Passcode & Management', back: 'Screen Time', rows: [{ label: 'Lock Screen Time Settings', tap: true, link: true }] }
         : home('Lock Screen Time Settings'),
       expect: `The page now says “Change Screen Time Passcode”. From here on, enter ${temporary} whenever a setting asks.`,
-      help: [`Can’t skip the Apple Account? Close that screen, and check whether “Change Screen Time Passcode” is there. If it isn’t, stop and write to us. Don’t enter your everyday account.`, 'If you do not know your current Screen Time passcode, use “Forgot Passcode?” and reset it with your Apple Account before you continue.'],
+      help: [`Can’t skip the Apple Account? Close that screen, and check whether “Change Screen Time Passcode” is there. If it isn’t, stop and contact us. Don’t enter your everyday account.`, 'If you do not know your current Screen Time passcode, use “Forgot Passcode?” and reset it with your Apple Account before you continue.'],
       confirm: `${temporary} is the Screen Time passcode on this device right now.`,
     } : {
       title: 'Make sure there is no Screen Time passcode yet',
       path: passcodePath({ kind, os }).slice(1, -1),
-      detail: 'You will set a new one later with our voice guide. An existing passcode has to come off first.',
+      detail: 'You’ll set a new one later. Remove any existing passcode first.',
       screen: now
         ? { title: 'Passcode & Management', back: 'Screen Time', rows: [{ label: 'Lock Screen Time Settings', tap: true, link: true }] }
         : home('Lock Screen Time Settings'),
-      expect: 'You see “Lock Screen Time Settings”. Leave it alone for now.',
+      expect: 'You see “Lock Screen Time Settings”. Don’t tap it yet.',
       help: ['If you see “Change Screen Time Passcode”, tap it, choose “Turn Off Screen Time Passcode” and enter your current passcode.', 'If you do not know that passcode, use “Forgot Passcode?” and reset it with your Apple Account before you continue.'],
       confirm: 'There is no Screen Time passcode on this device right now.',
     },
@@ -109,10 +109,10 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
     {
       title: 'Keep essential apps available',
       path: ['Screen Time', 'Always Allowed'],
-      why: `You won’t be able to change this list during your ${span}. Getting it right now is what keeps the lock from becoming a problem.`,
+      why: `You can’t change this list during your ${span}.`,
       detail: 'Add anything you need for safety, health, work or signing in, such as Maps, your bank and your authenticator app.',
       screen: { title: 'Always Allowed', back: 'Screen Time', rows: [{ label: now ? 'Add Apps' : 'Choose Apps', tap: true, link: true }, { label: 'Phone', value: 'Allowed' }, { label: 'Messages', value: 'Allowed' }, { label: 'Maps', value: 'Allowed' }] },
-      expect: 'Everything you cannot do without is listed as allowed.',
+      expect: 'Everything you need is listed as allowed.',
       help: ['Think about travel, emergencies and two-step sign-in.', 'Do not add the apps you are trying to limit.'],
       confirm: 'I can still reach everything I need for safety, health and work.',
     })
@@ -121,16 +121,16 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
   if (r.install) add('Your apps', {
     title: 'Install what you still need',
     detail: 'Open the App Store and add anything missing: a bank, work, travel, health or sign-in app.',
-    why: 'Installing will be blocked until your date. This is the last easy moment.',
+    why: 'You can’t install apps until your date.',
     screen: { title: 'App Store', rows: [{ label: 'Search', tap: true }, { label: 'Updates' }] },
     expect: 'Every app you rely on is on the device.',
     help: ['Not sure? Look at what you used this week, and at anything you only need when travelling.', 'Updates to apps you already have still arrive.'],
     confirm: 'I have the apps I need.',
   })
   if (r.web || r.install) add('Your apps', {
-    title: mac ? 'Delete apps that get around the filter' : 'Delete the apps that pull you back',
-    detail: mac ? 'Move browsers other than Safari, and any app you want to stop using, to the Trash.' : 'Usually that means other browsers and social apps. If you still need one for something else, use its website in Safari.',
-    why: 'Apple’s website filter works in Safari. Inside other browsers and social apps it may not, and it can’t change what an app shows inside.',
+    title: mac ? 'Delete apps that get around the filter' : 'Delete the apps you want to stop using',
+    detail: mac ? 'Move browsers other than Safari, and any app you want to stop using, to the Trash.' : 'Include other browsers and social apps. If you still need one, use its website in Safari.',
+    why: 'Apple’s website filter may not work in other browsers or inside social apps.',
     screen: mac ? undefined : { title: 'Remove app?', rows: [{ label: 'Delete App', tap: true, link: true }, { label: 'Remove from Home Screen', link: true }, { label: 'Cancel', link: true }] },
     expect: 'The apps are gone, not only hidden.',
     help: [mac ? 'Open Finder, then Applications, to check.' : 'Touch and hold the app, tap Remove App, then Delete App. “Remove from Home Screen” only hides it.', 'Back up anything you want to keep first.', 'Deleting an app does not close your account with it.'],
@@ -150,7 +150,7 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
       title: 'Choose Limit Adult Websites',
       path: ['Restrictions', 'Filtering'],
       screen: { title: 'Filtering', back: 'Restrictions', rows: [{ label: 'Unrestricted' }, { label: 'Limit Adult Websites', check: true, tap: true }, { label: 'Approved Websites Only' }] },
-      why: 'This is the main filter. It blocks many adult sites by itself, and any address you add.',
+      why: 'This is the main filter. It limits adult websites and blocks any address you add.',
       expect: 'A tick appears next to Limit Adult Websites.',
       help: ['“Approved Websites Only” blocks everything except a list you write. Most people do not want that.', search],
     })
@@ -169,14 +169,14 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
     }, {
       title: 'Choose Limit Adult Websites',
       screen: { title: 'Web Content', back: 'Back', rows: [{ label: 'Unrestricted' }, { label: 'Limit Adult Websites', check: true, tap: true }, { label: mac ? 'Allowed Websites Only' : 'Only Approved Websites' }] },
-      why: 'This is the main filter. It blocks many adult sites by itself, and any address you add.',
+      why: 'This is the main filter. It limits adult websites and blocks any address you add.',
       expect: 'A tick appears, and lists called Always Allow and Never Allow show below.',
       help: ['The approved-only option blocks everything except a list you write. Most people do not want that.', 'If the lists do not appear, go back one page and open Web Content again.'],
     })
     add(s, {
       title: r.sites ? 'Add the websites you want to block' : 'Block one harmless website as a test',
       path: now ? ['Screen Time', 'Apps & Websites'] : ['Web Content', 'Never Allow'],
-      detail: r.sites ? 'Add each address from your list, plus example.org as a harmless test.' : 'Add example.org. It is an empty page, which makes it a safe way to check that the filter works.',
+      detail: r.sites ? 'Add each address from your list, plus example.org as a harmless test.' : 'Add example.org, an empty page we’ll use to check the filter.',
       screen: now
         ? { title: 'Apps & Websites', back: 'Screen Time', rows: [{ label: 'Blocked', head: true }, { label: 'example.org', value: 'Blocked' }, { label: 'Add Website', tap: true, link: true }] }
         : { title: 'Web Content', back: 'Back', rows: [{ label: 'Limit Adult Websites', check: true }, { label: 'Never Allow', head: true }, { label: 'https://example.org' }, { label: 'Add Website', tap: true, link: true }] },
@@ -229,7 +229,7 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
   }
   if (r.schedule) {
     const [from, to] = r.schedule.map(time)
-    if (now) add('Schedule time away', {
+    if (now) add('Block by time of day', {
       title: 'Turn on a schedule', path: ['Screen Time', 'Screen Time Schedule'],
       detail: 'Turn on Schedule, tap Add Schedule and choose your days.',
       screen: { title: 'Screen Time Schedule', back: 'Screen Time', rows: [{ label: 'Schedule', on: true, tap: true }, { label: 'Add Schedule', link: true }] },
@@ -237,13 +237,13 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
       help: ['Screen Time Schedule replaced Downtime in version 27. If you see Downtime, change the software version at the top of this page.'],
     }, {
       title: 'Set the hours when apps are available', path: ['Screen Time Schedule', 'Time Window'],
-      detail: `You want time away from ${from} to ${to}. In version 27 a window is the time you can use apps, so set it from ${to} to ${from}.`,
+      detail: `You want apps blocked from ${from} to ${to}. In version 27 a window is the time you can use apps, so set it from ${to} to ${from}.`,
       screen: { title: 'Time Window', back: 'Schedule', rows: [{ label: 'Starts', value: to, tap: true }, { label: 'Ends', value: from, tap: true }, { label: 'Always Allowed' }] },
       expect: `Apps are available from ${to} until ${from}, and limited outside that.`,
       help: ['Tap a time to change it. Tap a category to include it in the window.', 'Calls and anything in Always Allowed still work outside the window.'],
       confirm: 'My schedule shows the right hours.',
     })
-    else add('Schedule time away', {
+    else add('Block by time of day', {
       title: 'Turn on Downtime', path: ['Screen Time', 'Downtime'],
       screen: { title: 'Downtime', back: 'Screen Time', rows: [{ label: 'Scheduled', on: true, tap: true }, { label: 'Every Day', check: true }, { label: 'Customize Days' }] },
       expect: 'Scheduled is on.', help: ['“Turn On Downtime Until Tomorrow” is a one-off. Use Scheduled instead.'],
@@ -263,7 +263,7 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
     add('Lock the App Store', {
       title: `Set ${label.join(' and ')} to ${value}`,
       path: now ? ['Screen Time', 'Apps & Websites', 'App Store'] : ['Screen Time', 'Content & Privacy Restrictions', 'iTunes & App Store Purchases'],
-      why: r.install ? 'A new browser is the quickest way around a website filter. This closes that door.' : 'It keeps the apps that help you from disappearing on impulse.',
+      why: r.install ? 'A new browser could get around the website filter.' : 'This keeps the apps you rely on.',
       screen: { title: now ? 'App Store' : 'iTunes & App Store Purchases', back: 'Back', rows: label.map((l) => ({ label: l, value, tap: true })) },
       expect: `${label.join(' and ')} ${label.length > 1 ? 'both show' : 'shows'} ${value}.`,
       help: [now ? 'If you do not see App Store here, open Content & Privacy Restrictions and look for app installation settings.' : 'Content & Privacy Restrictions must be on at the top of the previous page.', `You will not be able to add apps until your ${span} ends. Choose a shorter one if that worries you.`, search],
@@ -273,7 +273,7 @@ export function buildGuide({ kind, os, restrictions: r, rules }: Setup): Step[] 
   if (r.account) add('Lock account changes', {
     title: 'Set Account Changes to Don’t Allow',
     path: ['Screen Time', 'Content & Privacy Restrictions', 'Allow Changes To'],
-    why: 'Signing out of an Apple Account can loosen Screen Time. This stops it being used as a shortcut.',
+    why: 'Signing out of an Apple Account can weaken Screen Time.',
     screen: { title: 'Allow Changes To', back: 'Back', rows: [{ label: 'Passcode & Face ID', value: 'Allow' }, { label: 'Accounts', value: 'Don’t Allow', tap: true }, { label: 'Cellular Data', value: 'Allow' }] },
     expect: 'Accounts shows Don’t Allow.',
     help: ['It may be called Account Changes. Scroll to the bottom half of the page.', 'Leave Passcode & Face ID on Allow, so that you can still change your unlock passcode.', search],

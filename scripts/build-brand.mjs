@@ -27,10 +27,10 @@ async function draw(file, width, height, html) {
   await page.setContent(`<style>${css}</style>${html}`); await page.evaluate(() => document.fonts.ready)
   await page.screenshot({ path: at(file).pathname }); await page.close()
 }
-await draw('app/opengraph-image.png', 1200, 630, `<div style="padding:60px 72px;height:630px;display:flex;flex-direction:column;justify-content:space-between">${logo(250)}<div class="big" style="font-size:150px">Set the limit.<br>Lose the<br>${cut('passcode')}.</div></div>`)
+await draw('app/opengraph-image.png', 1200, 630, `<div style="padding:60px 72px;height:630px;display:flex;flex-direction:column;justify-content:space-between">${logo(250)}<div class="big" style="font-size:150px">Decide at 1 PM.<br>Stick to it<br>at 1 AM.</div></div>`)
 await draw('app/apple-icon.png', 180, 180, `<div class="c" style="height:180px"><div style="width:136px">${xx}</div></div>`)
 await draw('brand/social/profile.png', 1080, 1080, `<div class="c" style="height:1080px"><div style="width:600px"><svg ${ns} viewBox="0 -4 417 330"><path d="${letters}" fill="${paper}"/><g transform="translate(2 122) scale(2.03 1.9)">${pair(0)}</g></svg></div></div>`)
-await draw('brand/social/cover.png', 1640, 720, `<div class="c" style="height:720px;text-align:center"><div style="display:grid;gap:56px;justify-items:center">${logo(560)}<div class="big" style="font-size:86px">Screen Time limits that stick.</div></div></div>`)
+await draw('brand/social/cover.png', 1640, 720, `<div class="c" style="height:720px;text-align:center"><div style="display:grid;gap:56px;justify-items:center">${logo(560)}<div class="big" style="font-size:86px">Decide at 1 PM.<br>Stick to it at 1 AM.</div></div></div>`)
 await draw('brand/social/post-1.png', 1080, 1350, post(`Easy<br>to set.<br>Easy to<br>${cut('undo')}.`, 236, 'Screen Time asks for four digits. The trouble is that you picked them.'))
 await draw('brand/social/post-2.png', 1080, 1350, post('Decide<br>at 1 PM.<br>Stick to it<br>at 1 AM.', 200, 'A randomized passcode, held until the date you choose. How firm it is depends on the mode you pick.', '#f1ebe0', ink))
 await draw('brand/social/post-3.png', 1080, 1350, post(`Nothing to<br>install.<br>Nothing to<br>${cut('uninstall')}.`, 186, 'It uses the settings already on your iPhone, iPad and Mac.'))

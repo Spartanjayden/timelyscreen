@@ -42,8 +42,8 @@ export function GuideRunner({ device, onEdit }: { device: Device; onEdit: () => 
           {s.why && <p className="why"><b>Why:</b> {s.why}</p>}
           {s.sites && <SiteList id={device.id} />}
           <p className="note"><b>You should see:</b> {s.expect}</p>
-          <details key={at}><summary>It looks different, or did not work</summary><ul>{s.help.map((h) => <li key={h}>{h}</li>)}<li>Still stuck? <a href="/support?topic=setup" target="_blank">Ask us for help</a>. This page stays open.</li></ul></details>
-          {s.confirm && <label className="check"><input type="checkbox" checked={done.includes(at)} onChange={(e) => setDone(e.target.checked ? [...done, at] : done.filter((x) => x !== at))} /><span>{s.confirm}<br /><small className="soft">Only you can check this. We can’t see your {name}.</small></span></label>}
+          <details key={at}><summary>It looks different, or didn’t work</summary><ul>{s.help.map((h) => <li key={h}>{h}</li>)}<li>Still stuck? <a href="/support?topic=setup" target="_blank">Contact us</a>.</li></ul></details>
+          {s.confirm && <label className="check"><input type="checkbox" checked={done.includes(at)} onChange={(e) => setDone(e.target.checked ? [...done, at] : done.filter((x) => x !== at))} /><span>{s.confirm}<br /><small className="soft">We can’t see your {name}, so please check.</small></span></label>}
           <Problem>{error}</Problem>
           <div className="actions">
             <button className="btn" disabled={busy || (!!s.confirm && !done.includes(at))} onClick={() => (last ? finish() : move(at + 1))}>{last ? 'Continue to the passcode' : s.confirm ? 'Continue' : 'Done, next'}</button>
@@ -73,12 +73,12 @@ function Screens({ device, count }: { device: Device; count: number }) {
     try {
       if (navigator.share && matchMedia('(pointer: coarse)').matches) await navigator.share({ url })
       else { await navigator.clipboard.writeText(url); setSaid('Link copied. Open it on your other screen and sign in.') }
-    } catch (e) { if ((e as Error).name !== 'AbortError') setSaid('Copying was not allowed. Sign in on your other screen, and choose this device from your list.') }
+    } catch (e) { if ((e as Error).name !== 'AbortError') setSaid('Copying wasn’t allowed. Sign in on your other screen and choose this device.') }
   }
   return <div className="note stack tight">
-    <p><b>{count} short steps, then the passcode.</b> Set aside about 20 minutes for this part. You can stop and come back.</p>
-    {device.kind === 'mac' ? <p>You can do all of this on your Mac. Keep this window next to System Settings.</p> : <>
-      <p>Read this on a different screen than your {name}, such as a computer, tablet or borrowed phone. You’ll be going back and forth between here and Settings.</p>
+    <p><b>{count} short steps, then the passcode.</b> This part takes about 20 minutes. You can stop and come back.</p>
+    {device.kind === 'mac' ? <p>Keep this window next to System Settings.</p> : <>
+      <p>Read this on another screen, such as a computer or tablet, while you change settings on your {name}.</p>
       <div><button className="link" onClick={link}>Send this page to another screen</button></div>
       <p role="status" className="small">{said}</p>
     </>}

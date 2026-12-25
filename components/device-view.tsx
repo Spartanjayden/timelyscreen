@@ -47,7 +47,7 @@ export function DeviceView({ device, account, now, practiced = false, strict, st
 const NoPlan = () => (
   <div className="narrow stack">
     <h1>Your plan has ended</h1>
-    <p>You need a plan to start a new commitment. Any passcode we already hold stays available on its own date, with or without a plan.</p>
+    <p>You need a plan to start a new lockdown. You can still get any passcode we hold on its date.</p>
     <div className="actions"><a className="btn" href="/pricing">See plans</a><a className="link" href="/dashboard">Back to devices</a></div>
   </div>
 )
@@ -63,18 +63,18 @@ function Recover({ device, ops: { op, busy, error } }: { device: Device; ops: Op
   const item = (v: string, title: string, note: string) => <label className="option"><input type="radio" name="answer" checked={answer === v} onChange={() => setAnswer(v)} /><span><b>{title}</b><small>{note}</small></span></label>
   return <>
     <Track at={2} />
-    <h1>Let’s see where your {name} got to</h1>
-    <p>The instructions stopped before we knew the result. We still have the passcode, so you cannot be locked out. If they are playing in another tab, go back to that tab.</p>
+    <h1>Check your {name}</h1>
+    <p>The instructions stopped before you finished. We still have the passcode, so you can’t be locked out. If they’re playing in another tab, go back to it.</p>
     <p>On your {name}, open:</p>
     <Crumbs path={lock ? checkPath(device.kind) : path.slice(0, -1)} />
     {lock ? <fieldset><legend>Does {temporary} still open it?</legend><div className="options">
-      {item('not_set', 'Yes', 'The temporary passcode is still there. We will start the voice again with a new one.')}
-      {item('set', `No, ${temporary} is refused`, 'Your device took the new passcode. We will carry on from there.')}
-      {item('show', 'I am not sure, or I want to stop', 'We will show you what we hold now, so that you can remove the passcode. Nothing has started.')}
+      {item('not_set', 'Yes', 'The temporary passcode is still set. We’ll start the voice again with a new one.')}
+      {item('set', `No, ${temporary} is refused`, 'Your device has the new passcode. You can continue.')}
+      {item('show', 'I’m not sure, or I want to stop', 'We’ll show you the passcode so that you can remove it. Nothing has started.')}
     </div></fieldset> : <fieldset><legend>What do you see there?</legend><div className="options">
-      {item('not_set', `“${path.at(-1)}”, or an unfinished keypad`, `No passcode is set. Cancel any open keypad, and we will start again with a new code.`)}
-      {item('set', '“Change Screen Time Passcode”', 'Your device accepted the passcode. We will carry on from there.')}
-      {item('show', 'I am not sure, or I want to stop', 'We will show you the passcode now, so that you can remove it. No commitment has started.')}
+      {item('not_set', `“${path.at(-1)}”, or an unfinished keypad`, `No passcode is set. Cancel any open keypad, and we’ll start again with a new one.`)}
+      {item('set', '“Change Screen Time Passcode”', 'Your device accepted the passcode. You can continue.')}
+      {item('show', 'I’m not sure, or I want to stop', 'We’ll show you the passcode so that you can remove it. No commitment has started.')}
     </div></fieldset>}
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={!answer || busy} onClick={go}>{busy ? 'One moment…' : answer === 'show' ? 'Show my passcode' : 'Continue'}</button></div>
@@ -92,7 +92,7 @@ function Confirm({ device, ops: { op, busy, error, ...rest } }: { device: Device
       : ['Passcode recovery is set with my Apple Account', `When your ${name} asks for an Apple Account, sign in with your own. This is your way back in if anything ever goes wrong. Do not skip it.`],
     [`My ${name} now asks for a passcode`, `Leave Screen Time, go back in and try to change a restriction. A keypad should appear. Press Cancel.`],
     ...(strict ? [[`I’m still signed in on this ${name}`, 'Your name is at the top of Settings, and Find My is still on.']] : []),
-    ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Open ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}, and check that the switch is on. If it is off, choose “Something is not right” below.`]] : []),
+    ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Open ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}, and check that the switch is on. If it is off, choose “Something isn’t right” below.`]] : []),
   ]
   const [on, setOn] = useState<number[]>([])
   const [checking, setChecking] = useState<'play' | 'ask' | null>(null)
@@ -102,7 +102,7 @@ function Confirm({ device, ops: { op, busy, error, ...rest } }: { device: Device
     if (x?.ok) { forgetSites(device.id); window.scrollTo({ top: 0, behavior: 'instant' }) }
   }
   if (checking === 'play') return <PasscodeSetup check device={device} ops={{ op, busy, error, ...rest }} onLive={() => {}} onHeard={() => { setChecking('ask'); rest.router.refresh() }} practiced />
-  const wrong = <button className="link" disabled={busy} onClick={() => op('interrupted')}>Something is not right</button>
+  const wrong = <button className="link" disabled={busy} onClick={() => op('interrupted')}>Something isn’t right</button>
   if (checking === 'ask') return <>
     <Track at={3} />
     <h1>Did the page open?</h1>
@@ -122,7 +122,7 @@ function Confirm({ device, ops: { op, busy, error, ...rest } }: { device: Device
         <p>The voice guides you once more, this time to open what you locked. It’s the only way to be sure that the passcode we hold is the one on your {name}. Without it, a mistake could mean erasing your {name}.</p>
         {device.provedAt ? <p role="status"><b>Checked. The lock opened.</b></p> : <div><button className="btn alt" disabled={on.length < checks.length} onClick={() => setChecking('play')}>Check the lock</button></div>}
       </section>
-      {device.provedAt && <section className="stack tight"><h2>Save your spare</h2>
+      {device.provedAt && <section className="stack tight"><h2>Save your sealed file</h2>
         <p>In Strict, we hold the only copy of your passcode. This sealed file holds it too, in case we ever disappear. {device.sealedUntil ? <>Nobody can open it before <b><When at={device.sealedUntil} day /></b>, including us.</> : ''} Keep it somewhere other than this {name}.</p>
         {device.sealedUntil ? <SaveSpare device={device} done={() => rest.router.refresh()} /> : <div className="stack tight"><p className="note warn">We could not make the file. Check the lock again to make a new one.</p><div><button className="btn alt" onClick={() => setChecking('play')}>Check the lock again</button></div></div>}
       </section>}
@@ -131,7 +131,7 @@ function Confirm({ device, ops: { op, busy, error, ...rest } }: { device: Device
     <p className="note">Your {dayCount(device.days ?? 0)} begin when you press start. After that, {device.rules === 2 ? 'you have an hour to undo a setup mistake. Then we won’t show the passcode early unless you wait for it.' : 'we will not show the passcode until they are over.'}</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={!ready || busy} onClick={start}>{busy ? 'Starting…' : `Start my ${dayCount(device.days ?? 0)}`}</button>{wrong}</div>
-    <details><summary>My {name} said the passcodes did not match</summary><p>That means that no passcode was set. Cancel the keypad, choose “Something is not right” above, and we will start again with a new code.</p></details>
+    <details><summary>My {name} said the passcodes did not match</summary><p>That means that no passcode was set. Cancel the keypad, choose “Something isn’t right” above, and we will start again with a new code.</p></details>
   </>
 }
 
@@ -143,11 +143,11 @@ function Locked({ device, now, ops, mail }: { device: Device; now: string; ops: 
     <div className="stack tight"><p className="soft">{device.name}</p><h1>Your commitment is running</h1></div>
     <Remaining until={device.unlockAt!} now={now} />
     {device.emergency && <Emergency device={device} ops={ops} mail={mail} />}
-    <div className="stack tight"><Calendar from={device.startedAt!} to={device.unlockAt!} now={now} /><p className="small soft">Days committed. This counts time, not what happened in it.</p></div>
+    <div className="stack tight"><Calendar from={device.startedAt!} to={device.unlockAt!} now={now} /></div>
     {t - started < 3 * day && <section className="stack tight"><h2>What’s next</h2><ol>
-      <li><a href="/guides/first-days">Read what the first few days are like</a>, while it’s quiet.</li>
-      <li>Try one of the sites you blocked, once, to be sure that it is.</li>
-      <li>Think of the next screen you’d reach for. <a href="/devices/new">Set that one up too</a>, or put it in another room.</li>
+      <li>Read about <a href="/guides/first-days">the first few days</a>.</li>
+      <li>Open one of the sites you blocked, to check that it’s blocked.</li>
+      <li><a href="/devices/new">Set up your other devices</a>.</li>
     </ol></section>}
     <dl className="facts">
       <dt>Passcode available</dt><dd><When at={device.unlockAt!} /></dd>
@@ -156,11 +156,10 @@ function Locked({ device, now, ops, mail }: { device: Device; now: string; ops: 
       {listOf(device.restrictions) && <><dt>You chose to restrict</dt><dd>{listOf(device.restrictions)}</dd></>}
       <dt>Mode</dt><dd>{recoveries[device.recovery ?? 'own'].name}<br /><span className="soft">{recoveries[device.recovery ?? 'own'].strength}</span></dd>
     </dl>
-    <p className="soft small">This is what you told us you set up. We cannot see your {name}, so check now and then that your limits still work.</p>
+    <p className="soft small">We can’t see your {name}, so check now and then that your limits still work.</p>
     <div>
-      <details><summary>Tempted to undo it?</summary><div className="stack tight"><p>Put the {name} in another room and give it ten minutes. The pull to check it usually fades faster than you’d think.</p><p>One long night doesn’t cancel your commitment, and there is nothing to reset here. The date stays the date.</p><p>If you’d like more than a limit can give, <a href="/guides/more-help">talking to someone helps</a>.</p></div></details>
       <details><summary>What happens at the end?</summary><p>You choose: extend it, or get the passcode. {mail && 'We’ll email you when it’s time. '}Your limits stay on until you turn them off. If your plan ends first, you can still get the passcode here.</p></details>
-      {device.sealedUntil && <details><summary>What if you disappear?</summary><div className="stack tight"><p>We keep your passcode encrypted. If we ever vanished, you could still get it: this file holds it too, sealed until <b><When at={device.sealedUntil} day /></b>. Nobody can open it sooner, including us.</p><p>It relies on a public time service called drand still running then. If you extend, this file still opens on that date, so skip it if you’d rather not have it around.</p><div><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download>Download the sealed file</a></div></div></details>}
+      {device.sealedUntil && <details><summary>What if DETOXX closes?</summary><div className="stack tight"><p>This sealed file also holds your passcode, sealed until <b><When at={device.sealedUntil} day /></b>. Nobody can open it sooner, including us.</p><p>It relies on a public time service called drand. If you extend, this file still opens on that date.</p><div><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download>Download the sealed file</a></div></div></details>}
       {!device.emergency && <Emergency device={device} ops={ops} mail={mail} />}
     </div>
   </>
@@ -174,17 +173,17 @@ function Ended({ device, account, ops: { op, run, busy, error, router } }: { dev
   if (extend) return <>
     <h1>How much longer?</h1>
     <DayPicker days={days} max={max} onChange={setDays} verb="extend" />
-    <p>Your passcode stays the same, so there is nothing to change on your {kindName[device.kind]}. The new time starts now.{lock ? <> You can add up to {dayCount(max)}, because your sealed file opens after that. For longer, get your passcode and start a new lockdown.</> : device.sealedUntil && <> If you saved the sealed file, it still opens on <When at={device.sealedUntil} day />.</>}</p>
+    <p>Your passcode stays the same, so there’s nothing to change on your {kindName[device.kind]}. The new time starts now.{lock ? <> You can add up to {dayCount(max)}, because your sealed file opens after that. For longer, get your passcode and start a new lockdown.</> : device.sealedUntil && <> If you saved the sealed file, it still opens on <When at={device.sealedUntil} day />.</>}</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={busy} onClick={() => op('extend', { days })}>{busy ? 'Saving…' : `Extend by ${dayCount(days)}`}</button><button className="link" onClick={() => setExtend(false)}>Back</button></div>
   </>
   return <>
     <div className="stack tight"><p className="soft">{device.name}</p><h1>Your {lock ? 'lockdown' : 'commitment'} is complete</h1></div>
-    <p>It ended on <b><When at={device.unlockAt!} /></b>. Your limits are still on. What would you like to do now?</p>
+    <p>It ended on <b><When at={device.unlockAt!} /></b>. Your limits are still on.</p>
     <div className="stack">
-      <div className="stack tight"><h2>Keep going</h2><p className="soft">{lock && room < 1 ? 'Your sealed file is about to open, so this passcode can’t be kept any longer. Get it below, then start a new lockdown.' : lock ? `Add up to ${dayCount(room)} with the same passcode. There is nothing to set up again.` : 'Extend with the same passcode. There is nothing to set up again.'}</p>
+      <div className="stack tight"><h2>Extend</h2><p className="soft">{lock && room < 1 ? 'Your sealed file is about to open, so you can’t extend. Get your passcode below, then start a new lockdown.' : lock ? `Add up to ${dayCount(room)} with the same passcode. There’s nothing to set up again.` : 'Keep the same passcode. There’s nothing to set up again.'}</p>
         {lock && room < 1 ? null : account.entitled ? <div><button className="btn" onClick={() => setExtend(true)}>Extend my {lock ? 'lockdown' : 'commitment'}</button></div> : <p className="note">Your plan has ended. <a href="/pricing">Choose a plan</a> to extend. You do not need one to get your passcode.</p>}</div>
-      <div className="stack tight"><h2>Get my passcode{lock && ' and password'}</h2><p className="soft">Use the passcode to change or remove your limits. Once you have seen it, this {lock ? 'lockdown' : 'commitment'} is over and cannot be extended.</p>
+      <div className="stack tight"><h2>Get my passcode{lock && ' and password'}</h2><p className="soft">Use it to change or remove your limits. Once you’ve seen it, this {lock ? 'lockdown' : 'commitment'} is over and can’t be extended.</p>
         <Problem>{error}</Problem>
         <div><button className="btn alt" disabled={busy} onClick={() => run(async () => revealCode(device.id), false).then((r) => r?.ok && router.refresh())}>{busy ? 'One moment…' : 'Get my passcode'}</button></div></div>
     </div>
@@ -197,7 +196,7 @@ function Code({ device, ops: { run, busy, error } }: { device: Device; ops: Ops 
   return <div className="stack tight">
     <p className="code nums" aria-label={'Passcode ' + code.code.split('').join(' ')} data-testid="code">{code.code}</p>
     <div><button className="link" onClick={() => setCode(null)}>Hide it</button></div>
-    {code.earlier.length > 0 && <details><summary>It does not work</summary><p>During setup you started again {code.earlier.length === 1 ? 'once' : `${code.earlier.length} times`}. Your device may have kept an earlier code. Try {code.earlier.length === 1 ? 'this one' : 'these, newest first'}: <b className="nums">{code.earlier.join(', ')}</b>.</p></details>}
+    {code.earlier.length > 0 && <details><summary>It doesn’t work</summary><p>During setup you started again {code.earlier.length === 1 ? 'once' : `${code.earlier.length} times`}. Your device may have kept an earlier code. Try {code.earlier.length === 1 ? 'this one' : 'these, newest first'}: <b className="nums">{code.earlier.join(', ')}</b>.</p></details>}
     {code.account && <div className="stack tight"><p>Your second Apple Account’s password:</p><p className="nums" data-testid="password" translate="no" style={{ fontSize: '1.35rem', fontWeight: 700, overflowWrap: 'anywhere' }}>{code.account}</p>
       {!!code.earlierAccounts?.length && <p className="small soft">Before that, it was <span className="nums" translate="no">{code.earlierAccounts.join(', ')}</span>.</p>}</div>}
     {code.share && <JoinPassword ours={code.share} />}
@@ -211,14 +210,14 @@ function Revealed({ device, ops }: { device: Device; ops: Ops }) {
   const lock = device.rules === 3
   return <>
     <div className="stack tight"><p className="soft">{device.name}</p><h1>Your Screen Time passcode</h1></div>
-    {!device.startedAt && <p>{lock ? `No lockdown has started. Use this code to remove the passcode from your ${name}. If it’s refused, try ${temporary}.` : `No commitment has started. Use this code to remove the passcode from your ${name}.`}</p>}
+    {!device.startedAt && <p>{lock ? `No lockdown has started. Use this to remove the passcode from your ${name}. If it’s refused, try ${temporary}.` : `No commitment has started. Use this to remove the passcode from your ${name}.`}</p>}
     <Code device={device} ops={ops} />
     <h2>Turn the passcode off</h2>
     <Crumbs path={path} />
-    <ol><li>Tap Change Screen Time Passcode.</li><li>Tap Turn Off Screen Time Passcode.</li><li>Enter the code above.</li></ol>
+    <ol><li>Tap Change Screen Time Passcode.</li><li>Tap Turn Off Screen Time Passcode.</li><li>Enter the passcode above.</li></ol>
     <DeviceScreen kind={device.kind} screen={{ title: 'Change passcode', rows: [{ label: 'Change Screen Time Passcode', link: true }, { label: 'Turn Off Screen Time Passcode', link: true, tap: true }, { label: 'Cancel', link: true }] }} />
-    <p className="soft">Turning it off leaves your limits in place, but anyone can change them. Adjust or remove them in Screen Time as you like. If the code is refused several times, wait for as long as your {name} asks before you try again.</p>
-    {lock && <p className="note small">Keep the second account and its password if you might do this again. We delete our copies of the passcode and the password seven days after you finish.</p>}
+    <p className="soft">Your limits stay on until you change them in Screen Time. If the passcode is refused several times, wait as long as your {name} asks before you try again.</p>
+    {lock && <p className="note small">We delete the passcode and the password seven days after you finish. Keep the password if you want to use the second account again.</p>}
     <label className="check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /><span>The passcode is off on my {name}.</span></label>
     <div className="actions"><button className="btn" disabled={!off || busy} onClick={() => op('complete', { confirmed: true })}>Finish</button></div>
   </>
@@ -230,7 +229,7 @@ function Completed({ device, ops, modes }: { device: Device; ops: Ops; modes: bo
   const what = device.rules === 3 ? 'passcode and password' : 'passcode'
   return <>
     <div className="stack tight"><p className="soft">{device.name}</p><h1>All finished</h1></div>
-    <p>You can start again whenever you like, with new choices and a new passcode.</p>
+    <p>You can start again at any time with a new passcode.</p>
     {device.hasCode && device.purgeAfter && <>
       <p>We keep the old {what} until <b><When at={device.purgeAfter} day /></b>, in case you still need {device.rules === 3 ? 'them. Then they are' : 'it. Then it is'} deleted.</p>
       <details><summary>I still need the old {what}</summary><Code device={device} ops={ops} /></details>
@@ -256,9 +255,9 @@ export function Settings({ device, ops }: { device: Device; ops: Ops }) {
         <div className="actions"><button className="btn alt small" disabled={busy || !name.trim() || name === device.name}>Save name</button>{saved && <span role="status">Saved.</span>}</div>
       </form>
       {removable ? <div className="stack tight">
-        <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>{codes ? 'This device has no Screen Time passcode from us, and I no longer need its old code.' : 'Remove this device from my account.'}</span></label>
+        <label className="check"><input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} /><span>{codes ? 'This device has no Screen Time passcode from us, and I no longer need its old passcode.' : 'Remove this device from my account.'}</span></label>
         <div><button className="btn danger small" disabled={!sure || busy} onClick={async () => { const r = await op('remove', { confirmed: true }, false); if (r?.ok) router.push('/dashboard') }}>Remove device</button></div>
-      </div> : <p className="soft">You can remove this device after its commitment ends and its passcode is off. Until then, we need to keep the passcode safe for you.</p>}
+      </div> : <p className="soft">You can remove this device after its commitment ends and its passcode is off. Until then, we need to keep your passcode.</p>}
       <Problem>{error}</Problem>
     </div></details>
   )

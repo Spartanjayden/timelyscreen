@@ -26,7 +26,7 @@ export function Password({ label = 'Password', fresh }: { label?: string; fresh?
         <input id={id} aria-describedby={fresh ? id + 'h' : undefined} name="password" type={show ? 'text' : 'password'} autoComplete={fresh ? 'new-password' : 'current-password'} required minLength={fresh ? 10 : undefined} maxLength={72} />
         <button type="button" className="btn alt" aria-pressed={show} aria-label={show ? 'Hide password' : 'Show password'} onClick={() => setShow(!show)}>{show ? 'Hide' : 'Show'}</button>
       </span>
-      {fresh && <small id={id + 'h'}>At least 10 characters. A few unrelated words work well.</small>}
+      {fresh && <small id={id + 'h'}>At least 10 characters.</small>}
     </div>
   )
 }
@@ -38,5 +38,5 @@ export function PaymentPending() {
     const t = setInterval(() => router.refresh(), 2500), s = setTimeout(() => setSlow(true), 45000)
     return () => { clearInterval(t); clearTimeout(s) }
   }, [router])
-  return <div className="note" role="status"><p><b>{slow ? 'This is taking longer than usual' : 'Confirming your payment…'}</b></p><p>{slow ? <>Your payment may still be on its way. Please do not pay again. If nothing changes in ten minutes, <a href="/support">contact us</a>.</> : 'This usually takes a few seconds. The page updates by itself.'}</p></div>
+  return <div className="note" role="status"><p><b>{slow ? 'This is taking longer than usual' : 'Confirming your payment…'}</b></p><p>{slow ? <>Please don’t pay again. If nothing changes in ten minutes, <a href="/support">contact us</a>.</> : 'This usually takes a few seconds.'}</p></div>
 }

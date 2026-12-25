@@ -5,11 +5,11 @@ export type Answers = Partial<Record<'when' | 'length', string> & Record<'limit'
 export type Question = { key: keyof Answers; ask: string; note?: string; many?: boolean; options: [string, string][] }
 /** Preferences only. Nothing here asks what someone does, why, or how they feel about it. */
 export const questions: Question[] = [
-  { key: 'limit', ask: 'What would you like to limit?', note: 'Pick as many as you like.', many: true, options: [['adult', 'Adult content'], ['social', 'Social media'], ['sites', 'Distracting websites'], ['apps', 'Time in apps'], ['night', 'Late-night screen time']] },
-  { key: 'block', ask: 'Block any of these completely?', note: 'The website and the app. Skip this if you only want a daily limit.', many: true, options: [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['facebook', 'Facebook'], ['reddit', 'Reddit'], ['x', 'X']] },
-  { key: 'devices', ask: 'Which devices would you like to configure?', note: 'Pick all that apply.', many: true, options: [['iphone', 'iPhone'], ['ipad', 'iPad'], ['mac', 'Mac'], ['other', 'Something else, such as Windows or Android']] },
-  { key: 'when', ask: 'When would you like apps to rest?', note: 'Calls and the apps you allow still work.', options: [['night', 'Overnight, 11 PM to 7 AM'], ['evening', 'Evening and overnight, 9 PM to 7 AM'], ['never', 'No set hours']] },
-  { key: 'features', ask: 'Which features matter most to you?', note: 'Pick all that apply.', many: true, options: [['install', 'Stopping new apps being installed'], ['remove', 'Stopping apps being deleted']] },
+  { key: 'limit', ask: 'What do you want to limit?', note: 'Choose any that apply.', many: true, options: [['adult', 'Adult content'], ['social', 'Social media'], ['sites', 'Distracting websites'], ['apps', 'Time in apps'], ['night', 'Late-night screen time']] },
+  { key: 'block', ask: 'Which of these do you want to block completely?', note: 'This covers the website and the app. Skip it if you only want a daily limit.', many: true, options: [['instagram', 'Instagram'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['facebook', 'Facebook'], ['reddit', 'Reddit'], ['x', 'X']] },
+  { key: 'devices', ask: 'Which devices do you want to set up?', note: 'Choose any that apply.', many: true, options: [['iphone', 'iPhone'], ['ipad', 'iPad'], ['mac', 'Mac'], ['other', 'Something else, such as Windows or Android']] },
+  { key: 'when', ask: 'When should apps be blocked?', note: 'Calls and the apps you allow still work.', options: [['night', 'Overnight, 11 PM to 7 AM'], ['evening', 'Evening and overnight, 9 PM to 7 AM'], ['never', 'No set hours']] },
+  { key: 'features', ask: 'Do you want to block either of these?', note: 'Choose any that apply.', many: true, options: [['install', 'Installing new apps'], ['remove', 'Deleting apps']] },
   { key: 'length', ask: 'How long should it last?', options: [['1', 'One day'], ['7', 'A week'], ['30', 'A month'], ['90', 'Three months'], ['?', 'Not sure']] },
 ]
 const places: Record<string, [string, string[]]> = {
@@ -30,30 +30,30 @@ export function recommend(a: Answers): Plan {
   const list = sites.length > 0 || has('limit', 'sites')
   if (has('limit', 'adult') || list || !a.limit?.length) {
     r.web = true
-    add('Adult content filtering', has('limit', 'adult') || !list ? 'Apple’s own web filter. It limits access to adult websites in Safari and apps that use it.' : 'Apple keeps its list of blocked sites under this filter, so the two go together.')
+    add('Adult content filtering', has('limit', 'adult') || !list ? 'Apple’s web filter limits adult websites in Safari and apps that use it.' : 'Apple keeps its list of blocked sites under this filter, so you need both.')
   }
   if (list) {
     r.sites = true
-    if (blocked.length) add(`${new Intl.ListFormat('en').format(blocked.map((p) => p[0]))} blocked completely`, 'You picked these. It’s the whole site, and the guide has you delete the app too.')
-    else add('Your own list of websites', 'You name them during setup. The list never comes to us.')
+    if (blocked.length) add(`${new Intl.ListFormat('en').format(blocked.map((p) => p[0]))} blocked completely`, 'This blocks the whole site. The guide has you delete the app too.')
+    else add('Your own list of websites', 'You add them during setup. We never receive the list.')
   }
   r.install = true
-  add('New apps blocked', has('features', 'install') ? 'You said this matters. Install what you need first.' : 'A new browser or app is the quickest way around a limit.')
-  if (has('limit', 'social') || has('limit', 'apps')) { r.limits = 30; add('30 minutes a day in the apps you choose', 'They stay, but they close. You can change the number.') }
+  add('New apps blocked', 'Otherwise a new browser could get around the filter. Install what you need first.')
+  if (has('limit', 'social') || has('limit', 'apps')) { r.limits = 30; add('30 minutes a day in the apps you choose', 'They close when the time runs out. You can change the number.') }
   if (a.when ? a.when !== 'never' : has('limit', 'night')) {
     const evening = a.when === 'evening'
     r.schedule = [evening ? '21:00' : '23:00', '07:00']
-    add(`Apps rest from ${evening ? 9 : 11} PM to 7 AM`, 'Your choice of hours. Calls and the apps you allow still work.')
+    add(`Apps blocked from ${evening ? 9 : 11} PM to 7 AM`, 'Calls and the apps you allow still work.')
   }
-  if (has('features', 'remove')) { r.remove = true; add('Deleting apps blocked', 'It keeps apps you rely on in place.') }
+  if (has('features', 'remove')) { r.remove = true; add('Deleting apps blocked', 'This keeps the apps you rely on.') }
   r.account = true
-  add('Account changes blocked', 'Signing out is a known way around the lock, so every lockdown closes it.')
+  add('Account changes blocked', 'Signing out is a way around the lock, so every lockdown blocks it.')
   const days = a.length && a.length !== '?' ? +a.length : 7
-  add(days === 1 ? 'One day' : `${days} days`, a.length && a.length !== '?' ? 'Your choice. You can extend when it ends.' : 'Long enough to notice, short enough to start today.')
+  add(days === 1 ? 'One day' : `${days} days`, 'You can extend when it ends.')
   const mine = (['iphone', 'ipad', 'mac'] as const).filter((k) => has('devices', k))
   const kind = mine[0] ?? 'iphone'
-  if (mine.length > 1) notes.push('Start with one device, then add the others. The one you leave open becomes the way around.')
-  if (has('devices', 'other')) notes.push('We can’t lock Windows or Android. Filtering your home Wi-Fi covers part of that gap.')
+  if (mine.length > 1) notes.push('Start with one device, then add the others.')
+  if (has('devices', 'other')) notes.push('DETOXX doesn’t support Windows or Android.')
   return { kind, restrictions: r, days, sites, reasons, notes }
 }
 

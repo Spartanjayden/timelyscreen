@@ -1,10 +1,9 @@
 /** Everything that names or draws the brand. Change it here, not in pages. */
 export const brand = {
   name: 'DETOXX',
-  line: 'Lose the passcode.',
-  preview: 'DETOXX. Set the limit. Lose the passcode.',
-  title: 'DETOXX | Screen Time Limits That Stick',
-  description: 'Protect your iPhone’s Screen Time limits with a random passcode, held until the date you choose. Nothing to install.',
+  preview: 'DETOXX. Decide at 1 PM. Stick to it at 1 AM.',
+  title: 'DETOXX | Block Websites and Apps on iPhone',
+  description: 'Block adult websites, social media and distracting apps with iPhone Screen Time. DETOXX keeps the passcode until the date you choose.',
 } as const
 
 /** The four letters, drawn from Archivo (SIL Open Font License), on a 100-unit cap height. */

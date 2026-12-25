@@ -19,14 +19,14 @@ export function NewDevice({ open, modes }: { open: string[]; modes: boolean }) {
     </div></fieldset>
     <fieldset><legend>Software version</legend><div className="segment">
       {([['27', '27 or later'], ['26', '26']] as const).map(([v, l]) => <label key={v}><input type="radio" name="os" value={v} checked={os === v} onChange={() => setOs(v)} />{l}</label>)}
-    </div><p className="soft small" style={{ marginTop: 10 }}>Look in Settings, General, About. On a Mac, choose the Apple menu, then About This Mac. You can change this later.</p></fieldset>
+    </div><p className="soft small" style={{ marginTop: 10 }}>Find it in Settings, General, About. On a Mac, open the Apple menu, then About This Mac.</p></fieldset>
     {closed && <p className="note warn" role="status"><b>Not available yet.</b> {closedFor(kindName[kind], os)}</p>}
     {!closed && !modes && <SecondAccountNote />}
-    <label className="field">Name<input name="name" required maxLength={48} placeholder="My iPhone" autoComplete="off" /><small>So you can tell your devices apart.</small></label>
+    <label className="field">Name<input name="name" required maxLength={48} placeholder="My iPhone" autoComplete="off" /><small>To tell your devices apart.</small></label>
   </ActionForm>
 }
 /** Said before anyone pays or starts, because not everyone will want to do it. */
 export const SecondAccountNote = () => <div className="note stack tight">
-  <p><b>You’ll create a second Apple Account.</b> Your device needs an account that can reset the passcode. If that were your everyday one, you could undo everything in a minute. So you make another, used for nothing else, and we keep its password until your date.</p>
-  <p className="small">It’s free, and takes about five minutes. You need an email address that isn’t an Apple Account yet. Your everyday account stays signed in, and we never ask for its password.</p>
+  <p><b>You’ll create a second Apple Account.</b> Your everyday Apple Account can reset the passcode in minutes. So you create a second one for recovery, and we keep its password until your date.</p>
+  <p className="small">It’s free and takes about five minutes. You need an email address that isn’t already an Apple Account. Your everyday account stays signed in, and we never ask for its password.</p>
 </div>

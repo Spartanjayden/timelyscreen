@@ -29,7 +29,7 @@ test('public pages carry one name, plain words, and their own preview', async ({
 })
 test('adult content filtering is named where the features are, not hidden', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#features')).toContainText('Apple’s built-in web filter limits access to adult websites.')
+  await expect(page.locator('#features')).toContainText('Adult websitesLimited by Apple’s built-in web filter.')
   await expect(page.locator('.wordmark').first()).toHaveAccessibleName('DETOXX')
 })
 test('no page contacts anyone else, or sets a cookie for a visitor', async ({ page, context, baseURL }) => {

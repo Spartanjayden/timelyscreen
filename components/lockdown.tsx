@@ -54,16 +54,16 @@ export function LockdownChoices({ device, maxDays, open, first, onDone }: { devi
     <Track at={0} />
     {page === 0 && <>
       <h1 tabIndex={-1}>What do you want to block on {device.name}?</h1>
-      <p className="soft">{asked ? 'We filled in the setup you built.' : 'We’ve ticked what most lockdowns need.'} Change anything you like. Your {name} does the blocking, with Apple’s own Screen Time.</p>
+      <p className="soft">{asked ? 'We filled in your setup.' : 'We’ve ticked what we recommend.'} You can change anything except account changes.</p>
       <Limits r={r} locked name={name} onChange={(v) => { setError(''); setR(v) }} sites={<SiteList id={device.id} />} />
       <Version kind={device.kind} os={os} onChange={(v) => { setError(''); setOs(v) }} />
       {closed && <p className="note warn" role="status"><b>Not available yet.</b> {closedFor(name, os)}</p>}
     </>}
     {page === 1 && <>
       <h1 tabIndex={-1}>How long should it last?</h1>
-      <p className="soft">We hold your passcode for this long. You can’t shorten it once it starts.</p>
+      <p className="soft">You can’t shorten a lockdown once it starts.</p>
       <DayPicker days={days} max={max} onChange={setDays} />
-      {first ? <p className="note small">Your first lockdown can be up to {dayCount(max)}{asked > max && `, so yours is ${dayCount(days)} instead of ${dayCount(asked)}`}. It’s a chance to find anything you blocked by mistake. After one full run, choose any length.</p>
+      {first ? <p className="note small">Your first lockdown can be up to {dayCount(max)}{asked > max && `, so yours is ${dayCount(days)} instead of ${dayCount(asked)}`}. After you finish one, you can go longer.</p>
         : maxDays < 365 && <p className="small soft">Your plan covers up to {maxDays} days at a time.</p>}
     </>}
     {page === 2 && <>
@@ -77,11 +77,11 @@ export function LockdownChoices({ device, maxDays, open, first, onDone }: { devi
       <div className="note stack tight">
         <p><b>What you’re agreeing to</b></p>
         <ul>
-          <li>We store your passcode and the second account’s password, both encrypted. You get them back on your date.</li>
-          <li>There’s one way to stop early: ask, wait three days, then open it within 12 hours. You can cancel at any time.</li>
-          <li>If something is wrong, such as safety, health or a fault, tell us in the same request. A person can open it sooner.</li>
-          <li>Until you activate it, you can stop or start over at once.</li>
-          <li>This is hard to undo, not impossible. You could remember the code, reset the second account with Apple, erase the {name} or use another device.</li>
+          <li>We store your passcode and the second account’s password, encrypted. You get them back on your date.</li>
+          <li>To stop early, you ask, wait 72 hours, then open the passcode within 12 hours.</li>
+          <li>If something is wrong, such as safety, health or a fault, say so in the request. A person can open it sooner.</li>
+          <li>Until you activate it, you can stop at once.</li>
+          <li>You could still get around it by remembering the passcode, resetting the second account with Apple, erasing the {name} or using another device.</li>
         </ul>
       </div>
       <label className="check"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>This is my own device, I manage it, and I agree to this lockdown and the <a href="/terms" target="_blank">terms</a>.</span></label>
@@ -108,7 +108,7 @@ function Password({ id, ops, onShown, copy }: { id: string; ops: Ops; onShown?: 
     <p className="nums" data-testid="password" translate="no" style={{ fontSize: '1.35rem', fontWeight: 700, overflowWrap: 'anywhere' }}>{shown}</p>
     <p className="small soft">Capital D, then small letters and numbers. Include the dashes.</p>
     <div className="actions">
-      {copy && <button className="link" onClick={async () => { try { await navigator.clipboard.writeText(shown); setSaid('Copied. Copy something else when you’re done.') } catch { setSaid('Your browser did not allow copying. Type it instead.') } }}>Copy</button>}
+      {copy && <button className="link" onClick={async () => { try { await navigator.clipboard.writeText(shown); setSaid('Copied. Copy something else when you’re done.') } catch { setSaid('Your browser didn’t allow copying. Type it instead.') } }}>Copy</button>}
       <button className="link" onClick={() => { setShown(null); setSaid('') }}>Hide it</button><span role="status" className="small">{said}</span>
     </div>
   </div>
@@ -122,16 +122,16 @@ export function SecondAccount({ device, onEdit }: { device: Device; onEdit: () =
   const [on, setOn] = useState<number[]>([])
   const name = kindName[device.kind], change = earlier.length > 0 && !again
   const checks = [
-    [change ? 'The account now uses the new password' : 'The account exists, with this password', 'Apple shows its page when you’re signed in.'],
-    ['I wrote its email address on paper', 'We don’t ask for it, so we can’t look it up for you.'],
-    ['I didn’t save the password', 'Not in a browser, an app or a photo. Saving it would undo the point.'],
+    [change ? 'The account now uses the new password' : 'The account exists, with this password', 'You can sign in to it at account.apple.com.'],
+    ['I wrote its email address on paper', 'We don’t store it, so we can’t look it up for you.'],
+    ['I didn’t save the password', 'Not in a browser, an app or a photo.'],
   ]
   return <div className="narrow setup stack">
     <Track at={1} />
     <h1>{change ? 'Use your second Apple Account again' : 'Create your second Apple Account'}</h1>
-    <p>Your {name} asks which Apple Account can reset the passcode. You’ll use this one, and nothing else ever uses it. We keep its password until your date.</p>
+    <p>This account is only for resetting your Screen Time passcode. We keep its password until your date.</p>
     <section className="stack tight"><h2>1. Get the password</h2>
-      <p>We made this one for you. You’ll see it once more, near the end of setup, and then not until your date.</p>
+      <p>You’ll see it once more near the end of setup, then not until your date.</p>
       <Password copy id={device.id} ops={ops} onShown={(e) => { setSeen(true); setEarlier(e) }} />
     </section>
     <section className="stack tight"><h2>{change ? '2. Change it with Apple' : '2. Create the account'}</h2>
@@ -141,11 +141,11 @@ export function SecondAccount({ device, onEdit }: { device: Device; onEdit: () =
           <li>Its password was <b className="nums" translate="no">{earlier[0]}</b>.</li>
           <li>Open Sign-In and Security, then Password, and change it to the new one above.</li>
         </ol>
-        <div><button className="link" onClick={() => setAgain(true)}>I’d rather create a new account</button></div>
+        <div><button className="link" onClick={() => setAgain(true)}>Create a new account instead</button></div>
       </> : <ol>
         <li>Go to <a href="https://account.apple.com" target="_blank" rel="noreferrer">account.apple.com</a>, on another screen if you can, and choose Create Your Apple Account.</li>
-        <li>Use your real name and birthday. Apple may ask for them if you ever need to recover the account.</li>
-        <li>Enter an email address that isn’t an Apple Account yet.</li>
+        <li>Use your real name and birthday. Apple may ask for them if you need to recover the account.</li>
+        <li>Enter an email address that isn’t already an Apple Account.</li>
         <li>Enter the password above, then finish Apple’s steps. No payment method is needed.</li>
       </ol>}
       <p className="note"><b>If anything offers to save the password, say no.</b> Never sign in to this account on your {name}. Your everyday account stays as it is.</p>
@@ -154,9 +154,9 @@ export function SecondAccount({ device, onEdit }: { device: Device; onEdit: () =
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={on.length < checks.length || busy} onClick={async () => { if ((await op('account_ready', { confirmed: true }))?.ok) top() }}>{busy ? 'Saving…' : 'Continue'}</button><button className="link" onClick={onEdit}>Back</button></div>
     <div>
-      <details><summary>What do you keep, exactly?</summary><p>The password we made, encrypted, next to your passcode. We don’t keep the account’s email address, and we never ask for your everyday Apple password. If anyone does, don’t give it to them.</p></details>
-      <details><summary>I already made one for another device</summary><p>Each device needs its own. You get this password back on this device’s date, so sharing one account would open the other lockdown too.</p></details>
-      <details><summary>Apple won’t let me create it</summary><p>Apple limits how many accounts a person or phone number can have, and doesn’t say how many. Try again tomorrow, or <a href="/support?topic=setup" target="_blank">write to us</a>. Nothing is locked, so you can stop here.</p></details>
+      <details><summary>What do you store?</summary><p>The password we made, encrypted. We don’t store the account’s email address, and we never ask for your everyday Apple password.</p></details>
+      <details><summary>I already made one for another device</summary><p>Each device needs its own. If two devices shared an account, one ending would unlock both.</p></details>
+      <details><summary>Apple won’t let me create it</summary><p>Apple limits how many accounts a person or phone number can have. Try again tomorrow, or <a href="/support?topic=setup" target="_blank">contact us</a>. Nothing is locked yet.</p></details>
     </div>
   </div>
 }
@@ -173,7 +173,7 @@ export function Activate({ device, ops }: { device: Device; ops: Ops }) {
   useEffect(() => { setEnds(new Date(Date.now() + (device.days ?? 0) * 864e5).toISOString()) }, [device.days, device.spareSaved])
   const step = !device.provedAt && !added ? 'account' : !device.provedAt ? 'check' : !device.spareSaved ? 'spare' : 'final'
   useEffect(() => { top(); document.querySelector('h1')?.focus() }, [step, checking])
-  const wrong = <button className="link" disabled={busy} onClick={() => op('interrupted')}>Something is not right</button>
+  const wrong = <button className="link" disabled={busy} onClick={() => op('interrupted')}>Something isn’t right</button>
 
   if (checking === 'play') return <PasscodeSetup check device={device} ops={ops} onLive={() => {}} onHeard={() => { setChecking('ask'); refresh() }} practiced />
   if (checking === 'ask') return <>
@@ -182,7 +182,7 @@ export function Activate({ device, ops }: { device: Device; ops: Ops }) {
     <p>If the keypad closed and you saw {checkPath(device.kind).at(-1)}, we hold the right passcode.</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" disabled={busy} onClick={async () => { if ((await op('proved'))?.ok) setChecking(null) }}>Yes, it opened</button><button className="btn alt" onClick={() => setChecking('play')}>I lost my place</button></div>
-    <details><summary>It said the passcode was wrong</summary><div className="stack tight"><p>Try once more, in case of a missed tap. If it’s refused again, stop here. We’ll show you the passcode, so you can take it off and start over. Nothing has started.</p><div>{wrong}</div></div></details>
+    <details><summary>It said the passcode was wrong</summary><div className="stack tight"><p>Try once more, in case you missed a tap. If it’s refused again, stop here. We’ll show you the passcode so that you can remove it and start over. Nothing has started.</p><div>{wrong}</div></div></details>
   </>
   if (step === 'account') return <>
     <Track at={2} />
@@ -194,25 +194,25 @@ export function Activate({ device, ops }: { device: Device; ops: Ops }) {
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" onClick={() => setAdded(true)}>My {name} accepted it</button>{wrong}</div>
     <div>
-      <details><summary>My {name} isn’t asking for an account</summary><p>It asks only right after the passcode changes. Choose “Something is not right”, and we’ll set a new passcode so that it asks again. Your second account stays the same.</p></details>
-      <details><summary>It refuses the password</summary><p>Look for a capital D at the start, and the dashes. If it’s still refused, check at account.apple.com that the account uses this password.</p></details>
-      <details><summary>My {name} said the passcodes did not match</summary><p>Then {temporary} is still the passcode. Cancel the keypad, choose “Something is not right”, and we’ll start again with a new one.</p></details>
+      <details><summary>My {name} isn’t asking for an account</summary><p>It only asks right after the passcode changes. Choose “Something isn’t right” to set a new passcode, and it will ask again. Your second account stays the same.</p></details>
+      <details><summary>It refuses the password</summary><p>Check the capital D at the start, and the dashes. If it’s still refused, check at account.apple.com that the account uses this password.</p></details>
+      <details><summary>My {name} said the passcodes didn’t match</summary><p>Your passcode is still {temporary}. Cancel the keypad and choose “Something isn’t right” to start again with a new one.</p></details>
     </div>
   </>
   if (step === 'check') return <>
     <Track at={3} />
     <h1 tabIndex={-1}>Check the lock</h1>
-    <p>The voice guides you once more, this time to open what you just locked. It’s the only way to be sure that the passcode we hold is the one on your {name}.</p>
+    <p>Follow the voice once more to unlock Screen Time. This confirms that the passcode we hold matches the one on your {name}.</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" onClick={() => setChecking('play')}>Check the lock</button>{wrong}</div>
     <div><button className="link" onClick={() => setAdded(false)}>Back to the second account</button></div>
   </>
   if (step === 'spare') return <>
     <Track at={3} />
-    <h1 tabIndex={-1}>Save your spare</h1>
+    <h1 tabIndex={-1}>Save your sealed file</h1>
     <p role="status"><b>Checked. The lock opened.</b></p>
-    <p>This sealed file holds your passcode and the second account’s password, in case we ever disappear. {device.sealedUntil && <>Nobody can open it before <b><When at={device.sealedUntil} day /></b>, including us.</>} Keep it somewhere other than this {name}.</p>
-    {device.sealedUntil ? <SaveSpare device={device} done={refresh} /> : <div className="stack tight"><p className="note warn">We could not make the file. Check the lock again to make a new one.</p><div><button className="btn alt" onClick={() => setChecking('play')}>Check the lock again</button></div></div>}
+    <p>This sealed file holds your passcode and the second account’s password, in case DETOXX ever closes. {device.sealedUntil && <>Nobody can open it before <b><When at={device.sealedUntil} day /></b>, including us.</>} Don’t keep it only on this {name}.</p>
+    {device.sealedUntil ? <SaveSpare device={device} done={refresh} /> : <div className="stack tight"><p className="note warn">We couldn’t make the file. Check the lock again to make a new one.</p><div><button className="btn alt" onClick={() => setChecking('play')}>Check the lock again</button></div></div>}
     <Problem>{error}</Problem>
     <div>{wrong}</div>
   </>
@@ -222,7 +222,7 @@ export function Activate({ device, ops }: { device: Device; ops: Ops }) {
     ...(r.install ? [['New apps are blocked', 'The App Store is gone, or won’t install anything.']] : []),
     ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Look in ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}.`]] : []),
     ['Screen Time asks for a passcode', `Try to change a restriction. ${temporary} no longer works. Press Cancel.`],
-    ['My second account is set for recovery', `You entered it after the voice finished. Your everyday account is still signed in, and Find My is on.`],
+    ['My second account is set for recovery', `Your everyday account is still signed in, and Find My is on.`],
     ['Everything I need still opens', 'Phone, maps, bank, health, work and sign-in codes.'],
   ]
   const ours: [string, boolean][] = [
@@ -233,15 +233,15 @@ export function Activate({ device, ops }: { device: Device; ops: Ops }) {
   return <>
     <Track at={3} />
     <h1 tabIndex={-1}>Final checks</h1>
-    <p>Nothing has started yet. Tick each one after you’ve tried it on your {name}. We can’t see it, so only you can check these.</p>
+    <p>Nothing has started yet. Try each of these on your {name}, then tick it. We can’t check them for you.</p>
     <section className="stack tight"><h2>You check</h2>
       <div className="options">{mine.map(([t, d], i) => <label className="option" key={t}><input type="checkbox" checked={on.includes(i)} onChange={(e) => setOn(e.target.checked ? [...on, i] : on.filter((x) => x !== i))} /><span><b>{t}</b><small>{d}</small></span></label>)}</div>
     </section>
     <section className="stack tight"><h2>We checked</h2>
       <ul>{ours.map(([t, ok]) => <li key={t}>{t}. <b>{ok ? 'Yes' : 'No'}</b></li>)}<li>If you activate it now, it ends on <b>{ends && <When at={ends} />}</b></li></ul>
-      {!device.held && <p className="note bad">We could not read back what we hold, so this can’t start. Choose “Something is not right”, and <a href="/support?topic=passcode">write to us</a>.</p>}
+      {!device.held && <p className="note bad">We couldn’t read back what we stored, so this can’t start. Choose “Something isn’t right”, then <a href="/support?topic=passcode">contact us</a>.</p>}
     </section>
-    <p className="note">After this, the only way to stop early is to ask and wait three days.</p>
+    <p className="note">After this, stopping early means asking and waiting 72 hours.</p>
     <Problem>{error}</Problem>
     <div className="actions"><button className="btn" style={{ textTransform: 'uppercase' }} disabled={on.length < mine.length || !device.held || busy} onClick={async () => { if ((await op('activate', { confirmed: true }))?.ok) { forgetSites(device.id); top() } }}>{busy ? 'Activating…' : 'Activate lockdown'}</button>{wrong}</div>
   </>
@@ -257,10 +257,10 @@ export function Running({ device, now, ops, mail }: { device: Device; now: strin
       <dt>Started</dt><dd><When at={device.startedAt!} /></dd>
       <dt>Blocked</dt><dd>{listOf(device.restrictions)}</dd>
     </dl>
-    <p className="soft small">This is what you told us you set up. We can’t see your {kindName[device.kind]}, so check now and then that your limits still work.</p>
+    <p className="soft small">We can’t see your {kindName[device.kind]}, so check now and then that your limits still work.</p>
     <div>
       {!device.emergency && <StopEarly device={device} ops={ops} mail={mail} />}
-      {device.sealedUntil && <details><summary>Download the sealed file again</summary><div className="stack tight"><p>It holds your passcode and the second account’s password. Nobody can open it before <b><When at={device.sealedUntil} day /></b>. It relies on a public time service called drand still running then.</p><div><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download>Download the sealed file</a></div></div></details>}
+      {device.sealedUntil && <details><summary>Download the sealed file again</summary><div className="stack tight"><p>It holds your passcode and the second account’s password. Nobody can open it before <b><When at={device.sealedUntil} day /></b>. It relies on a public time service called drand.</p><div><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download>Download the sealed file</a></div></div></details>}
     </div>
   </>
 }

@@ -3,7 +3,7 @@ import { addDevice, address, db, mail, member, password, signIn } from './helper
 
 test('wrong passwords and unknown addresses say the same thing', async ({ page }) => {
   await signIn(page, address(), 'not the password')
-  await expect(page.getByText('That email and password do not match')).toBeVisible()
+  await expect(page.getByText('That email and password don’t match')).toBeVisible()
 })
 test('password reset, from request to new password', async ({ page, browser }) => {
   const email = await member(page)
@@ -22,7 +22,7 @@ test('password reset, from request to new password', async ({ page, browser }) =
   await third.goto(link)
   await expect(third.getByText('That link has expired')).toBeVisible()
   await signIn(third, email)
-  await expect(third.getByText('do not match')).toBeVisible()
+  await expect(third.getByText('don’t match')).toBeVisible()
   await signIn(third, email, 'a brand new phrase')
   await expect(third.getByRole('heading', { name: 'Your devices' })).toBeVisible()
 })

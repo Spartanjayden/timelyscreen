@@ -22,6 +22,6 @@ export const dollars = (cents: number) => `$${cents % 100 ? (cents / 100).toFixe
 export const saving = (p: Plan) => p.months ? Math.round(100 * (1 - p.cents / p.months / plans[0].cents)) : 0
 export function billed(p: Plan) {
   if (!p.months) return 'One payment, no renewal'
-  if (p.months === 1) return 'Billed every month until you cancel'
+  if (p.months === 1) return 'Billed every month'
   return `Billed US${dollars(p.cents)} every ${p.months === 12 ? 'year' : `${p.months} months`}`
 }

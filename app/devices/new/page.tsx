@@ -9,7 +9,7 @@ export default async function New() {
   if (devices.length >= account.maxDevices) redirect('/dashboard')
   return (
     <main id="main"><div className="narrow stack">
-      <div className="stack tight"><h1>Which device is it?</h1><p className="soft">It should be your own, and not managed by a school, employer or family organizer.</p></div>
+      <div className="stack tight"><h1>Add a device</h1><p className="soft">It must be your own, and not managed by a school, employer or family organizer.</p></div>
       <NewDevice open={lockdown} modes={modes} />
       <p><a href="/dashboard">Back to devices</a></p>
     </div></main>

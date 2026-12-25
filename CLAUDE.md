@@ -48,4 +48,4 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `components/use-op.ts` | Server calls, and the queue behind “Saved” |
 | `supabase/migrations/` | All rules. The newest file replaces `ts_private.api` |
 
-Copy: short, direct, plain. No shame, no jargon, no medical claims. Speak about websites, apps and limits, never about a condition or habit the reader might have. Name adult content filtering openly, as one feature among several.
+Copy: plain, natural English for someone scanning on an iPhone. One slogan only, the homepage headline. Familiar headings, no taglines, rhetorical questions, motivation, dramatic fragments, “not X, but Y” or em dashes. Say each thing once, and say “passcode”, not “code”. Never cut a recovery, security, price or compatibility disclosure to save words. No shame, no jargon, no medical claims. Speak about websites, apps and limits, never about a condition or habit the reader might have. Name adult content filtering openly, as one feature among several.

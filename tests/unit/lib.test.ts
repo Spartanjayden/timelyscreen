@@ -58,7 +58,7 @@ it('only follows same-site paths after sign-in', () => {
   for (const bad of ['//evil.test', 'https://evil.test', '/\\evil.test', null, '/a\nb']) expect(safePath(bad)).toBe('/dashboard')
 })
 it('describes prices', () => {
-  expect(plans.map(billed)).toEqual(['Billed every month until you cancel', 'Billed US$90 every 6 months', 'Billed US$120 every year', 'One payment, no renewal'])
+  expect(plans.map(billed)).toEqual(['Billed every month', 'Billed US$90 every 6 months', 'Billed US$120 every year', 'One payment, no renewal'])
   expect(dollars(1999)).toBe('$19.99'); expect(minutesText(90)).toBe('1 hr 30 min')
 })
 it('puts the countdown and both sequences in one recording', async () => {

@@ -4,17 +4,17 @@ import { Delete, Hourglass } from 'lucide-react'
 import { DeviceScreen } from './ui'
 
 /**
- * One night, from a closed app to the 72 hour wait. The settings screen is the one from our guide, and the
+ * From a closed app to the 72 hour wait. The settings screen is the one from our guide, and the
  * DETOXX screens carry the words of components/lockdown.tsx and components/emergency.tsx: change them together.
  * Everything here is an example. Nothing is sent, and no real code exists.
  */
 const scenes = [
-  ['The app closes.', 'It’s past the limit you set that afternoon. Asking for more time needs a passcode.'],
-  ['You try Settings.', 'Opening your restrictions needs the Screen Time passcode too. So does switching them off.'],
-  ['It wants the code.', 'Go on, try one. You typed the real one yourself, but you were busy following a voice, and nobody showed it to you.'],
-  ['You ask DETOXX.', 'We hold the code until your date. This page won’t show it to you either.'],
-  ['You ask to stop.', 'You always can. You don’t have to explain yourself.'],
-  ['It takes 72 hours.', 'Then you have 12 hours to open it, or let it pass. If something is really wrong, a person can open it sooner.'],
+  ['Your time limit is up', 'Asking for more time needs the Screen Time passcode.'],
+  ['You open Settings', 'Changing your restrictions needs the same passcode.'],
+  ['You don’t have it', 'Try any four digits. No passcode works in this demo.'],
+  ['DETOXX keeps it', 'You get it back when your lockdown ends.'],
+  ['You can ask to stop early', 'Choose a reason on your device page.'],
+  ['Then you wait 72 hours', 'After that, you have 12 hours to open the passcode. In an urgent case, a person can open it sooner.'],
 ]
 export function Walkthrough() {
   const [at, setAt] = useState(0)
@@ -47,15 +47,15 @@ export function Walkthrough() {
         <button type="button" className="line" onClick={next}>Get help or stop early</button></div>}
       {at === 4 && <div className="ours"><b>What has happened?</b>
         <div className="tags"><i className="on">I’ve changed my mind</i><i>Someone’s safety</i><i>Health or care</i><i>Work or travel</i><i>Something isn’t working</i></div>
-        <p>Three days later, you get 12 hours in which you can open your passcode. You can cancel at any time.</p>
-        <button type="button" className="btn alt" onClick={next}>Start the three day wait</button></div>}
-      {at === 5 && <div className="ours"><div className="note"><b>You asked to stop early</b><p>You can open it yourself from <strong>Friday, 1:38 AM</strong>, for 12 hours. If you do nothing, your lockdown carries on.</p></div>
+        <p>After 72 hours, you have 12 hours to open your passcode. You can cancel at any time.</p>
+        <button type="button" className="btn alt" onClick={next}>Start the 72-hour wait</button></div>}
+      {at === 5 && <div className="ours"><div className="note"><b>You asked to stop early</b><p>You can open your passcode from <strong>Friday, 1:38 AM</strong>, for 12 hours. If you don’t, your lockdown continues.</p></div>
         <button type="button" className="btn alt" onClick={() => go(0)}>Cancel and keep going</button></div>}
     </div>
     <div className="steer">
       <button type="button" className="btn alt" disabled={!at} onClick={() => go(at - 1)}>Back</button>
       <span role="img" aria-label={`Screen ${at + 1} of ${scenes.length}`}>{scenes.map((_, i) => <i key={i} className={i <= at ? 'on' : ''} />)}</span>
-      {last ? <a className="btn" href="/start">Set up my lockdown</a> : <button type="button" className="btn pale" onClick={next}>Next</button>}
+      {last ? <a className="btn" href="/start">Get started</a> : <button type="button" className="btn pale" onClick={next}>Next</button>}
     </div>
   </div>
 }

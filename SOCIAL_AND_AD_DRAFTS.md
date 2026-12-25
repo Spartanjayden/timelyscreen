@@ -12,7 +12,7 @@ Nothing here has been published. Read [META_AD_READINESS.md](META_AD_READINESS.m
 - **Display name:** DETOXX
 - **Bio:**
   > Digital self-control software.
-  > Set the limit. Lose the passcode.
+  > Decide at 1 PM. Stick to it at 1 AM.
   > Nothing to install. iPhone, iPad and Mac.
 
 Check that the usernames are free. We have not claimed any.
@@ -36,7 +36,7 @@ The limit you set in the afternoon meets a different you at night. Pick what goe
 DETOXX uses the settings already on your iPhone, iPad and Mac. No app, no profile, no access to your screen. We hold one thing: the passcode.
 
 ## Five ad headlines
-1. Set the limit. Lose the passcode.
+1. Decide at 1 PM. Stick to it at 1 AM.
 2. Screen Time limits that stick
 3. Decide at 1 PM. Stick to it at 1 AM.
 4. Easy to set. Harder to undo.

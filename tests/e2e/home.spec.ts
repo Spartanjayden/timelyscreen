@@ -10,10 +10,10 @@ test('the walkthrough runs from a closed app to the 72 hour wait, by touch alone
   await expect(walk.getByText(/^Wrong passcode/)).toBeVisible()
   await walk.getByRole('button', { name: 'Next' }).click()
   await walk.getByRole('button', { name: 'Get help or stop early' }).click()
-  await walk.getByRole('button', { name: 'Start the three day wait' }).click()
-  await expect(walk.getByRole('heading', { name: 'It takes 72 hours.' })).toBeVisible()
-  await expect(walk.getByRole('link', { name: 'Set up my lockdown' })).toHaveAttribute('href', '/start')
-  await walk.getByRole('button', { name: 'Back' }).click(); await expect(walk.getByRole('heading', { name: 'You ask to stop.' })).toBeVisible()
+  await walk.getByRole('button', { name: 'Start the 72-hour wait' }).click()
+  await expect(walk.getByRole('heading', { name: 'Then you wait 72 hours' })).toBeVisible()
+  await expect(walk.getByRole('link', { name: 'Get started' })).toHaveAttribute('href', '/start')
+  await walk.getByRole('button', { name: 'Back' }).click(); await expect(walk.getByRole('heading', { name: 'You can ask to stop early' })).toBeVisible()
 })
 test('on a phone, the main action follows once the first one is gone, and never covers another', async ({ page, context }) => {
   await context.route('http://localhost:3100/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-ip-country': 'US' } }))
@@ -21,8 +21,8 @@ test('on a phone, the main action follows once the first one is gone, and never 
   await page.setViewportSize({ width: 390, height: 844 }); await page.goto('/')
   const bar = page.locator('.sticky'), at = (s: string) => page.locator(s).evaluate((e) => e.scrollIntoView())
   await expect(bar).toBeHidden()
-  await at('.versus'); await expect(bar).toBeVisible()
-  for (const s of ['#see', '#pricing', '.end']) { await at(s); await expect(bar).toBeHidden() }
+  await at('#trust'); await expect(bar).toBeVisible()
+  for (const s of ['#see', '.panel', '#pricing', '.end']) { await at(s); await expect(bar).toBeHidden() }
   await at('#recovery'); await expect(bar).toBeVisible(); await bar.getByRole('link').click(); await expect(page).toHaveURL('/start')
 })
 test('every link on the homepage and the security page leads somewhere', async ({ page, request }) => {
@@ -49,7 +49,7 @@ test('a plan chosen before signing up is still chosen after confirming the email
 })
 test('the homepage challenge carries on when the browser never lets sound start', async ({ page }) => {
   await page.addInitScript(() => { AudioContext.prototype.resume = () => new Promise(() => {}); Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended' }) })
-  await page.goto('/'); await page.getByRole('button', { name: 'Start the challenge' }).click()
+  await page.goto('/'); await page.getByRole('button', { name: 'Start the demo' }).click()
   const cue = page.locator('.cue'); await expect(cue).toHaveText('Listen, then tap.')
   await expect(cue).toHaveAttribute('data-n', '2', { timeout: 20_000 }); await expect(cue).not.toHaveText('Listen, then tap.')
 })

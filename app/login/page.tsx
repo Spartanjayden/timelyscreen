@@ -12,8 +12,8 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   return (
     <main id="main"><div className="narrow stack" style={{ maxWidth: 440 }}>
       <h1>Sign in</h1>
-      {link === 'browser' && <p className="note">Your email is confirmed. You opened the link in a different browser, so please sign in here.</p>}
-      {link && link !== 'browser' && <p className="note warn">That link has expired or was already used. If you were confirming your account, try signing in. Otherwise request a new link below.</p>}
+      {link === 'browser' && <p className="note">Your email is confirmed. Sign in to continue.</p>}
+      {link && link !== 'browser' && <p className="note warn">That link has expired or was already used. Try signing in, or request a new link below.</p>}
       <ActionForm action={signIn} label="Sign in" email hidden={{ next: safePath(next) }}><Password /></ActionForm>
       <p><a href="/forgot">Forgot your password?</a></p>
       <details open={!!link && link !== 'browser'}><summary>I need a new confirmation email</summary><ActionForm action={resend} label="Send a new link" email alt /></details>

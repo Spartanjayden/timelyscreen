@@ -101,7 +101,7 @@ test('7: a message gets a reference, a status and an answer', async ({ page, bro
   await page.getByLabel('Your message').fill('I was charged twice, I think.')
   await page.getByRole('button', { name: 'Send message' }).click()
   const ref = (await page.getByText(/Your reference is/).textContent())!.match(/DX-\w{6}/)![0]
-  await expect(page.getByText(ref + ': waiting for us')).toBeVisible()
+  await expect(page.getByText(ref + ': waiting for a reply')).toBeVisible()
   // Nobody outside the team can see the desk.
   expect((await page.goto('/operator'))!.status()).toBe(404)
   const desk = await (await browser.newContext()).newPage()
@@ -146,18 +146,18 @@ test('9: one-phone use carries a warning, never a promise', async ({ page }) => 
   await addDevice(page, 'My iPhone'); await choose(page); await walkGuide(page)
   await page.getByRole('button', { name: 'Play test sound' }).click(); await page.getByRole('button', { name: 'Yes, clearly' }).click(); await passPractice(page)
   await page.getByText('This page is open on the same iPhone').click()
-  await expect(page.getByText('your browser may pause the sound. We can’t promise that it keeps playing.')).toBeVisible()
+  await expect(page.getByText('your browser may pause the sound.')).toBeVisible()
   for (const p of ['/', '/demo', '/support', '/guides/limits']) { await page.goto(p); expect(await page.locator('body').innerText()).not.toMatch(/sound (will )?keeps? playing/i) }
 })
 test('the built setup survives sign-up, and nothing else is kept', async ({ page }) => {
   const sent: string[] = []
   page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')))
   await page.goto('/start')
-  for (const picks of [['Adult content', 'Social media'], ['Reddit'], ['iPad'], ['Overnight'], ['Stopping apps'], ['A week']]) {
+  for (const picks of [['Adult content', 'Social media'], ['Reddit'], ['iPad'], ['Overnight'], ['Deleting apps'], ['A week']]) {
     for (const p of picks) await page.locator('.option', { hasText: p }).first().click()
     await page.getByRole('button', { name: 'Continue' }).click()
   }
-  await expect(page.getByRole('heading', { name: 'Here’s your setup.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your setup' })).toBeVisible()
   await page.getByRole('button', { name: 'Use this setup' }).click()
   await expect(page).toHaveURL('/signup')
   const kept = await page.evaluate(() => JSON.stringify({ ...localStorage }))
@@ -204,7 +204,7 @@ test('the sealed copy downloads during a commitment and holds nothing readable',
   await member(page)
   const id = await addDevice(page, 'My iPhone'); await choose(page); await walkGuide(page)
   const heard = await hearPasscode(page); await startCommitment(page)
-  await page.getByText('What if you disappear?').click()
+  await page.getByText('What if DETOXX closes?').click()
   const wait = page.waitForEvent('download')
   await page.getByRole('link', { name: 'Download the sealed file' }).click()
   const text = await (await wait).createReadStream().then(async (s) => { let t = ''; for await (const c of s) t += c; return t })

@@ -12,6 +12,12 @@ Updated December 24, 2026.
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
 
+## Phase 7: shorter copy
+December 25, 2026. On the development branch, **not on the live site**. Same design, prices, lock and behaviour.
+- **Homepage** went from 1,358 words to 674, with familiar headings and one slogan. The late-night timeline and the comparison table are gone. Their one unique point, that the lock can be beaten, is in the FAQ and on the security page.
+- **Setup, dashboard, help, guides and errors** follow the same rules, now in CLAUDE.md. Terms and privacy are unchanged.
+- **Emails** need two separate production steps: the migration `20261225120000_shorter_emails.sql`, which changes only their wording, and `scripts/configure-production.mjs` for the sign-in emails. The site works with or without them.
+
 ## Phase 6: the site for cold visitors
 December 25, 2026. Same brand, prices, lock and database. No migration.
 - **Homepage** rebuilt around eight questions, from “what is this” to “how do I start”. It has a demo that visitors work themselves, a one-minute passcode challenge, and one action, “Set up my lockdown”.

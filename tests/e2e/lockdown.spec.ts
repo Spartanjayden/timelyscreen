@@ -40,7 +40,7 @@ async function check(page: Page) {
   const r = await reply, heard = listen(await r.body(), r.headers(), false, true)
   await skipTo(page, 1)
   await page.getByRole('button', { name: 'Yes, it opened' }).click()
-  await expect(page.getByRole('heading', { name: 'Save your spare' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Save your sealed file' })).toBeVisible()
   return heard.code
 }
 async function activate(page: Page) {
@@ -61,7 +61,7 @@ const setUp = async (page: Page) => {
 
 test('a version that is not open says so, next to one that is', async ({ page }) => {
   await page.goto('/pricing')
-  await expect(page.getByText('iPhone with iOS 27. Check in Settings')).toBeVisible()
+  await expect(page.getByText('iPhone with iOS 27. Check your version')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Choose / }).first()).toBeVisible()
   await member(page); await page.goto('/devices/new')
   await expect(page.getByText('Not available yet.')).toHaveCount(0)
@@ -81,7 +81,7 @@ test('one person sets it up, cannot undo it at 2 AM, and gets everything back', 
   page.on('request', (r) => urls.push(r.url())); page.on('console', (m) => logs.push(m.text()))
   const email = await member(page)
   await page.goto('/start')
-  for (const pick of ['Adult content', 'Reddit', 'iPhone', 'Overnight', 'Stopping new apps', 'A month']) { await page.locator('.option', { hasText: pick }).first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
+  for (const pick of ['Adult content', 'Reddit', 'iPhone', 'Overnight', 'Installing new apps', 'A month']) { await page.locator('.option', { hasText: pick }).first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
   expect(await page.locator('main').innerText()).not.toMatch(old)
   await page.getByRole('button', { name: 'Use this setup' }).click()
   await expect(page).toHaveURL('/devices/new')
@@ -137,7 +137,7 @@ test('one person sets it up, cannot undo it at 2 AM, and gets everything back', 
   await test.step('the one way to stop takes three days, and can be cancelled', async () => {
     await page.getByText('Get help or stop early').click()
     await page.getByText('I’ve changed my mind').click(); await inspect(page, 'lockdown-stop')
-    await page.getByRole('button', { name: 'Start the three day wait' }).click()
+    await page.getByRole('button', { name: 'Start the 72-hour wait' }).click()
     await expect(page.getByRole('heading', { name: 'You asked to stop early' })).toBeVisible()
     await expect(page.getByRole('button', { name: /open my passcode/ })).toHaveCount(0)
     await page.getByText('Something is wrong').click(); await page.getByText('Work or travel').click()
@@ -172,8 +172,8 @@ test('stopping halfway asks about 1234, and nothing is lost', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Check your sound' })).toBeVisible()
   const two = await hearPasscode(page, { title: /Add your second Apple Account/ })
   expect(two.code).not.toBe(one.code); expect(await check(page)).toBe(two.code)
-  await page.getByRole('button', { name: 'Something is not right' }).click()
-  await page.getByText('I am not sure, or I want to stop').click()
+  await page.getByRole('button', { name: 'Something isn’t right' }).click()
+  await page.getByText('I’m not sure, or I want to stop').click()
   await page.getByRole('button', { name: 'Show my passcode' }).click()
   await expect(page.getByText('No lockdown has started.')).toBeVisible()
   expect(await readCode(page)).toBe(two.code); await expect(page.getByTestId('password')).toHaveText(secret)

@@ -31,14 +31,14 @@ export function SiteList({ id }: { id: string }) {
   const [text, setText] = useState('')
   const [problem, setProblem] = useState('')
   const [said, setSaid] = useState('')
-  const save = (next: string[]) => { setList(next); setProblem(saveSites(id, next) ? '' : 'This browser is not keeping the list. Copy it somewhere before you leave this page.') }
+  const save = (next: string[]) => { setList(next); setProblem(saveSites(id, next) ? '' : 'This browser can’t save the list. Copy it before you leave this page.') }
   useEffect(() => {
     const here = loadSites(id)
     const carried = new URLSearchParams(location.hash.slice(1)).get('sites')
     if (!carried) return setList(here)
     save([...new Set([...here, ...carried.split(',').map(hostname).filter((x): x is string => !!x)])])
     history.replaceState(null, '', location.pathname + location.search)
-    setSaid('Your list came across from your other screen.')
+    setSaid('Your list was copied from your other screen.')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id])
   function add() {
@@ -47,11 +47,11 @@ export function SiteList({ id }: { id: string }) {
     save([...new Set([...list, ...(found as string[])])]); setText('')
   }
   async function copy(what: string, done: string) {
-    try { await navigator.clipboard.writeText(what); setSaid(done) } catch { setSaid('Your browser did not allow copying. Select the addresses and copy them by hand.') }
+    try { await navigator.clipboard.writeText(what); setSaid(done) } catch { setSaid('Your browser didn’t allow copying. Select the addresses and copy them yourself.') }
   }
   return (
     <div className="stack tight">
-      <p className="small" id={'hint' + id}><b>This list stays in this browser.</b> We never receive it, so we can’t show it on another device or bring it back if you clear your browser. Copy it if you plan to switch.</p>
+      <p className="small" id={'hint' + id}><b>This list stays in this browser.</b> We never receive it, so we can’t restore it or show it on another device.</p>
       <div className="field"><label htmlFor={'sites' + id}>Websites to block</label>
         <span style={{ display: 'flex', gap: 8 }}>
           <input id={'sites' + id} aria-describedby={'hint' + id} value={text} inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} placeholder="reddit.com" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); add() } }} />
@@ -108,20 +108,20 @@ export function Limits({ r, onChange, name, sites, locked }: { /** In a lockdown
   )
   return (
     <div className="options">
-      {box('web', 'Adult websites', 'Apple’s filter, in Safari and apps that use it. You can add other sites too.')}
+      {box('web', 'Adult websites', 'Uses Apple’s filter, in Safari and apps that use it.')}
       {r.web && <div className="nested">
-        <label className="check"><input type="checkbox" checked={!!r.sites} onChange={(e) => set('sites', e.target.checked)} /><span>Also block specific websites, such as social media or news<br /><small className="soft">This blocks the whole site. No setting can remove only parts of it.</small></span></label>
+        <label className="check"><input type="checkbox" checked={!!r.sites} onChange={(e) => set('sites', e.target.checked)} /><span>Also block specific websites, such as social media or news<br /><small className="soft">This blocks the whole site.</small></span></label>
         {r.sites && sites}
       </div>}
-      {box('install', 'Installing apps', 'Stops new apps, including other browsers that avoid the filter.')}
-      {box('remove', 'Deleting apps', 'Keeps apps you rely on, such as an accountability app.')}
-      <label className="option"><input type="checkbox" checked={!!r.limits} onChange={(e) => set('limits', e.target.checked && 30)} /><span><b>Time in certain apps</b><small>A daily allowance for apps such as social media.</small></span></label>
-      {r.limits && <div className="nested"><label className="field">Daily allowance: {r.limits} minutes<input type="range" min={5} max={180} step={5} value={r.limits} onChange={(e) => set('limits', +e.target.value)} /></label></div>}
+      {box('install', 'Installing apps', 'Includes other browsers, which could get around the filter.')}
+      {box('remove', 'Deleting apps', 'Keeps the apps you rely on.')}
+      <label className="option"><input type="checkbox" checked={!!r.limits} onChange={(e) => set('limits', e.target.checked && 30)} /><span><b>Time in certain apps</b><small>A daily limit for apps such as social media.</small></span></label>
+      {r.limits && <div className="nested"><label className="field">Daily limit: {r.limits} minutes<input type="range" min={5} max={180} step={5} value={r.limits} onChange={(e) => set('limits', +e.target.value)} /></label></div>}
       <label className="option"><input type="checkbox" checked={!!quiet} onChange={(e) => set('schedule', e.target.checked && ['22:00', '07:00'])} /><span><b>Hours of the day</b><small>Only calls and the apps you allow work during these hours.</small></span></label>
       {quiet && <div className="nested"><div className="pair">
         {(['From', 'Until'] as const).map((l, i) => <label className="field" key={l}>{l}<input type="time" required value={quiet[i]} onChange={(e) => e.target.value && set('schedule', i ? [quiet[0], e.target.value] : [e.target.value, quiet[1]])} /></label>)}
       </div></div>}
-      {locked ? <label className="option"><input type="checkbox" checked disabled /><span><b>Changes to your Apple Account</b><em>Always on</em><small>Signing out is a known way around the lock, so every lockdown closes it.</small></span></label>
+      {locked ? <label className="option"><input type="checkbox" checked disabled /><span><b>Changes to your Apple Account</b><em>Always on</em><small>Signing out is a way around the lock, so every lockdown blocks it.</small></span></label>
         : box('account', 'Changes to your Apple Account', `Stops signing out on this ${name} to get around limits.`)}
     </div>
   )
@@ -236,5 +236,5 @@ export function Choices({ device, maxDays, strict = [], strictFirst = true, onDo
 export function Version({ kind, os, onChange, disabled }: { kind: Device['kind']; os: Os; onChange: (os: Os) => void; disabled?: boolean }) {
   return <fieldset disabled={disabled}><legend>Software version</legend><div className="segment">
     {([['27', '27 or later'], ['26', '26']] as const).map(([v, l]) => <label key={v}><input type="radio" name="version" checked={os === v} onChange={() => onChange(v)} />{l}</label>)}
-  </div><p className="soft small" style={{ marginTop: 10 }}>{kind === 'mac' ? 'Choose the Apple menu, then About This Mac.' : 'Look in Settings, General, About.'} Apple renamed several settings in version 27, so this changes the steps you see.</p></fieldset>
+  </div><p className="soft small" style={{ marginTop: 10 }}>{kind === 'mac' ? 'Choose the Apple menu, then About This Mac.' : 'Look in Settings, General, About.'} The setup steps depend on this.</p></fieldset>
 }

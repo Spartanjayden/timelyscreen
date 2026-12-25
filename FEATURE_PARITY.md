@@ -37,7 +37,7 @@ Reference: ScreenTimely's public site, read December 2026, and two videos the ow
 | Practice with a made-up code | Easier than the real thing | Same rules as the real instructions. One success needed for the first device. Speed choice, also at /demo | Repeat, slower, or a helper | Contract test in the DB suite, `audit` 2 and 3 | Verified |
 | Countdown, two sequences, one code (video 13:00) | Implemented, sent as readable data | 20, 30 or 60 seconds, two speeds, sent only as sound | Pause, mistake, lost connection, second tab | All 10,000 codes in the DB suite. The recording is decoded in `journey` | Verified on a keypad model |
 | Retry with a new code (video 14:30) | Implemented, old code lost | Old code kept and offered at the end | Never repeats a code | `setup` | Verified |
-| Confirmations before starting (video 14:45) | Partial | Recovery, lock and blocking checks | “Something is not right” | `setup` | Verified |
+| Confirmations before starting (video 14:45) | Partial | Recovery, lock and blocking checks | “Something isn’t right” | `setup` | Verified |
 
 ## Commitment
 | Feature and evidence | Before | Now | Proof | Status |

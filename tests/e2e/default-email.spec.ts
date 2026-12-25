@@ -42,7 +42,7 @@ test('links opened in another browser explain what to do', async ({ page, browse
   await page.goto('/forgot'); await page.getByLabel('Email').fill(email); await page.getByRole('button', { name: 'Send reset link' }).click()
   const third = await (await browser.newContext()).newPage()
   await third.goto(await link(email, /reset/i))
-  await expect(third.getByText('has to be opened in the browser')).toBeVisible()
+  await expect(third.getByText('only works in the browser')).toBeVisible()
 })
 test('changing email with default messages', async ({ page }) => {
   const email = await register(page), next = address()

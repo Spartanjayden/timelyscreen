@@ -19,12 +19,12 @@ const text = (f: FormData, k: string) => String(f.get(k) ?? '').trim()
 // -------------------------------------------------------------- account access
 
 const authMessages: Record<string, string> = {
-  invalid_credentials: 'That email and password do not match. Try again, or reset your password.',
+  invalid_credentials: 'That email and password don’t match. Try again, or reset your password.',
   email_not_confirmed: 'Confirm your email first. Check your inbox, or request a new link below.',
-  over_email_send_rate_limit: 'We have sent several emails already. Wait a few minutes, then try again.',
+  over_email_send_rate_limit: 'We’ve sent several emails already. Wait a few minutes, then try again.',
   over_request_rate_limit: 'Too many attempts. Wait a few minutes, then try again.',
   weak_password: 'Choose a stronger password. Use at least 10 characters and avoid common phrases.',
-  same_password: 'Choose a password you have not used here before.',
+  same_password: 'Choose a password you haven’t used here before.',
   email_address_invalid: 'Check your email address and try again.',
   email_address_not_authorized: 'We cannot send email to new customers yet, so new accounts are not open. Please try again soon.',
   signup_disabled: 'New accounts are closed at the moment.',
@@ -112,7 +112,7 @@ export async function deleteAccount(_: FormState, form: FormData): Promise<FormS
 }
 export async function support(_: FormState, form: FormData): Promise<FormState> {
   const message = text(form, 'message').slice(0, 4000), email = text(form, 'email'), topic = text(form, 'topic')
-  if (message.length < 10) return { email, error: 'Tell us a little more so that we can help.' }
+  if (message.length < 10) return { email, error: 'Add a little more detail so that we can help.' }
   type Sent = { reference: string; mail: boolean }
   const user = await currentUser()
   let sent: Sent
@@ -122,7 +122,7 @@ export async function support(_: FormState, form: FormData): Promise<FormState> 
     sent = r.data
   } else {
     const { data, error } = await (await supabase()).rpc('ts_contact', { sender: email, body: message, topic })
-    if (error) return { email, error: error.code === 'P0001' ? error.message : 'We could not save your message. Please try again.' }
+    if (error) return { email, error: error.code === 'P0001' ? error.message : 'We couldn’t save your message. Please try again.' }
     sent = data
   }
   if (user) revalidatePath('/support')
