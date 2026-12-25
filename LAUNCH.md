@@ -24,7 +24,7 @@ Done December 24, 2026.
 ## 5. Payments
 The owner chose to use the existing Stripe account, Astroveda. On December 25, 2026 the live product, four prices (lookup keys `timelyscreen_*`), customer portal and webhook were made there, for detoxx.ca.
 - [ ] **Owner:** finish Stripe's identity check. Payouts are off until then.
-- [ ] **Owner:** change the account's public name, website, description and statement descriptor to DETOXX.
+- [x] **Owner:** change the account's public name, website, description and statement descriptor to DETOXX.
 - [x] **Owner:** roll the DETOXX webhook's signing secret, and save the new one in Supabase Vault as `stripe_webhook_secret`.
 - [x] **Owner:** save the live key in Vercel as `STRIPE_SECRET_KEY`, for Production only. Redeploy.
 - [ ] **Owner:** turn off Astroveda's webhook if that site is closed. It gets DETOXX customers' purchase events too.
