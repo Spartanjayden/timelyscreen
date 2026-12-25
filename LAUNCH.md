@@ -10,10 +10,7 @@ In order. Steps marked **Owner** need an account, a payment or a decision that o
 ## 2. Domain and email
 - [x] detoxx.ca is connected. DNS is at Hover. The site and its links use it, and timelyscreen.vercel.app still works.
 - [x] Resend sends for detoxx.ca, from `hello@detoxx.ca`: sign-in emails through Supabase's SMTP settings, our own messages with the Vault secret `email_api_key`.
-- [ ] **Owner:** choose the inbox for alerts. It must be one that someone reads every day. Mail to `support@detoxx.ca` only shows in Resend. Then:
-```sql
-update ts_private.settings set value = 'someone@example.com' where key = 'team_email';
-```
+- [x] Alerts go to `support@detoxx.ca`, which is read in Resend, by the owner's choice.
 - [ ] Sign up with an ordinary address, such as Gmail or iCloud, and check that the emails arrive and are not in spam.
 
 ## 3. Backups
@@ -25,13 +22,14 @@ update ts_private.settings set value = 'someone@example.com' where key = 'team_e
 Done December 24, 2026.
 
 ## 5. Payments
-- [ ] **Owner:** open the Stripe account with the business's legal details, bank account, website and a support email.
+The owner chose to use the existing Stripe account, Astroveda. On December 25, 2026 the live product, four prices (lookup keys `timelyscreen_*`), customer portal and webhook were made there, for detoxx.ca.
+- [ ] **Owner:** finish Stripe's identity check. Payouts are off until then.
+- [ ] **Owner:** change the account's public name, website, description and statement descriptor to DETOXX.
+- [ ] **Owner:** roll the DETOXX webhook's signing secret, and save the new one in Supabase Vault as `stripe_webhook_secret`.
+- [ ] **Owner:** save the live key in Vercel as `STRIPE_SECRET_KEY`, for Production only. Redeploy.
+- [ ] **Owner:** turn off Astroveda's webhook if that site is closed. It gets DETOXX customers' purchase events too.
 - [ ] **Owner:** get Stripe's approval in writing. Its rules [restrict adult content](https://stripe.com/legal/restricted-businesses) and do not mention tools for blocking it.
-- [ ] With a **test** key, run the script below, put the key in Vercel as `STRIPE_SECRET_KEY`, and run the SQL it prints. Then buy, change, cancel and refund each plan with a test card. This script has only met a stand-in for Stripe.
-```bash
-STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://detoxx.ca node scripts/setup-stripe.mjs
-```
-- [ ] **Owner:** repeat with the live key and `--live`, then make one real purchase and refund it.
+- [ ] Buy one plan with a real card, check that access arrives, cancel and refund. Checkout only opens together with lockdowns, so this comes right after someone joins the support desk.
 
 ## 6. Support and safety
 - [ ] Give the person who answers a sign-in for `/operator` (OPERATIONS.md), and have them practise one urgent request.
