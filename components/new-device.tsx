@@ -18,7 +18,7 @@ export function NewDevice({ open, modes }: { open: string[]; modes: boolean }) {
       {(['iphone', 'ipad', 'mac'] as const).map((k) => <label key={k}><input type="radio" name="kind" value={k} checked={kind === k} onChange={() => setKind(k)} />{kindName[k]}</label>)}
     </div></fieldset>
     <fieldset><legend>Software version</legend><div className="segment">
-      {([['27', '27 or later'], ['26', '26 or earlier']] as const).map(([v, l]) => <label key={v}><input type="radio" name="os" value={v} checked={os === v} onChange={() => setOs(v)} />{l}</label>)}
+      {([['27', '27 or later'], ['26', '26']] as const).map(([v, l]) => <label key={v}><input type="radio" name="os" value={v} checked={os === v} onChange={() => setOs(v)} />{l}</label>)}
     </div><p className="soft small" style={{ marginTop: 10 }}>Look in Settings, General, About. On a Mac, choose the Apple menu, then About This Mac. You can change this later.</p></fieldset>
     {closed && <p className="note warn" role="status"><b>Not available yet.</b> {closedFor(kindName[kind], os)}</p>}
     {!closed && !modes && <SecondAccountNote />}

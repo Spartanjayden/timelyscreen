@@ -36,7 +36,7 @@ test('3: the first device needs one good practice, later ones may skip', async (
 test('4: a wrong software version can be corrected, before and during the guide', async ({ page }) => {
   await member(page)
   const id = await addDevice(page, 'My iPhone', 'iPhone', '27 or later')
-  await page.getByText('26 or earlier', { exact: true }).click()
+  await page.getByText('26', { exact: true }).click()
   await page.getByRole('checkbox', { name: /Time in certain/ }).check()
   await choose(page)
   await expect(page.getByText(/part 1 of/)).toBeVisible()

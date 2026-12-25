@@ -67,4 +67,4 @@ export type Result<T = unknown> = { ok: true; data: T } | { ok: false; code: str
 
 export const kindName: Record<Kind, string> = { iphone: 'iPhone', ipad: 'iPad', mac: 'Mac' }
 export const osName = (kind: Kind, os: Os) =>
-  `${{ iphone: 'iOS', ipad: 'iPadOS', mac: 'macOS' }[kind]} ${os === '27' ? '27' : '26 or earlier'}`
+  `${{ iphone: 'iOS', ipad: 'iPadOS', mac: 'macOS' }[kind]} ${os === '27' ? '27' : '26'}`

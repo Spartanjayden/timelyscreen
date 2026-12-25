@@ -126,7 +126,7 @@ test('two tabs cannot create two codes', async ({ page, context }) => {
 test('several devices, each with its own state and choices', async ({ page }) => {
   await member(page)
   await addDevice(page, 'Phone')
-  const ipad = await addDevice(page, 'Old iPad', 'iPad', '26 or earlier')
+  const ipad = await addDevice(page, 'Old iPad', 'iPad', '26')
   await page.getByRole('checkbox', { name: /Time in certain apps/ }).check()
   await page.getByRole('checkbox', { name: /Hours of the day/ }).check()
   await choose(page, { partner: true, days: '30 days' })

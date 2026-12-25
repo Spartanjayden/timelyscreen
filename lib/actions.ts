@@ -7,6 +7,7 @@ import { api, currentUser, offers } from './api'
 import { safePath } from './format'
 import { tell, visitor } from './meta'
 import { lookupKey, plans } from './plans'
+import { brand } from './brand'
 import { siteUrl } from './site'
 import { billingOpen, stripe } from './stripe'
 import { supabase } from './supabase'
@@ -196,6 +197,8 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
         metadata: { ...metadata, ...(who && { ads: 'yes', plan: plan.id, ...who }) },
         ...(ids?.customer ? { customer: ids.customer } : { customer_email: user.email }),
         ...(plan.months ? { subscription_data: { metadata } } : { payment_intent_data: { metadata }, ...(!ids?.customer && { customer_creation: 'always' as const }) }),
+        // The Stripe account belongs to another business, so say here whose checkout this is.
+        branding_settings: { display_name: brand.name, button_color: '#ff3b1d' },
         success_url: siteUrl() + '/dashboard?checkout=done',
         cancel_url: siteUrl() + '/pricing',
       })

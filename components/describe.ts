@@ -14,5 +14,5 @@ export const recoveries: Record<Recovery, { name: string; strength: string; note
 }
 /** "iphone:27" as a person would say it. */
 export const listed = (open: string[]) => new Intl.ListFormat('en').format(open.map((v) => v.split(':') as [Kind, Os]).filter(([k]) => kindName[k]).map(([k, o]) => `${kindName[k]} (${osName(k, o)}${o === '27' ? ' or later' : ''})`))
-export const closedFor = (device: string, os: '27' | '26') => `We can’t lock an ${device} on version ${os === '27' ? '27 or later' : '26 or earlier'} yet. We only open a version once we’ve tested the lock on a real device, and we won’t sell you a weaker one instead.`.replace('an Mac', 'a Mac')
+export const closedFor = (device: string, os: '27' | '26') => `We can’t lock an ${device} on version ${os === '27' ? '27 or later' : '26'} yet. We only open a version once we’ve tested the lock on a real device, and we won’t sell you a weaker one instead.`.replace('an Mac', 'a Mac')
 export const strictClosed = (device: string) => `Strict isn’t available for your ${device} yet. We haven’t finished testing, on real devices, that it can’t be undone in a minute. Until then we won’t offer it.`

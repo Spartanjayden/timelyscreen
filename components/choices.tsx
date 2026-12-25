@@ -235,6 +235,6 @@ export function Choices({ device, maxDays, strict = [], strictFirst = true, onDo
 }
 export function Version({ kind, os, onChange, disabled }: { kind: Device['kind']; os: Os; onChange: (os: Os) => void; disabled?: boolean }) {
   return <fieldset disabled={disabled}><legend>Software version</legend><div className="segment">
-    {([['27', '27 or later'], ['26', '26 or earlier']] as const).map(([v, l]) => <label key={v}><input type="radio" name="version" checked={os === v} onChange={() => onChange(v)} />{l}</label>)}
+    {([['27', '27 or later'], ['26', '26']] as const).map(([v, l]) => <label key={v}><input type="radio" name="version" checked={os === v} onChange={() => onChange(v)} />{l}</label>)}
   </div><p className="soft small" style={{ marginTop: 10 }}>{kind === 'mac' ? 'Choose the Apple menu, then About This Mac.' : 'Look in Settings, General, About.'} Apple renamed several settings in version 27, so this changes the steps you see.</p></fieldset>
 }
