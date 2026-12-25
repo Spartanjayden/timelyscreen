@@ -47,3 +47,9 @@ test('a plan chosen before signing up is still chosen after confirming the email
   expect((await context.cookies()).some((c) => c.name === 'plan')).toBe(false)
   await page.getByRole('button', { name: 'Choose monthly' }).click(); await expect(page.getByRole('link', { name: 'Pay' })).toBeVisible()
 })
+test('the homepage challenge carries on when the browser never lets sound start', async ({ page }) => {
+  await page.addInitScript(() => { AudioContext.prototype.resume = () => new Promise(() => {}); Object.defineProperty(AudioContext.prototype, 'state', { get: () => 'suspended' }) })
+  await page.goto('/'); await page.getByRole('button', { name: 'Start the challenge' }).click()
+  const cue = page.locator('.cue'); await expect(cue).toHaveText('Listen, then tap.')
+  await expect(cue).toHaveAttribute('data-n', '2', { timeout: 20_000 }); await expect(cue).not.toHaveText('Listen, then tap.')
+})

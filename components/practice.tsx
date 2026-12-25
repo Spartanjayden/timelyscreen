@@ -54,12 +54,14 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
     setProblem(''); setGuess(''); setTold(''); setPart('loading')
     try {
       const audio = (ctx.current ??= new AudioContext())
-      await audio.resume()
+      // Some in-app browsers never let sound start. The homepage has the words on screen, so it carries on without.
+      await (quick ? Promise.race([audio.resume(), new Promise((r) => setTimeout(r, 1500))]) : audio.resume())
       const file = await fetch('/voice.mp3')
       if (!file.ok) throw new Error()
       const sound = await audio.decodeAudioData(await file.arrayBuffer())
       if (!mine()) return
       const play = (key: string) => {
+        if (audio.state !== 'running') return clips[key][1] / index.rate
         const src = audio.createBufferSource()
         src.buffer = sound; src.connect(audio.destination)
         src.start(0, clips[key][0] / index.rate, clips[key][1] / index.rate)
@@ -102,9 +104,9 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
       <div className="stack tight" role="status">
         <h2>{outcome === 'good' ? check ? 'You got it every time.' : quick ? 'You got it.' : 'You got it both times.' : 'That one went off track.'}</h2>
         {!check && recovery && next[recovery] && <p>{next[recovery]}</p>}
-        <p>{outcome === 'good' ? quick ? 'Four digits stayed, in between the ones you deleted. The real one has you enter them again, from different instructions.' : `Same four digits, ${check ? 'three times' : 'twice'}, from different instructions each time. The real one works the same way.` : 'That is what practice is for. Follow each instruction as you hear it, and do not try to fix earlier ones. The slower speed can help.'}</p>
+        <p>{outcome === 'good' ? quick ? 'Four digits stayed, in between the ones you deleted. The real one has you enter them again, from different instructions.' : `Same four digits, ${check ? 'three times' : 'twice'}, from different instructions each time. The real one works the same way.` : quick ? 'It’s easy to lose your place the first time. In setup you can go slower, and a mistake only means starting again with a new code.' : 'That is what practice is for. Follow each instruction as you hear it, and do not try to fix earlier ones. The slower speed can help.'}</p>
       </div>
-      {quiz && (told ? <div className="stack tight" role="status">
+      {quiz && (!quick || outcome === 'good') && (told ? <div className="stack tight" role="status">
         <p><b>{told === code.current ? 'You remembered it.' : 'Not quite.'} The code was <span className="nums">{code.current}</span>.</b></p>
         <p>{told === code.current ? 'It happens. Most of the difficulty is that you are busy following along, and you were ready for the question. It is hard to remember, not impossible.' : `You just typed it${quick ? '' : ' twice'}. Now imagine trying to recall it next Thursday.`}</p>
       </div> : <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (guess.length === 4) setTold(guess) }}>
@@ -113,7 +115,8 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
       </form>)}
       <div className="actions">
         {onDone && <button className="btn" onClick={onDone}>Continue</button>}
-        <button className={onDone || quiz ? 'btn alt' : 'btn'} onClick={start}>Practice again</button>
+        {quick && (told || outcome === 'missed') && <a className="btn" href="/start">Set up my lockdown</a>}
+        <button className={onDone || quiz ? 'btn alt' : 'btn'} onClick={start}>{quick ? 'Try again' : 'Practice again'}</button>
       </div>
       {!onDone && !quick && pace}
     </div>

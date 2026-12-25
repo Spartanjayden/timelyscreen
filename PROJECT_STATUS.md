@@ -34,7 +34,7 @@ December 25, 2026. Same brand, prices, lock and database. No migration.
 - **New name and position:** DETOXX, digital self-control software for websites, apps, social media and late nights. Same design, same lock.
 - **Setup questions** now ask about preferences: what, when, how long, how firmly.
 - **Every public page** has its own title, description and link preview.
-- **Meta measurement is built and off.** The owner asked for the pixel and the Conversions API on December 24, 2026, after our advice against them. It covers visits, sign-ups, checkouts and purchases, never anything about setup or a lockdown. It has only met a stand-in. META_AD_READINESS.md has the details.
+- **Meta measurement:** the pixel ID was set for production on December 25, 2026, at the owner’s request. Sign-ups, checkouts and purchases are reported only once `META_CAPI_TOKEN` is set too. The owner asked for the pixel and the Conversions API on December 24, 2026, after our advice against them. It covers visits, sign-ups, checkouts and purchases, never anything about setup or a lockdown. It has only met a stand-in. META_AD_READINESS.md has the details.
 - **Drafts** for the Facebook Page, Instagram and ads are in SOCIAL_AND_AD_DRAFTS.md. Nothing is published.
 
 ## Built
@@ -42,18 +42,18 @@ Brand, homepage, setup questions, guide, practice, dashboard, support desk, emer
 
 The split password was built, never offered, and is now withdrawn.
 
-## Test results, December 24, 2026
+## Test results, December 25, 2026
 | Suite | Result |
 | --- | --- |
 | Unit | 28 passed |
 | Database | 101 passed |
-| Browser: Chromium, Firefox and desktop WebKit | 59 passed in each, for accounts, payment, the earlier modes and Meta events |
-| Browser: the lockdown | 5 passed in each. The page that says nothing is open yet: Chromium only |
+| Browser: Chromium | All passed, including the new homepage and the lockdown |
+| Browser: Firefox and desktop WebKit | The pages and journeys changed on this day passed. The whole suite last passed there on December 24 |
 | The version before this one, on the new database | 54 passed, so the migration could go in first |
 
 Found and fixed on the way: a homepage line that ran off small phones, and Meta's cookie surviving a “no” in WebKit. Once anyone has a lockdown, the site cannot go back to the version before it (OPERATIONS.md).
 
-Three more browser tests run only with Supabase's default emails, and are skipped here. Stripe and Meta are stand-ins in all of these.
+Three more browser tests run only with Supabase's default emails, and are skipped here. Stripe and Meta are stand-ins in all of these. Firefox needs a sound device: on a machine without one, start PulseAudio with a null sink first.
 
 ## Known gaps
 - Every Screen Time path is written from Apple's pages. We have not seen the phones' screens, so IPHONE_TEST.md asks for any that differ.
