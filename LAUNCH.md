@@ -51,7 +51,7 @@ update ts_private.settings set value = 'iphone:27' where key = 'lockdown'; -- fo
 
 ## 9. Meta ads
 - [ ] **Owner:** approve “Ads and Meta” on the privacy page, and have a lawyer read it.
-- [ ] **Owner:** in Meta Events Manager open **Detox**, then Settings, then Conversions API, and generate an access token. Put it straight into Vercel as `META_CAPI_TOKEN`, for Production only. Never send it by chat or email.
+- [x] **Owner:** in Meta Events Manager open **Detox**, then Settings, then Conversions API, and generate an access token. Put it straight into Vercel as `META_CAPI_TOKEN`, for Production only. Never send it by chat or email.
 - [x] In Vercel, for Production only, set `META_PIXEL_ID` to `1943755686619795`. Redeploy, because the security policy is made during the build.
 - [ ] In the dataset's settings, turn off automatic advanced matching and automatic events.
 - [ ] Set `META_TEST_CODE` to the code under Test events, and redeploy. Visit, sign up and buy once, and check that visits show as deduplicated. Then remove it and redeploy.

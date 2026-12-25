@@ -34,7 +34,7 @@ December 25, 2026. Same brand, prices, lock and database. No migration.
 - **New name and position:** DETOXX, digital self-control software for websites, apps, social media and late nights. Same design, same lock.
 - **Setup questions** now ask about preferences: what, when, how long, how firmly.
 - **Every public page** has its own title, description and link preview.
-- **Meta measurement:** the pixel ID was set for production on December 25, 2026, at the owner’s request. Sign-ups, checkouts and purchases are reported only once `META_CAPI_TOKEN` is set too. The owner asked for the pixel and the Conversions API on December 24, 2026, after our advice against them. It covers visits, sign-ups, checkouts and purchases, never anything about setup or a lockdown. It has only met a stand-in. META_AD_READINESS.md has the details.
+- **Meta measurement:** the pixel ID was set for production on December 25, 2026, at the owner’s request. The owner added `META_CAPI_TOKEN` the same day, which turns on sign-ups, checkouts and purchases. No real purchase has been reported yet. The owner asked for the pixel and the Conversions API on December 24, 2026, after our advice against them. It covers visits, sign-ups, checkouts and purchases, never anything about setup or a lockdown. It has only met a stand-in. META_AD_READINESS.md has the details.
 - **Drafts** for the Facebook Page, Instagram and ads are in SOCIAL_AND_AD_DRAFTS.md. Nothing is published.
 
 ## Built

@@ -32,8 +32,7 @@ The limits in the last column are our starting guesses, not benchmarks. Replace 
 ## Trying changes
 One at a time, two full weeks each, all visitors. A split test needs roughly 1,000 sign-ups per version to see a one-fifth change with any confidence, so skip them until then. Watch five people use the site on their own phones instead. In this order:
 1. Headline: “Decide at 1 PM. Stick to it at 1 AM.” against “Stop overriding your own limits.”
-2. A real recording from an iPhone in place of the drawn demo.
-3. A free or cheaper first lockdown. WaitToUnlock has a free tier, and we ask for US$20 first.
+2. A free or cheaper first lockdown. WaitToUnlock has a free tier, and we ask for US$20 first.
 
 ## Not worth it
 Scroll depth, click maps, setup answers, and which limits people pick. We told people that the last two stay private.
