@@ -30,7 +30,7 @@ export async function Plans({ account, wanted, signedIn, level = 'h2' }: { accou
       <dt>What it does</dt><dd>Blocks porn sites 24 hours a day until your date, with Reddit as an option. The same on every plan.</dd>
       <dt>Works on</dt><dd>{lockdown.length ? <>{listed(lockdown)}. <a href="/guides/version-27">Check your version</a></> : 'No device yet.'}</dd>
       <dt>You’ll need</dt><dd>About half an hour, and a second Apple Account, which is free. <a href="/guides/recovery">Learn why</a></dd>
-      <dt>First lockdown</dt><dd>1 to 7 days. After that, up to your plan’s limit.</dd>
+      <dt>Length</dt><dd>From 1 day up to your plan’s limit. For your first lockdown, we suggest 7 days.</dd>
       <dt>Renewal</dt><dd>Subscriptions renew until you cancel. Lifetime is one payment.</dd>
       <dt>If you cancel</dt><dd>You still get your passcode on your date.</dd>
     </dl>

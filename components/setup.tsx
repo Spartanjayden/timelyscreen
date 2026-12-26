@@ -23,12 +23,13 @@ export function Setup({ reddit, onReddit, days, max, onDays, note }: { reddit: b
     </div></section>
     <section className="stack tight"><h2>How long should it last?</h2>
       <p>The block is on 24 hours a day until your lockdown ends.</p>
-      <DayPicker days={days} max={max} onChange={onDays} />{note}
+      <DayPicker days={days} max={max} onChange={onDays} common={[7, 30, 60, 90]} />
+      <p className="small soft">For your first lockdown, we suggest 7 days. You can’t shorten it once it starts.</p>{note}
     </section>
   </>
 }
 /** The only screen before signing up. Nothing is sent: the setup waits in this browser until a device is added. */
-export function StartSetup({ then, open, max, first }: { then: string; open: string[]; max: number; first: boolean }) {
+export function StartSetup({ then, open, max, planned }: { then: string; open: string[]; max: number; planned: boolean }) {
   const router = useRouter()
   const [kind, setKind] = useState<Kind>('iphone')
   const [reddit, setReddit] = useState(false)
@@ -43,7 +44,8 @@ export function StartSetup({ then, open, max, first }: { then: string; open: str
     <div className="stack tight"><h1>Set up your porn blocker</h1><p className="soft">Nothing is blocked yet. Your choices stay in this browser until you add a device.</p></div>
     <fieldset><legend>Device</legend><div className="segment">{(['iphone', 'ipad', 'mac'] as const).map((k) => <label key={k}><input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} />{kindName[k]}</label>)}</div></fieldset>
     {closed.length > 0 && <p className="note warn" role="status"><b>{closed.length === 2 ? 'Not available yet.' : 'Check your version.'}</b> {closed.length === 2 ? `We don’t support ${kindName[kind]} yet, so wait before you pay.` : closedFor(kindName[kind], closed[0])}</p>}
-    <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={first && <p className="small soft">Your first lockdown can be up to {dayCount(max)}. After you finish one, you can go longer.</p>} />
+    <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={planned ? max < 365 && <p className="small soft">Your plan covers up to {dayCount(max)} at a time.</p>
+      : days > 30 && <p className="small soft">The monthly plan covers up to 30 days at a time, so you’d need a longer plan{days > 180 && '. Six months covers up to 180'}.</p>} />
     <div className="stack tight"><Problem>{error}</Problem><div className="actions"><button className="btn" onClick={keep}>Continue</button>{error && <a className="link" href={then}>Continue without saving</a>}</div></div>
   </div>
 }

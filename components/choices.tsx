@@ -71,16 +71,22 @@ export function SiteList({ id }: { id: string }) {
 }
 
 const lengths = [1, 7, 14, 30, 60, 90]
-export function DayPicker({ days, max, onChange, verb = 'start' }: { days: number; max: number; onChange: (n: number) => void; verb?: string }) {
+/** The slider stops at 90 days, where single days are still easy to hit. Any length the plan allows can be typed. */
+export function DayPicker({ days, max, onChange, verb = 'start', common = lengths }: { days: number; max: number; onChange: (n: number) => void; verb?: string; common?: number[] }) {
+  const [typed, setTyped] = useState<string | null>(null)
+  const fits = (v: string) => Math.min(max, Math.max(1, Math.round(+v) || 1))
   const [now, setNow] = useState<number | null>(null)
   useEffect(() => { setNow(Date.now()); const t = setInterval(() => setNow(Date.now()), 30000); return () => clearInterval(t) }, [])
   return (
     <div className="stack tight">
       <p className="bigdays nums" aria-live="polite">{dayCount(days)}</p>
-      <input type="range" min={1} max={max} value={days} aria-label="Number of days" aria-valuetext={dayCount(days)} onChange={(e) => onChange(+e.target.value)} />
+      <input type="range" min={1} max={Math.min(max, 90)} value={Math.min(days, 90)} aria-label="Number of days" aria-valuetext={dayCount(days)} onChange={(e) => onChange(+e.target.value)} />
       <div className="segment" role="group" aria-label="Common lengths">
-        {lengths.filter((p) => p <= max).map((p) => <button key={p} type="button" className="btn alt small" aria-pressed={p === days} onClick={() => onChange(p)}>{dayCount(p)}</button>)}
+        {common.filter((p) => p <= max).map((p) => <button key={p} type="button" className="btn alt small" aria-pressed={p === days} onClick={() => onChange(p)}>{dayCount(p)}</button>)}
       </div>
+      <label className="field">Or type the number of days<input type="number" inputMode="numeric" min={1} max={max} step={1} style={{ maxWidth: 140 }} value={typed ?? days}
+        onChange={(e) => { const v = e.target.value; setTyped(v); if (v && fits(v) === +v) onChange(+v) }}
+        onBlur={() => { if (typed) onChange(fits(typed)); setTyped(null) }} /><small>From 1 to {max}.</small></label>
       <p className="soft">{now ? <>If you {verb} now, you can get the passcode on <b>{longDate(now + days * 864e5)}</b>.</> : ' '}</p>
     </div>
   )
