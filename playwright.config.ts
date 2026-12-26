@@ -11,6 +11,7 @@ export const env = {
   META_PIXEL_ID: '1234567890',
   META_CAPI_TOKEN: 'local_stand_in',
   META_API_BASE: 'http://127.0.0.1:3199/meta',
+  COUNT_VISITS: '1',
   NEXT_TELEMETRY_DISABLED: '1',
 }
 /** BROWSER=firefox or webkit runs the same tests there. Desktop WebKit is not an iPhone. */

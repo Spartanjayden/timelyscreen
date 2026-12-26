@@ -1,6 +1,6 @@
 # Measuring conversion without watching people
 
-No new tracker, no session recording, no heatmaps. Two sources we already have answer almost everything.
+No session recording and no heatmaps. Three sources answer almost everything.
 
 ## 1. Our own database: the numbers to trust
 Counts only, never names. Run weekly.
@@ -18,10 +18,15 @@ Counts only, never names. Run weekly.
 ## 2. Meta: which ad brought them
 Only what META_AD_READINESS.md lists: visit, price page, sign-up, confirmed, checkout opened, first payment. In Canada, the EEA, UK, Switzerland and Brazil only people who said yes are counted, so **Meta will always show fewer than really bought.** Use it to compare ads with each other, never as the total.
 
+## 3. Vercel Web Analytics: how many people came
+Added on December 26, 2026, at the owner's request. Page views, visitors, where they came from, country and device, on public pages only. No cookies. We send the page address without anything after “?”, so no ad labels, email or token goes. It does not run on sign-in, help, account or device pages (`components/count.tsx`). Adding any event about setup, blocks or lockdowns needs the owner's approval.
+
+Arrivals from one of those pages are left out too, so page views run slightly low. On the free Vercel plan the monthly number of events is limited.
+
 ## What to compare
 | Rate | How | Look closer if |
 | --- | --- | --- |
-| Visit to sign-up | Meta visits and sign-ups, same ad, same week | It differs a lot between ads. The ad and the page may not match |
+| Visit to sign-up | Vercel visitors to accounts confirmed. For one ad, Meta visits and sign-ups in the same week | It differs a lot between ads. The ad and the page may not match |
 | Sign-up to confirmed | Database | Under about 80%. Check delivery in Resend first |
 | Confirmed to paid | Database and Stripe | People stop here. Price, or the second Apple Account |
 | Paid to active in 48 hours | Database | Under about 70%. Fix setup before buying more ads |

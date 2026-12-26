@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
+import { Count } from '@/components/count'
 import { Wordmark } from '@/components/logo'
 import { currentUser } from '@/lib/api'
 import { brand } from '@/lib/brand'
 import { pixelId } from '@/lib/meta'
-import { siteUrl } from '@/lib/site'
+import { countVisits, siteUrl } from '@/lib/site'
 import { accountsOff } from '@/lib/supabase'
 
 // Fetched with the page rather than after the styles, so that headlines do not jump. Other alphabets load from globals.css when needed.
@@ -37,6 +38,7 @@ export default async function Layout({ children }: { children: React.ReactNode }
           </>}
         </div></header>
         {children}
+        {countVisits && <Count />}
         <footer><div className="wrap">
           <Wordmark height={20} />
           <div className="links"><a href="/pricing">Pricing</a><a href="/guides">Guides</a><a href="/support">Help</a><a href="/security">Security</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a>{pixelId && <a href="/privacy#ads">Ad choices</a>}</div>
