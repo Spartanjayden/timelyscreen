@@ -3,16 +3,17 @@
 December 24, 2026. **Do not run paid ads yet.** Checkout is open since December 25, 2026, but no real purchase has been tested, and there are no database backups. Meta decides each ad itself, so nothing here means an ad will be approved.
 
 ## The short answer
+- **The risk went up on December 26, 2026.** The owner made DETOXX a dedicated porn blocker, and wants the pixel on by default. Meta says its Business Tools may not be used on sites that mainly serve people “likely to be suffering from addiction”. We never say that about anyone, but a reviewer could decide that a porn blocker fits. Meta could then restrict the events, the domain or the ad account. The sections below were written for the broader product.
 - **The wording is no longer the main risk. Tracking is.** We found no Meta rule against a website blocker, or against naming adult content filtering.
 - **The Meta pixel and Conversions API are built.** We advised against them, and the owner asked for them live on December 25, 2026. LAUNCH.md, step 9, says what is on. What they send, and the risks, are under “Measurement”.
-- **Every visitor sees the same site.** There is no reviewer detection, hidden page or misleading redirect. Adult content filtering is named on the homepage, in the setup questions and in the FAQ.
+- **Every visitor sees the same site.** There is no reviewer detection, hidden page or misleading redirect. Adult content filtering is named on the homepage, on the setup screen and in the FAQ.
 
 ## What Meta says, and where we stand
 Read as Meta's own help text on December 24, 2026, through its advertising connector. **Rule** means that Meta requires it. **Our view** is our judgement.
 
 | Subject | Rule | Our view |
 | --- | --- | --- |
-| [Prohibited websites](https://www.facebook.com/business/help/851247612299604) | Meta's Business Tools may not be used on sites with pornographic content, or sites that mainly serve people likely to have suffered harm or “likely to be suffering from addiction”. Meta can block the domain | The old positioning came close to this. A general tool for limiting websites and apps does not, as long as that is what we really are. **Highest risk if we add a pixel** |
+| [Prohibited websites](https://www.facebook.com/business/help/851247612299604) | Meta's Business Tools may not be used on sites with pornographic content, or sites that mainly serve people likely to have suffered harm or “likely to be suffering from addiction”. Meta can block the domain | **Our highest risk.** We have no pornographic content and never mention addiction, but the site is now a porn blocker and nothing else. Turning the pixel off is the only sure way to remove this risk |
 | [Personal attributes](https://www.facebook.com/business/help/2557868957763449) | Ads may not say or imply that they know someone's health, condition or similar. “You” is fine on its own | Describe the phone, never the person. “Easy to undo” is fine. “Can't stop?” is not |
 | [Adult nudity and sexual activity](https://www.facebook.com/business/help/819870269165994) | Covers images and sound, including logos or screenshots of known adult websites | We have none. Never use them, not even crossed out |
 | [Health and wellness](https://www.facebook.com/business/help/2489235377779939) | Weight loss, cosmetics, sexual health, and claims of health outcomes | We make no health claims. “Detox” may still bring closer review |
@@ -56,7 +57,7 @@ Dataset **Detox** (`1943755686619795`) in the ShantamTester business. Off until 
 
 - **To match people,** server events carry the IP address, browser type and Meta's cookie or click id. From sign-up on, they add the email, account number and country as SHA-256 hashes. A hash still identifies someone to Meta.
 - **Never sent:** setup answers, blocked sites, devices, lockdowns, recovery, early requests, support, or anything from a signed-in page. The browser half is also skipped when the address, or the page before it, could give one of these away.
-- **Choice:** in the EEA, UK, Switzerland, Canada, Brazil and any unknown country, nothing happens before a yes. Elsewhere it is on, with “Ad choices” in the footer. Global Privacy Control counts as a no.
+- **Choice:** in the EEA, UK, Switzerland, Brazil, Quebec and any unknown country, nothing happens before a yes. Elsewhere it is on, with “Ad choices” in the footer. Global Privacy Control counts as a no. In the rest of Canada it is on since December 26, 2026, at the owner's request, with a notice and “Turn it off”. Canadian privacy law expects a clear yes for sensitive information, and a visit to a porn blocker may count as that, so **ask a lawyer about Canada.**
 
 **In Events Manager, keep these off,** because each would collect more than the privacy page says: automatic advanced matching, automatic events, and events added with the Event Setup Tool.
 

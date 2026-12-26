@@ -1,7 +1,7 @@
 # User flows
 
 ## Main path
-Home → optional setup questions → sign up → email link → plan → checkout → add device → what to block → how long → check and agree → create the second Apple Account → guided settings, starting with the temporary passcode 1234 → sound test → one good practice (skippable for later devices, or with a helper) → countdown and two spoken sequences → add the second account on the device → check the lock → save the sealed file → final checks → activate → running → at the end, keep going or get the passcode and password → turn it off → finish → start again or remove.
+Home → one setup screen → sign up → email link → plan → checkout → add device → check and agree (or the setup screen first, for someone who skipped it) → create the second Apple Account → guided settings, starting with the temporary passcode 1234 → sound test → one good practice (skippable for later devices, or with a helper) → countdown and two spoken sequences → add the second account on the device → check the lock → save the sealed file → final checks → activate → running → at the end, keep going or get the passcode and password → turn it off → finish → start again or remove.
 
 Commitments made with the earlier modes keep their own screens.
 

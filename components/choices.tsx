@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
-import { clearDraft, loadDraft } from '@/lib/assess'
+import { clearDraft, loadDraft } from '@/lib/draft'
 import { dayCount, hostname, longDate } from '@/lib/format'
 import { kindName, type Device, type Os, type Recovery, type Restrictions } from '@/lib/types'
 import { listOf, recoveries, strictClosed } from './describe'

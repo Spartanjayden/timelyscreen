@@ -76,7 +76,16 @@ describe('what can be started', () => {
       expect(await code(api(u, 'configure', { id, ...choices, recovery, rules }))).not.toBe('ok')
     expect(await one(u, id)).toMatchObject({ status: 'draft', recovery: null })
     await api(u, 'configure', { id, ...lock, recovery: 'own', restrictions: { web: true } })
-    expect(await one(u, id)).toMatchObject({ rules: 3, recovery: 'second', restrictions: { web: true, account: true } })
+    expect(await one(u, id)).toMatchObject({ rules: 3, recovery: 'second', restrictions: { web: true, install: true, account: true } })
+  })
+  it('is one porn blocker, whatever the browser sends', async () => {
+    const u = await person('annual'); const { id } = await device(u), all = { web: true, install: true, account: true }
+    const save = async (restrictions: object) => (await api(u, 'configure', { id, ...lock, restrictions })).restrictions
+    for (const x of [{}, { web: false }, { web: false, install: false, account: false }, { limits: 30, schedule: ['22:00', '07:00'], remove: true, sites: true }]) expect(await save(x)).toEqual(all)
+    expect(await save({ ...all, reddit: true })).toEqual({ ...all, reddit: true }); expect(await save({ web: false, reddit: true })).toEqual({ ...all, reddit: true })
+    for (const bad of [[], 'web', { reddit: 'yes' }]) expect(await code(save(bad as object))).toBe('invalid')
+    // The filter has no hours: nothing about a time of day is kept anywhere.
+    expect(JSON.stringify(await one(u, id))).not.toMatch(/schedule|limits/)
   })
   it('starts with a week at most', async () => {
     const u = await person('annual'); const { id } = await device(u)

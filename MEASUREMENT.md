@@ -16,7 +16,7 @@ Counts only, never names. Run weekly.
 | Refunds in 7 days, early requests | Did we promise too much? | Stripe, support desk |
 
 ## 2. Meta: which ad brought them
-Only what META_AD_READINESS.md lists: visit, price page, sign-up, confirmed, checkout opened, first payment. In Canada, the EEA, UK, Switzerland and Brazil only people who said yes are counted, so **Meta will always show fewer than really bought.** Use it to compare ads with each other, never as the total.
+Only what META_AD_READINESS.md lists: visit, price page, sign-up, confirmed, checkout opened, first payment. In Quebec, the EEA, UK, Switzerland and Brazil only people who said yes are counted, so **Meta will always show fewer than really bought.** Use it to compare ads with each other, never as the total.
 
 ## 3. Vercel Web Analytics: how many people came
 Added on December 26, 2026, at the owner's request. Page views, visitors, where they came from, country and device, on public pages only. No cookies. We send the page address without anything after “?”, so no ad labels, email or token goes. It does not run on sign-in, help, account or device pages (`components/count.tsx`). Adding any event about setup, blocks or lockdowns needs the owner's approval.

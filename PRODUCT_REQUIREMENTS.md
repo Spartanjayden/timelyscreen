@@ -1,20 +1,20 @@
 # Product requirements
 
 ## Who and why
-Adults who already know how to limit websites and apps, and undo the limit because they know the passcode. Social media, distracting sites, adult content, time in apps and late nights. They own and manage the device. It is not for restricting other people. It is web only: no native apps, and nothing for the customer to install.
+Adults who want to stop porn sites opening on their own iPhone, and who undo a block when they know the passcode. One setup for everyone, on 24 hours a day: Apple's adult website filter, no new apps and no account changes, with Reddit as the only extra. It does not manage screen time, social media or productivity. They own and manage the device. It is not for restricting other people. It is web only: no native apps, and nothing for the customer to install.
 
 ## Tone
-Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Copy never assumes a condition or a habit. Adult content filtering is named openly as one feature. Bold on the public pages, calm and discreet once signed in: neutral email subjects and tab titles.
+Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Copy never assumes a condition or a habit. It says plainly that the product blocks porn. Bold on the public pages, calm and discreet once signed in: neutral email subjects and tab titles.
 
 ## Promise
-1. Guide the owner through the Apple settings they chose, one action at a time.
+1. Guide the owner through the Apple settings that make up the block, one action at a time.
 2. Create a passcode, and let them type it without being shown it.
 3. Hold it until the date they chose, judged by the server's clock.
 4. Always give it back after that date, whatever has happened to their plan.
 
 ## What we do not promise
 - That nobody can remember or record the code.
-- That limits cannot be bypassed, or that every website is caught.
+- That the block cannot be bypassed, or that every site is caught.
 - That we know the state of the device. A website cannot read it. Every device fact in the app is something the owner told us, and the app says so.
 
 ## Rules
@@ -30,7 +30,7 @@ Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Cop
 | Untested devices are refused before payment, and nothing weaker is offered | Database, `lockdown` suites |
 | Nothing starts before our code has opened the lock and the sealed file is downloaded, and the same passcode never outlasts that file | Database |
 | Blocked website addresses never reach us | Kept in the browser, cleared at activation |
-| Answers to the setup questions never leave the page | Browser. Tested by watching every request |
+| The setup chosen before sign-up stays in the browser until a device is added | Browser. Tested by watching every request |
 | “Saved” appears only after the server has saved | Guide, tested offline and with slow replies |
 | Practice follows the same rules as the real instructions | Contract test against the database |
 | The first device needs one good practice, or a helper | Passcode step |

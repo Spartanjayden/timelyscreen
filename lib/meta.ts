@@ -13,17 +13,19 @@ export const pixelId = /^\d+$/.test(process.env.META_PIXEL_ID ?? '') ? process.e
 export const pages = { '/': true, '/pricing': true, '/demo': true, '/start': false, '/signup': false } as const
 export type Tracked = keyof typeof pages
 
-// Places where the law asks for a yes first. An unknown country counts as one.
-const askIn = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH CA BR'.split(' '))
+// Places where the law asks for a yes first. An unknown country counts as one, and so does Quebec.
+const askIn = new Set('AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE IS LI NO GB CH BR'.split(' '))
 /** The visitor's own choice wins, then their browser's “do not sell or share” signal, then their country. */
 export async function adState(): Promise<'off' | 'ask' | 'yes' | 'no'> {
   if (!pixelId) return 'off'
   const [jar, head] = [await cookies(), await headers()], choice = jar.get('ads')?.value
   if (choice === 'yes' || choice === 'no') return choice
   if (head.get('sec-gpc') === '1') return 'no'
-  const country = head.get('x-vercel-ip-country')
-  return !country || askIn.has(country) ? 'ask' : 'yes'
+  const country = head.get('x-vercel-ip-country'), quebec = country === 'CA' && [null, 'QC'].includes(head.get('x-vercel-ip-country-region'))
+  return !country || askIn.has(country) || quebec ? 'ask' : 'yes'
 }
+/** In the rest of Canada it is on from the start, at the owner's request, with a notice and a way to turn it off. */
+export const adNotice = async () => await adState() === 'yes' && !(await cookies()).get('ads') && (await headers()).get('x-vercel-ip-country') === 'CA'
 
 /** What Meta uses to match an event to a click on an ad. Null when the visitor has not allowed it. */
 export type Visitor = { fbp?: string; fbc?: string; ua?: string; ip?: string }

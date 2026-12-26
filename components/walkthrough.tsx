@@ -1,16 +1,16 @@
 'use client'
 import { useRef, useState } from 'react'
-import { Delete, Hourglass } from 'lucide-react'
+import { Delete, ShieldBan } from 'lucide-react'
 import { DeviceScreen } from './ui'
 
 /**
- * From a closed app to the 72 hour wait. The settings screen is the one from our guide, and the
+ * From a blocked site to the 72 hour wait. The settings screen is the one from our guide, and the
  * DETOXX screens carry the words of components/lockdown.tsx and components/emergency.tsx: change them together.
  * Everything here is an example. Nothing is sent, and no real code exists.
  */
 const scenes = [
-  ['Your time limit is up', 'Asking for more time needs the Screen Time passcode.'],
-  ['You open Settings', 'Changing your restrictions needs the same passcode.'],
+  ['The site is blocked', 'Allowing it needs the Screen Time passcode.'],
+  ['You open Settings', 'Turning off the block needs the same passcode.'],
   ['You don’t have it', 'Try any four digits. No passcode works in this demo.'],
   ['DETOXX keeps it', 'You get it back when your lockdown ends.'],
   ['You can ask to stop early', 'Choose a reason on your device page.'],
@@ -34,7 +34,7 @@ export function Walkthrough() {
       <p>{scenes[at][1]}</p>
     </div>
     <div className="handset" key={at}>
-      {at === 0 && <div className="shut"><Hourglass size={54} strokeWidth={1.4} aria-hidden="true" /><b>Time Limit</b><p>You’ve reached your limit on this app.</p><span /><i>OK</i><button type="button" onClick={next}>Ask For More Time</button></div>}
+      {at === 0 && <div className="shut"><ShieldBan size={54} strokeWidth={1.4} aria-hidden="true" /><b>Restricted Site</b><p>You can’t open this page because it is restricted.</p><span /><i>OK</i><button type="button" onClick={next}>Allow Website</button></div>}
       {at === 1 && <button type="button" className="whole" aria-label="Open Content & Privacy Restrictions" onClick={next}><DeviceScreen kind="iphone" screen={{ title: 'Screen Time', back: 'Settings', rows: ['App & Website Activity', 'Downtime', 'App Limits', 'Always Allowed', 'Content & Privacy Restrictions', 'Change Screen Time Passcode'].map((label) => ({ label, tap: label.startsWith('Content') })) }} /></button>}
       {at === 2 && <div className="ask"><b>Enter Screen Time Passcode</b>
         <div className="dots" role="img" aria-label={`${typed.length} of 4 digits entered`}>{[0, 1, 2, 3].map((i) => <i key={i} className={i < typed.length ? 'on' : ''} />)}</div>
@@ -43,7 +43,7 @@ export function Walkthrough() {
       </div>}
       {at === 3 && <div className="ours"><small>My iPhone</small><b>Your lockdown is active</b>
         <div className="time nums">{[['6', 'days'], ['11', 'hours'], ['23', 'minutes']].map(([n, l]) => <div key={l}><b>{n}</b><span>{l}</span></div>)}</div>
-        <dl><dt>Ends</dt><dd>Monday, 1:00 PM</dd><dt>Blocked</dt><dd>Installing apps, Apps (30 minutes a day), Account changes</dd></dl>
+        <dl><dt>Ends</dt><dd>Monday, 1:00 PM</dd><dt>Blocked</dt><dd>Porn and adult websites, Installing apps, Account changes</dd></dl>
         <button type="button" className="line" onClick={next}>Get help or stop early</button></div>}
       {at === 4 && <div className="ours"><b>What has happened?</b>
         <div className="tags"><i className="on">I’ve changed my mind</i><i>Someone’s safety</i><i>Health or care</i><i>Work or travel</i><i>Something isn’t working</i></div>

@@ -21,12 +21,10 @@ import { billingOpen } from '@/lib/stripe'
 export const metadata: Metadata = { ...page(brand.title, brand.description, '/'), title: { absolute: brand.title } }
 
 const blocks = [
-  ['Adult websites', 'Limited by Apple’s built-in web filter.'],
-  ['Social media', 'Block it, or set a daily limit.'],
-  ['Distracting apps', 'Set how long you can use them each day.'],
-  ['Any website', 'Add an address to block the whole site.'],
-  ['Late-night use', 'Choose the hours when apps are blocked.'],
-  ['New apps', 'Block installs, including other browsers.'],
+  ['Porn sites', 'Always blocked, with Apple’s filter for adult websites.'],
+  ['Reddit', 'Optional. Blocks the whole site.'],
+  ['New apps', 'Always blocked, so you can’t add another browser or a VPN.'],
+  ['Account changes', 'Always blocked, so you can’t sign out to get around it.'],
 ]
 const back = [
   ['Your lockdown ends', 'Get your passcode, or extend.', 'No wait'],
@@ -45,10 +43,10 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           {deleted && <p className="note" role="status">Your account and devices were deleted.</p>}
           <div className="lock">
             <h1><span className="l1">Decide at 1 PM.</span> <span className="l2">Stick to it</span> <span className="l3">at 1 AM.</span></h1>
-            <p className="lead">Block adult websites, social media and distracting apps with iPhone Screen Time. {brand.name} keeps the passcode until the date you choose.</p>
+            <p className="lead">{brand.name} is a porn blocker for your iPhone. It uses Apple’s Screen Time, and we keep the passcode until the date you choose.</p>
             <div className="actions"><a className="btn" href="/start">Get started</a><a className="link" href="#how">See how it works</a></div>
             <ul className="ticks">
-              <li>{lockdown.length ? `For ${listed(lockdown)}` : 'New lockdowns aren’t open yet'}</li><li>Nothing to install</li><li>7-day refund</li>
+              <li>{lockdown.length ? `For ${listed(lockdown)}` : 'New lockdowns aren’t open yet'}</li><li>On 24 hours a day</li><li>Nothing to install</li><li>7-day refund</li>
             </ul>
             {!billingOpen() && <p className="small dim">Not on sale yet. You can build a setup and try the demo.</p>}
           </div>
@@ -59,7 +57,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       <section className="how" id="how" aria-labelledby="how-h"><div className="wrap">
         <h2 id="how-h">How it works</h2>
         <ol className="steps">
-          <li><h3>Choose what to block</h3><p>We show you which Screen Time settings to change.</p></li>
+          <li><h3>Turn on the block</h3><p>Choose how long it lasts. We show you which Screen Time settings to change.</p></li>
           <li><h3>Set a random passcode</h3><p>A voice guides you through it, so it’s hard to remember.</p></li>
           <li><h3>Get it back on your date</h3><p>We store it, encrypted, until your lockdown ends.</p></li>
         </ol>
@@ -75,9 +73,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
       </div></section>
 
       <section id="features" aria-labelledby="features-h"><div className="wrap goes">
-        <h2 id="features-h">What you can block</h2>
+        <h2 id="features-h">What it blocks</h2>
         <Seen as="ul">{blocks.map(([t, d], i) => <li key={t} style={{ '--i': i } as React.CSSProperties}><b><Struck>{t}</Struck></b><span>{d}</span></li>)}</Seen>
-        <p>Calls and the apps you allow always work.</p>
+        <p>The block is on 24 hours a day until your date. Calls and your other apps keep working. Apple’s filter misses some sites, and can’t change what apps show inside. <a href="/guides/limits">See every way around it</a></p>
       </div></section>
 
       <section className="try" id="try" aria-labelledby="try-h"><div className="wrap">
@@ -90,9 +88,9 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
 
       <section className="know" id="trust" aria-labelledby="know-h"><div className="wrap">
         <div className="stack"><h2 id="know-h">Privacy</h2><p className="lead">We never see:</p></div>
-        <Seen as="ul" className="cut"><li><Struck>Your screen</Struck></li><li><Struck>Your browsing history</Struck></li><li><Struck>The websites you block</Struck></li><li><Struck>Your everyday Apple password</Struck></li></Seen>
+        <Seen as="ul" className="cut"><li><Struck>Your screen</Struck></li><li><Struck>Your browsing history</Struck></li><li><Struck>The sites you try to open</Struck></li><li><Struck>Your everyday Apple password</Struck></li></Seen>
         <div className="two">
-          <div><h3>What we store</h3><p>Your email, devices, types of limits, dates and messages. Your passcode and your second Apple Account’s password are encrypted.</p></div>
+          <div><h3>What we store</h3><p>Your email, devices, dates and messages, and whether you also block Reddit. Your passcode and your second Apple Account’s password are encrypted.</p></div>
           <div><h3>Who can open them</h3><p>You can, on your date. Support can’t. The owner of {brand.name}, who runs the database, technically could.</p></div>
         </div>
         <p>{pixelId && <>We tell Meta about visits, sign-ups and purchases to measure our ads. <a href="/privacy#ads">Ad choices</a> · </>}<a href="/security">Security and recovery</a></p>

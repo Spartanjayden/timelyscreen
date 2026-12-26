@@ -2,8 +2,8 @@
 export const brand = {
   name: 'DETOXX',
   preview: 'DETOXX. Decide at 1 PM. Stick to it at 1 AM.',
-  title: 'DETOXX | Block Websites and Apps on iPhone',
-  description: 'Block adult websites, social media and distracting apps with iPhone Screen Time. DETOXX keeps the passcode until the date you choose.',
+  title: 'DETOXX | Porn Blocker for iPhone',
+  description: 'Block porn sites on your iPhone 24 hours a day with Apple’s Screen Time. DETOXX keeps the passcode until the date you choose.',
 } as const
 
 /** The four letters, drawn from Archivo (SIL Open Font License), on a 100-unit cap height. */

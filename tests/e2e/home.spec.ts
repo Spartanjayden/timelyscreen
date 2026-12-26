@@ -1,10 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { address, mail, password } from './helpers'
 
-test('the walkthrough runs from a closed app to the 72 hour wait, by touch alone', async ({ page }) => {
+test('the walkthrough runs from a blocked site to the 72 hour wait, by touch alone', async ({ page }) => {
   await page.goto('/')
   const walk = page.locator('.walk')
-  await walk.getByRole('button', { name: 'Ask For More Time' }).click()
+  await walk.getByRole('button', { name: 'Allow Website' }).click()
   await walk.getByRole('button', { name: /^Open Content/ }).click()
   for (let i = 0; i < 2; i++) for (const d of '0000') await walk.getByRole('button', { name: d, exact: true }).click()
   await expect(walk.getByText(/^Wrong passcode/)).toBeVisible()

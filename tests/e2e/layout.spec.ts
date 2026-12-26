@@ -78,8 +78,6 @@ test('requests, payment trouble, support and the split password', async ({ page 
   await db.query(`update ts_private.entitlements set status = 'past_due' where user_id = $1`, [uid]); await see('/dashboard', 'dashboard-past-due'); await see('/account', 'account-past-due')
   await db.query(`update ts_private.entitlements set status = 'canceled', period_end = now() - interval '9 days' where user_id = $1`, [uid]); await see('/dashboard', 'dashboard-cancelled')
 })
-test('the assessment, step by step', async ({ page }) => {
-  await page.goto('/start')
-  for (let i = 1; i <= 6; i++) { if (i === 1 || i === 6) await inspect(page, 'start-' + i); await page.locator('.option').first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
-  await inspect(page, 'start-result')
+test('the setup screen', async ({ page }) => {
+  await page.goto('/start'); await inspect(page, 'start')
 })

@@ -10,8 +10,8 @@ export default {
   poweredByHeader: false,
   devIndicators: false,
   outputFileTracingIncludes: { '/api/devices/[id]/instructions': ['./voice/clips.pcm'], '/api/devices/[id]/proof': ['./voice/clips.pcm'] },
-  // The guide's old address. Same guide, new name.
-  async redirects() { return [{ source: '/guides/reddit-x', destination: '/guides/social-sites', permanent: true }] },
+  // The guide's old addresses.
+  async redirects() { return ['reddit-x', 'social-sites'].map((s) => ({ source: '/guides/' + s, destination: '/guides/reddit', permanent: true })) },
   async headers() {
     return [{
       source: '/:path*',

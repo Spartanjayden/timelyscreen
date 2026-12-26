@@ -2,7 +2,7 @@
 
 # DETOXX
 
-Digital self-control for adults: a web app that guides them through Apple's Screen Time settings and holds the passcode until their date. Start with PROJECT_STATUS.md. Infrastructure and browser storage keys keep their old names (`timelyscreen`, `detoxxx.*`) on purpose.
+A porn blocker for adults, and nothing else: a web app that guides them through one Screen Time setup and holds the passcode until their date. The porn filter, no new apps and no account changes are always on, 24 hours a day. Reddit and the length are the only choices. App limits, schedules, other social apps and the setup questions are shelved (`lib/shelved/README.md`): do not bring them back or delete them without the owner. Start with PROJECT_STATUS.md. Infrastructure and browser storage keys keep their old names (`timelyscreen`, `detoxxx.*`) on purpose.
 
 ## Never
 - Show, log, store in the browser or put in a URL a passcode, or the instructions that spell one. The only exits are the recording and `reveal`.
@@ -15,7 +15,7 @@ Digital self-control for adults: a web app that guides them through Apple's Scre
 - Change the way out of a commitment that is already running (`devices.rules`).
 - Claim that we can see or change a device, that nothing gets past the lock, or that a feature works on Apple hardware before IPHONE_TEST.md says so.
 - Add invented customers, numbers, testimonials or scores. No page that differs for ad reviewers.
-- Send Meta anything beyond what `lib/meta.ts` sends now, load its script on another page, or add any tracker besides Vercel Web Analytics on the public pages (`components/count.tsx`). Setup answers, blocks, devices, lockdowns and support never go (META_AD_READINESS.md).
+- Send Meta anything beyond what `lib/meta.ts` sends now, load its script on another page, or add any tracker besides Vercel Web Analytics on the public pages (`components/count.tsx`). Setup choices, blocks, devices, lockdowns and support never go (META_AD_READINESS.md).
 - Add a native app. Web only.
 - Run `scripts/reset-local.sh` against anything but the local stack, or edit a migration that has been applied to production.
 
@@ -45,9 +45,9 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `components/lockdown.tsx` | Every screen of a lockdown. The earlier modes have their own in `choices.tsx` and `device-view.tsx` |
 | `lib/guide.ts` | Every Screen Time step, by device, version and choice |
 | `lib/practice.ts` | Must match `ts_private.script`. `tests/db/practice.test.ts` compares them |
-| `lib/assess.ts`, `components/assessment.tsx` | Setup questions. Answers must never leave the page |
+| `lib/draft.ts`, `components/setup.tsx` | The one setup, and its screen before sign-up. Must match `ts_private.restrictions` and the guide. The choice stays in the browser until a device is added |
 | `lib/social.ts`, `app/auth/callback`, `app/welcome` | Google and Apple sign-in. Buttons follow what is on in Supabase |
 | `components/use-op.ts` | Server calls, and the queue behind “Saved” |
 | `supabase/migrations/` | All rules. The newest file replaces `ts_private.api` |
 
-Copy: plain, natural English for someone scanning on an iPhone. One slogan only, the homepage headline. Familiar headings, no taglines, rhetorical questions, motivation, dramatic fragments, “not X, but Y” or em dashes. Say each thing once, and say “passcode”, not “code”. Never cut a recovery, security, price or compatibility disclosure to save words. No shame, no jargon, no medical claims. Speak about websites, apps and limits, never about a condition or habit the reader might have. Name adult content filtering openly, as one feature among several.
+Copy: plain, natural English for someone scanning on an iPhone. One slogan only, the homepage headline. Familiar headings, no taglines, rhetorical questions, motivation, dramatic fragments, “not X, but Y” or em dashes. Say each thing once, and say “passcode”, not “code”. Never cut a recovery, security, price or compatibility disclosure to save words. No shame, no jargon, no medical claims. Say plainly that it blocks porn, and that no filter catches everything. Never say or imply that the reader has a habit or condition. Keep emails discreet: they never say what is blocked.

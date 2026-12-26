@@ -158,7 +158,7 @@ function Locked({ device, now, ops, mail }: { device: Device; now: string; ops: 
     </dl>
     <p className="soft small">We can’t see your {name}, so check now and then that your limits still work.</p>
     <div>
-      <details><summary>What happens at the end?</summary><p>You choose: extend it, or get the passcode. {mail && 'We’ll email you when it’s time. '}Your limits stay on until you turn them off. If your plan ends first, you can still get the passcode here.</p></details>
+      <details><summary>What happens at the end?</summary><p>You choose: extend it, or get the passcode. {mail && 'We’ll email you when it’s time. '}Your settings stay on until you change them. If your plan ends first, you can still get the passcode here.</p></details>
       {device.sealedUntil && <details><summary>What if DETOXX closes?</summary><div className="stack tight"><p>This sealed file also holds your passcode, sealed until <b><When at={device.sealedUntil} day /></b>. Nobody can open it sooner, including us.</p><p>It relies on a public time service called drand. If you extend, this file still opens on that date.</p><div><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download>Download the sealed file</a></div></div></details>}
       {!device.emergency && <Emergency device={device} ops={ops} mail={mail} />}
     </div>
@@ -179,11 +179,11 @@ function Ended({ device, account, ops: { op, run, busy, error, router } }: { dev
   </>
   return <>
     <div className="stack tight"><p className="soft">{device.name}</p><h1>Your {lock ? 'lockdown' : 'commitment'} is complete</h1></div>
-    <p>It ended on <b><When at={device.unlockAt!} /></b>. Your limits are still on.</p>
+    <p>It ended on <b><When at={device.unlockAt!} /></b>. Your settings are still on.</p>
     <div className="stack">
       <div className="stack tight"><h2>Extend</h2><p className="soft">{lock && room < 1 ? 'Your sealed file is about to open, so you can’t extend. Get your passcode below, then start a new lockdown.' : lock ? `Add up to ${dayCount(room)} with the same passcode. There’s nothing to set up again.` : 'Keep the same passcode. There’s nothing to set up again.'}</p>
         {lock && room < 1 ? null : account.entitled ? <div><button className="btn" onClick={() => setExtend(true)}>Extend my {lock ? 'lockdown' : 'commitment'}</button></div> : <p className="note">Your plan has ended. <a href="/pricing">Choose a plan</a> to extend. You do not need one to get your passcode.</p>}</div>
-      <div className="stack tight"><h2>Get my passcode{lock && ' and password'}</h2><p className="soft">Use it to change or remove your limits. Once you’ve seen it, this {lock ? 'lockdown' : 'commitment'} is over and can’t be extended.</p>
+      <div className="stack tight"><h2>Get my passcode{lock && ' and password'}</h2><p className="soft">Use it to turn the block off or change it. Once you’ve seen it, this {lock ? 'lockdown' : 'commitment'} is over and can’t be extended.</p>
         <Problem>{error}</Problem>
         <div><button className="btn alt" disabled={busy} onClick={() => run(async () => revealCode(device.id), false).then((r) => r?.ok && router.refresh())}>{busy ? 'One moment…' : 'Get my passcode'}</button></div></div>
     </div>
@@ -216,7 +216,7 @@ function Revealed({ device, ops }: { device: Device; ops: Ops }) {
     <Crumbs path={path} />
     <ol><li>Tap Change Screen Time Passcode.</li><li>Tap Turn Off Screen Time Passcode.</li><li>Enter the passcode above.</li></ol>
     <DeviceScreen kind={device.kind} screen={{ title: 'Change passcode', rows: [{ label: 'Change Screen Time Passcode', link: true }, { label: 'Turn Off Screen Time Passcode', link: true, tap: true }, { label: 'Cancel', link: true }] }} />
-    <p className="soft">Your limits stay on until you change them in Screen Time. If the passcode is refused several times, wait as long as your {name} asks before you try again.</p>
+    <p className="soft">Your settings stay on until you change them in Screen Time. If the passcode is refused several times, wait as long as your {name} asks before you try again.</p>
     {lock && <p className="note small">We delete the passcode and the password seven days after you finish. Keep the password if you want to use the second account again.</p>}
     <label className="check"><input type="checkbox" checked={off} onChange={(e) => setOff(e.target.checked)} /><span>The passcode is off on my {name}.</span></label>
     <div className="actions"><button className="btn" disabled={!off || busy} onClick={() => op('complete', { confirmed: true })}>Finish</button></div>

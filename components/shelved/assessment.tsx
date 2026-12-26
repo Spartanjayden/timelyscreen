@@ -1,11 +1,12 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { questions, recommend, saveDraft, type Answers, type Plan } from '@/lib/assess'
+import { saveDraft } from '@/lib/draft'
+import { questions, recommend, type Answers, type Plan } from '@/lib/shelved/assess'
 import { kindName, type Kind } from '@/lib/types'
-import { DayPicker, Limits, problemWith } from './choices'
-import { closedFor } from './describe'
-import { Problem } from './ui'
+import { DayPicker, Limits, problemWith } from '../choices'
+import { closedFor } from '../describe'
+import { Problem } from '../ui'
 
 /** Six optional questions, the first of them at once. Answers live in this component and are gone when it closes. */
 export function Assessment({ then, open }: { then: string; open: string[] }) {

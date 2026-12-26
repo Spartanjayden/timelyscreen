@@ -3,7 +3,7 @@
 ## Automated
 | Suite | Covers |
 | --- | --- |
-| `npm run test:unit` | Guide content for each device and version, the setup questions, split password, sealed copy opened with a real drand round, history, dates, addresses, redirects, prices, the recording, leftover old brand names |
+| `npm run test:unit` | Guide content for each device and version, that the guide has a step for everything the one setup promises and nothing else, the shelved setup questions, split password, sealed copy opened with a real drand round, history, dates, addresses, redirects, prices, the recording, leftover old brand names |
 | `npm run test:db` | All 10,000 codes with repeated sequences on a model of Apple's keypad, practice compared with the real rules, the full state matrix, races, ownership, plans, expiry, emergency requests, lockdowns, Strict and every way out, 20,000 recordings checked for digits that stand out, support, email queue, webhooks, deletion, the production upgrade |
 | `npm run test:e2e` | The whole customer journey with real email and the recording played in full, one test per audit issue, interruptions, two tabs, lost connections, stalled sound, account and billing paths, every screen and state |
 

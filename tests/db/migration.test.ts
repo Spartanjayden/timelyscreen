@@ -43,6 +43,9 @@ it('carries every earlier commitment over with its code and dates', async () => 
     expect((await c.query('select device_id from ts_private.history where owner_id = $1 order by 1', [user])).rows.map((r) => r.device_id)).toEqual([running, over].sort())
     // Upgrading must not email people about commitments that ended long ago.
     expect((await c.query('select end_notice_for = unlock_at told from ts_private.devices where id = $1', [over])).rows[0].told).toBe(true)
+    const chosen = 'select id, restrictions from ts_private.devices order by id', had = (await c.query(chosen)).rows
+    await c.query(readFileSync('supabase/migrations/20261226120000_porn_blocker.sql', 'utf8'))
+    expect((await c.query(chosen)).rows).toEqual(had); expect((await c.query(terms)).rows).toEqual(agreed)
     const state = async (id: string) => (await c.query(`select ts_private.status_of(d) status, d.kind, ts_private.read_code(d.secret_id) code from ts_private.devices d where id = $1`, [id])).rows[0]
     expect(await state(running)).toEqual({ status: 'active', kind: 'iphone', code: '0123' })
     expect(await state(over)).toEqual({ status: 'expired', kind: 'ipad', code: '4567' })

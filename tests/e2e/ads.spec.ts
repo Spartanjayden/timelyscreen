@@ -30,6 +30,19 @@ test('where a yes is needed, nothing happens before it, and no is respected', as
   await page.goto('/privacy'); await page.getByRole('button', { name: 'Don’t allow' }).click(); await expect(page.getByText('For this browser it is now off')).toBeVisible()
   expect((await context.cookies()).filter((c) => c.name.startsWith('_fb'))).toEqual([])
 })
+test('in Canada it is on from the start, says so, and can be turned off', async ({ page, context }) => {
+  await record(context, { 'x-vercel-ip-country': 'CA', 'x-vercel-ip-country-region': 'ON' })
+  const done = visit(page); await page.goto('/pricing'); await done
+  await expect(page.getByText('We tell Meta that you visited.')).toBeVisible()
+  await page.getByRole('button', { name: 'Turn it off' }).click(); await expect(page.getByText('We tell Meta that you visited.')).toHaveCount(0)
+  const calls: string[] = []; page.on('request', (r) => calls.push(r.url()))
+  await page.goto('/'); await page.waitForTimeout(2000); expect(calls.some((u) => /api\/visit|facebook/.test(u))).toBe(false)
+  await page.goto('/privacy#ads'); await expect(page.getByText('For this browser it is now off')).toBeVisible()
+})
+test('Quebec is asked first', async ({ request }) => {
+  const html = async (region: string) => (await request.get('/pricing', { headers: { 'x-vercel-ip-country': 'CA', 'x-vercel-ip-country-region': region } })).text()
+  expect(await html('QC')).toContain('May we tell Meta that you visited?'); expect(await html('QC')).not.toContain('1234567890'); expect(await html('BC')).toContain('1234567890')
+})
 test('a browser that says do not share is believed', async ({ request }) => {
   // Playwright cannot make a page send Sec-GPC, so this compares what the server sends back.
   const counted = async (h: Record<string, string>) => (await (await request.get('/pricing', { headers: { ...us, ...h } })).text()).includes('1234567890')
