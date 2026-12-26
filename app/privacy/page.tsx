@@ -18,7 +18,7 @@ export default async function Privacy() {
         <li>A record of when each lockdown moved from one step to the next.</li>
         <li>Messages you send to us, and requests to open a passcode early. What you write in a request is deleted after 30 days.</li>
         <li>A log of when a passcode was opened, and of anything our support team did on your account.</li>
-        <li>Your plan and its dates, with the customer number from Stripe.</li></ul>
+        <li>Your plan and its dates, with the customer number from Stripe. If you choose a plan before you sign up, we remember which one until you confirm your email.</li></ul>
       <h2>What we never receive</h2><ul>
         <li>The email or password of your everyday Apple Account, or of anyone who helps you. Never send us those.</li>
         <li>The websites you visit or try to open, or any address you add in Apple’s settings.</li>
@@ -35,7 +35,7 @@ export default async function Privacy() {
         <p><b>Your choice:</b> where the law asks for it, we do nothing until you allow it. Elsewhere it is on until you say no here, and we follow your browser’s Global Privacy Control signal. Saying no stops it in this browser from now on, and removes Meta’s cookies.{ads === 'ask' ? ' You have not chosen yet.' : <> For this browser it is now <b>{ads === 'yes' ? 'on' : 'off'}</b>.</>}</p>
         <AdButtons now={ads === 'yes' || ads === 'no' ? ads : undefined} /></>}
       <h2 id="visits">Counting visits</h2><p>We use Vercel Web Analytics to count visits to our public pages. It records the page, the website you came from, your country, and your type of device, system and browser. It uses no cookies. Vercel tells visits apart with a code made from the request, which it discards within 24 hours, so we can’t recognise you from one day to the next. It doesn’t run on the sign-in, help, account or device pages.</p>
-      <h2>Cookies</h2><p>{on ? 'We use cookies to keep you signed in, to remember a plan you chose while you confirm your email, and to remember your choice about ads. If ads measurement is on, Meta’s script also sets two, called _fbp and _fbc, which last 90 days.' : 'We use cookies only to keep you signed in, and to remember a plan you chose while you confirm your email.'}</p>
+      <h2>Cookies</h2><p>{on ? 'We use cookies to keep you signed in, and to remember your choice about ads. If ads measurement is on, Meta’s script also sets two, called _fbp and _fbc, which last 90 days.' : 'We use cookies only to keep you signed in.'}</p>
       <h2>Your choices</h2><p>You can change your email or delete your account from your account page. To ask for a copy of your data, <a href="/support">write to us</a>. We may need to check that the account is yours.</p>
     </article></main>
   )

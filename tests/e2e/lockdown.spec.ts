@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { db, endNow, hearPasscode, listen, member, password as login, readCode, signIn, skipTo, walkGuide } from './helpers'
+import { db, endNow, hearPasscode, listen, member, password as login, readCode, signIn, skipTo, walkGuide, address, mail, password } from './helpers'
 import { inspect } from './inspect'
 
 // What a new customer gets. lockdown.before.ts opens one version, in the local database only.
@@ -202,4 +202,41 @@ test('keeping going stops where the saved file opens', async ({ page }) => {
   await page.getByRole('button', { name: '1 day', exact: true }).click()
   await page.getByRole('button', { name: 'Extend by 1 day' }).click()
   await expect(page.getByRole('heading', { name: 'Your lockdown is active' })).toBeVisible()
+})
+test('the setup screen ends with a plan, which survives opening the email in another browser, and leads to payment', async ({ page, browser }) => {
+  const email = address(), button = page.getByRole('button', { name: /^Continue/ }), radio = (name: RegExp) => page.getByRole('radio', { name })
+  await page.goto('/start')
+  await expect(radio(/^Annual, US\$10 a month/)).toBeChecked(); await expect(page.getByText('Billed US$120 every year.')).toBeVisible(); await expect(page.getByText('You can get a full refund within 7 days')).toBeVisible()
+  await inspect(page, 'start-plans')
+  // A length the plan can't cover is never sold.
+  await radio(/^Monthly, US\$20 a month/).check(); await page.getByRole('button', { name: '60 days', exact: true }).click()
+  await expect(radio(/^Monthly/)).toBeDisabled(); await expect(radio(/^Annual/)).toBeChecked(); await expect(page.getByText('it can’t cover 60 days')).toBeVisible()
+  await page.getByRole('button', { name: '7 days', exact: true }).click(); await expect(radio(/^Monthly/)).toBeChecked()
+  // Nor is anything for a device we don't support.
+  await page.locator('label', { hasText: /^iPad$/ }).click(); await expect(radio(/^Monthly/)).toHaveCount(0); await expect(button).toHaveText('Continue')
+  await page.locator('label', { hasText: /^iPhone$/ }).click(); await page.getByRole('slider').fill('8'); await expect(button).toHaveText('Continue to sign up'); await button.click()
+  await expect(page).toHaveURL('/signup?next=' + encodeURIComponent('/pricing?plan=monthly')); await expect(page.getByText('You pay after you confirm your email.')).toBeVisible(); await expect(page.getByText('Monthly, US$20 a month.')).toBeVisible()
+  await inspect(page, 'signup-plan')
+  await page.getByRole('link', { name: 'Change it' }).click(); await expect(page.locator('.bigdays')).toHaveText('8 days')
+  await radio(/^Monthly/).check(); await button.click(); await expect(page.getByText('You pay after you confirm your email.')).toBeVisible()
+  await page.getByLabel('Email').fill(email); await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('checkbox', { name: /I am an adult/ }).check(); await page.getByRole('button', { name: 'Create account' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
+  const other = await (await browser.newContext()).newPage()
+  await other.goto(await mail(email, /Confirm/)); await expect(other).toHaveURL('/pricing?plan=monthly')
+  await expect(other.getByRole('heading', { name: 'Your plan' })).toBeVisible(); await inspect(other, 'pricing-chosen')
+  expect((await db.query('select raw_user_meta_data d from auth.users where email = $1', [email])).rows[0].d.plan ?? null).toBeNull()
+  // Someone signed in without a plan goes straight from the setup screen to payment.
+  await other.goto('/start'); await expect(other.getByRole('button', { name: 'Continue to payment' })).toBeVisible()
+  await other.goto('/pricing?plan=monthly'); await other.getByRole('button', { name: 'Continue to payment' }).click()
+  await other.getByRole('link', { name: 'Pay' }).click(); await expect(other.getByText('Your plan is ready')).toBeVisible()
+  await other.goto('/start'); await expect(other.getByRole('radio', { name: /^Annual/ })).toHaveCount(0); await expect(other.getByText('Your plan covers up to 30 days')).toBeVisible()
+  await other.context().close()
+})
+test('someone signed in without a plan pays from the setup screen, and the setup is still there after', async ({ page }) => {
+  await member(page, null); await page.goto('/start'); await page.getByRole('checkbox', { name: /^Reddit/ }).check()
+  await page.getByRole('button', { name: 'Continue to payment' }).click(); await page.getByRole('link', { name: 'Pay' }).click()
+  await page.getByRole('link', { name: 'Add your first device' }).click()
+  await page.getByLabel(/^Name/).fill('My iPhone'); await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your lockdown' })).toBeVisible(); await expect(page.getByText(/Porn and adult websites, Reddit/)).toBeVisible()
 })

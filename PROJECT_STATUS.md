@@ -17,6 +17,7 @@ December 26, 2026. **Live**, with its database update. The owner's decision: one
 - **Always on, 24 hours a day:** Apple's filter for adult websites, no new apps, no Apple Account changes. The database sets these, whatever the browser sends (`20261226120000_porn_blocker.sql`).
 - **Choices:** Reddit, and the length.
 - **Length:** 7, 30, 60 and 90-day buttons, a slider to 90, or type any number up to the plan's limit. The one-week cap on a first lockdown is off since December 26, 2026, at the owner's request. We still suggest 7 days. `first_week` in `ts_private.settings` brings the cap back.
+- **The setup screen ends with a plan,** then goes to sign-up, or straight to payment for someone signed in. The plan is kept with the new account until the email is confirmed, so it survives opening the link in another browser. The setup itself does not: it stays in the browser it was made in.
 - **One screen before signing up,** instead of six questions. Someone who used it is not asked again after adding a device.
 - **Shorter guide:** the step about Always Allowed apps is gone, because only hours and app limits use that list. Other browsers, and Reddit's app if chosen, are deleted in it.
 - **Shelved, not deleted:** `lib/shelved/README.md`.
