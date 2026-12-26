@@ -38,6 +38,20 @@ test('no page contacts anyone else, or sets a cookie for a visitor', async ({ pa
   for (const p of pages) await page.goto(p + '?utm_source=facebook&fbclid=test')
   expect(outside).toEqual([]); expect(await context.cookies()).toEqual([])
 })
+test('visits are counted on public pages only, without what follows the address', async ({ page, context }) => {
+  // Vercel's script exists only on Vercel. This one reports the page as theirs does, through the same filter.
+  let loads = 0
+  await context.route('**/_vercel/insights/script.js', (r) => { loads++; return r.fulfill({ contentType: 'text/javascript', body: `window.filter = window.vaq[0][1]; window.sent = window.filter({ type: 'pageview', url: location.href })` }) })
+  const sent = () => page.evaluate(() => (window as unknown as { sent?: { url: string } }).sent?.url)
+  await page.goto('/pricing?utm_source=facebook&fbclid=x&email=a@b.co'); await expect.poll(sent).toMatch(/\/pricing$/)
+  const other = (path: string) => page.evaluate((p) => (window as unknown as { filter: (e: object) => unknown }).filter({ type: 'pageview', url: location.origin + p }), path)
+  for (const p of ['/devices/8c1f', '/dashboard', '/account', '/login?next=/devices/8c1f', '/support', '/reset', '/auth/confirm?token_hash=x', '/operator']) expect(await other(p), p).toBeNull()
+  loads = 0
+  for (const p of ['/login?next=/devices/8c1f', '/support', '/forgot']) await page.goto(p, { waitUntil: 'networkidle' })
+  expect(loads).toBe(0)
+  await page.goto('/pricing', { referer: 'http://localhost:3100/devices/8c1f', waitUntil: 'networkidle' }); expect(loads).toBe(0)
+  await page.goto('/pricing', { referer: 'http://localhost:3100/?utm_source=facebook', waitUntil: 'networkidle' }); expect(loads).toBe(1)
+})
 test('the renamed guide still opens from its old address', async ({ page }) => {
   await page.goto('/guides/reddit-x'); await expect(page).toHaveURL('/guides/social-sites')
 })

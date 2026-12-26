@@ -15,7 +15,7 @@ Digital self-control for adults: a web app that guides them through Apple's Scre
 - Change the way out of a commitment that is already running (`devices.rules`).
 - Claim that we can see or change a device, that nothing gets past the lock, or that a feature works on Apple hardware before IPHONE_TEST.md says so.
 - Add invented customers, numbers, testimonials or scores. No page that differs for ad reviewers.
-- Send Meta anything beyond what `lib/meta.ts` sends now, load its script on another page, or add any other tracker. Setup answers, blocks, devices, lockdowns and support never go (META_AD_READINESS.md).
+- Send Meta anything beyond what `lib/meta.ts` sends now, load its script on another page, or add any tracker besides Vercel Web Analytics on the public pages (`components/count.tsx`). Setup answers, blocks, devices, lockdowns and support never go (META_AD_READINESS.md).
 - Add a native app. Web only.
 - Run `scripts/reset-local.sh` against anything but the local stack, or edit a migration that has been applied to production.
 
@@ -37,6 +37,7 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `lib/brand.ts`, `components/logo.tsx`, top of `app/globals.css` | Name, marks, colours. Red means struck out, or the one main action |
 | `scripts/build-brand.mjs` | Draws every logo, icon and social image |
 | `lib/meta.ts`, `components/visit.tsx` | Meta pixel and Conversions API, off without `META_PIXEL_ID` |
+| `components/count.tsx` | Vercel Web Analytics. Public pages only, on the live site only, and the page address without its query |
 | `lib/seo.ts` | Title, description and preview of each public page |
 | `app/page.tsx`, `components/walkthrough.tsx` | Homepage and its demo. The demo is an illustration, and must keep its label and match the real screens |
 | `components/plans.tsx`, `lib/faq.ts` | The only copy of the prices, what to know before paying, and every answer |

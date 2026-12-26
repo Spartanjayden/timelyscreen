@@ -8,8 +8,8 @@ export default async function Privacy() {
   const ads = await adState(), on = ads !== 'off', others = (await socials()).map((p) => socialNames[p]).join(' or ')
   return (
     <main id="main"><article className="narrow prose">
-      <h1>Privacy</h1><p className="soft">Effective December 25, 2026</p>
-      <p>We collect what we need to hold your passcode and run your account. {on ? <>We advertise with Meta, and tell it about visits, sign-ups and purchases unless you say no. We never tell it what you block, how you set up a device, or anything about a lockdown. <a href="#ads">What we send, and how to stop it</a>.</> : 'There is no advertising, no analytics and no tracking on this site. We never share what you use DETOXX for with anyone who sells ads.'}</p>
+      <h1>Privacy</h1><p className="soft">Effective December 26, 2026</p>
+      <p>We collect what we need to hold your passcode and run your account. {on ? <>We advertise with Meta, and tell it about visits, sign-ups and purchases unless you say no. We never tell it what you block, how you set up a device, or anything about a lockdown. <a href="#ads">What we send, and how to stop it</a>.</> : 'There is no advertising on this site. We never share what you use DETOXX for with anyone who sells ads.'}</p>
       <h2>What we store</h2><ul>
         <li>Your email address, and a protected form of your password.</li>
         {others && <li>If you sign in with {others}: the email address, name and account number they send us, and a link to your picture if they include one. We only use the email address and number. We never receive that password.</li>}
@@ -36,6 +36,7 @@ export default async function Privacy() {
         <p><b>What we never send:</b> your setup answers, what you block, your devices, anything about a lockdown, early requests or messages to us. Meta’s script never loads on the setup or sign-up pages, or on any page you see after signing in, apart from the home, demo and pricing pages.</p>
         <p><b>Your choice:</b> where the law asks for it, we do nothing until you allow it. Elsewhere it is on until you say no here, and we follow your browser’s Global Privacy Control signal. Saying no stops it in this browser from now on, and removes Meta’s cookies.{ads === 'ask' ? ' You have not chosen yet.' : <> For this browser it is now <b>{ads === 'yes' ? 'on' : 'off'}</b>.</>}</p>
         <AdButtons now={ads === 'yes' || ads === 'no' ? ads : undefined} /></>}
+      <h2 id="visits">Counting visits</h2><p>We use Vercel Web Analytics to count visits to our public pages. It records the page, the site or public page you came from, your country, and your type of device, system and browser. It uses no cookies. Vercel tells visits apart with a code made from the request, which it discards within 24 hours, so we can’t recognise you from one day to the next. It doesn’t run on the sign-in, help, account or device pages.</p>
       <h2>Cookies</h2><p>{on ? 'We use cookies to keep you signed in, to remember a plan you chose while you confirm your email, and to remember your choice about ads. If ads measurement is on, Meta’s script also sets two, called _fbp and _fbc, which last 90 days.' : 'We use cookies only to keep you signed in, and to remember a plan you chose while you confirm your email.'}</p>
       <h2>Your choices</h2><p>You can change your email or delete your account from your account page. To ask for a copy of your data, <a href="/support">write to us</a>. We may need to check that the account is yours.</p>
     </article></main>
