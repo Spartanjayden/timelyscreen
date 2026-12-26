@@ -82,14 +82,14 @@ test('one person sets it up, cannot undo it at 2 AM, and gets everything back', 
   page.on('request', (r) => urls.push(r.url())); page.on('console', (m) => logs.push(m.text()))
   const email = await member(page)
   await page.goto('/start')
-  await page.getByRole('checkbox', { name: /^Reddit/ }).check(); await page.getByRole('slider').fill('6')
+  await page.getByRole('checkbox', { name: /^Reddit/ }).check(); await page.getByRole('spinbutton', { name: /type the number of days/ }).fill('45')
   expect(await page.locator('main').innerText()).not.toMatch(old)
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL('/devices/new')
   let shown = ''
   const id = await start(page, true)
   // What was chosen on the first screen is what the server keeps, and what the guide sets up.
-  expect((await db.query('select restrictions, days from ts_private.devices where id = $1', [id])).rows[0]).toEqual({ restrictions: { web: true, install: true, account: true, reddit: true }, days: 6 })
+  expect((await db.query('select restrictions, days from ts_private.devices where id = $1', [id])).rows[0]).toEqual({ restrictions: { web: true, install: true, account: true, reddit: true }, days: 45 })
   const secret = await test.step('the second account comes first, with a password from us', async () => {
     await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
     await inspect(page, 'lockdown-account')

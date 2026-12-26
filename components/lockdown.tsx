@@ -20,10 +20,10 @@ type Ops = ReturnType<typeof useOp>
 const top = () => window.scrollTo({ top: 0, behavior: 'instant' })
 
 /** The one setup, then what they are agreeing to. Someone who chose it before signing up starts at the second. */
-export function LockdownChoices({ device, maxDays, open, first, onDone }: { device: Device; maxDays: number; open: string[]; first: boolean; onDone: () => void }) {
+export function LockdownChoices({ device, maxDays, open, onDone }: { device: Device; maxDays: number; open: string[]; onDone: () => void }) {
   const { op, busy, error, setError } = useOp(device.id)
   const fresh = device.status === 'draft' && !Object.keys(device.restrictions).length
-  const max = first ? Math.min(7, maxDays || 1) : maxDays || 1
+  const max = maxDays || 1
   const name = kindName[device.kind], can = (v: Os) => open.includes(`${device.kind}:${v}`)
   const [review, setReview] = useState(false)
   const [reddit, setReddit] = useState(!!device.restrictions.reddit)
@@ -44,13 +44,12 @@ export function LockdownChoices({ device, maxDays, open, first, onDone }: { devi
     if (!x?.ok) return
     forgetSites(device.id); clearDraft(); onDone(); top()
   }
-  const short = first && asked > max && <> Yours is {dayCount(days)} instead of {dayCount(asked)}.</>
+  const short = asked > max && <> Yours is {dayCount(days)} instead of {dayCount(asked)}.</>
   return <div className="narrow setup stack">
     <Track at={0} />
     {!review ? <>
       <h1 tabIndex={-1}>Set up {device.name}</h1>
-      <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={first ? <p className="small soft">Your first lockdown can be up to {dayCount(max)}. After you finish one, you can go longer.{short}</p>
-        : maxDays < 365 && <p className="small soft">Your plan covers up to {maxDays} days at a time.</p>} />
+      <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={maxDays < 365 && <p className="small soft">Your plan covers up to {dayCount(max)} at a time.{short}</p>} />
       <Version kind={device.kind} os={os} onChange={(v) => { setError(''); setOs(v) }} />
       {closed && <p className="note warn" role="status"><b>Not available yet.</b> {closedFor(name, os)}</p>}
     </> : <>
@@ -59,7 +58,7 @@ export function LockdownChoices({ device, maxDays, open, first, onDone }: { devi
         <dt>Device</dt><dd>{device.name}, {osName(device.kind, os)}</dd>
         <dt>Blocked</dt><dd>{listOf(r)}</dd>
         <dt>Hours</dt><dd>24 hours a day, every day</dd>
-        <dt>Length</dt><dd>{dayCount(days)}, starting when you activate it{first && asked > max && <span className="soft small"><br />A first lockdown can be up to {dayCount(max)}.{short}</span>}</dd>
+        <dt>Length</dt><dd>{dayCount(days)}, starting when you activate it{asked > max && <span className="soft small"><br />Your plan covers up to {dayCount(max)} at a time.{short}</span>}</dd>
       </dl>
       <SecondAccountNote />
       <div className="note stack tight">

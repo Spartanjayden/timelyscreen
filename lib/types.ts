@@ -63,7 +63,7 @@ export type Account = {
 export type PlanId = 'monthly' | 'semiannual' | 'annual' | 'lifetime'
 export type Past = { id: string; device: string; kind: Kind; startedAt: string; endsAt: string; days: number; doneDays: number; extensions: number; endedEarlyAt: string | null }
 export type Ticket = { id: string; reference: string; topic: string; status: 'open' | 'answered' | 'closed'; createdAt: string; updatedAt: string; events: { at: string; author: 'customer' | 'team'; body: string }[] }
-export type Overview = { now: string; account: Account; devices: Device[]; history?: Past[]; practiced?: boolean; mail?: boolean; soloLock?: boolean; strict?: string[]; strictFirst?: boolean; lockdown?: string[]; lockdownFirst?: boolean; modes?: boolean; operator?: boolean }
+export type Overview = { now: string; account: Account; devices: Device[]; history?: Past[]; practiced?: boolean; mail?: boolean; soloLock?: boolean; strict?: string[]; strictFirst?: boolean; lockdown?: string[]; modes?: boolean; operator?: boolean }
 export type Code = { code: string; earlier: string[]; share?: string | null; account?: string; earlierAccounts?: string[] }
 export type Result<T = unknown> = { ok: true; data: T } | { ok: false; code: string; message: string }
 

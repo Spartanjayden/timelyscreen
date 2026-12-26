@@ -87,11 +87,19 @@ describe('what can be started', () => {
     // The filter has no hours: nothing about a time of day is kept anywhere.
     expect(JSON.stringify(await one(u, id))).not.toMatch(/schedule|limits/)
   })
-  it('starts with a week at most', async () => {
+  it('can be as long as the plan allows from the first one', async () => {
+    for (const [plan, most] of [['monthly', 30], ['annual', 365]] as const) {
+      const u = await person(plan); const { id } = await device(u)
+      expect(await code(api(u, 'configure', { id, ...lock, days: most }))).toBe('ok'); expect(await code(api(u, 'configure', { id, ...lock, days: most + 1 }))).not.toBe('ok')
+    }
+  })
+  it('starts with a week at most, if that rule is switched back on', async () => {
     const u = await person('annual'); const { id } = await device(u)
+    await setting('first_week', 'on')
     expect(await code(api(u, 'configure', { id, ...lock, days: 8 }))).toBe('first_short')
     await experienced(u, id)
     expect(await code(api(u, 'configure', { id, ...lock, days: 90 }))).toBe('ok')
+    await setting('first_week', 'off')
   })
   it('makes no code, and starts nothing, if it was closed during setup', async () => {
     const a = await account(); await api(a.u, 'ready', { id: a.id })

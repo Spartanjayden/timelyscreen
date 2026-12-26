@@ -18,10 +18,10 @@ import { Crumbs, DeviceScreen, Problem, Track } from './ui'
 import { useOp } from './use-op'
 import { Remaining, When } from './when'
 
-type Props = { device: Device; account: Account; now: string; practiced?: boolean; strict?: string[]; strictFirst?: boolean; lockdown?: string[]; lockdownFirst?: boolean; modes?: boolean; mail?: boolean }
+type Props = { device: Device; account: Account; now: string; practiced?: boolean; strict?: string[]; strictFirst?: boolean; lockdown?: string[]; modes?: boolean; mail?: boolean }
 type Ops = ReturnType<typeof useOp>
 
-export function DeviceView({ device, account, now, practiced = false, strict, strictFirst, lockdown = [], lockdownFirst = true, modes = false, mail }: Props) {
+export function DeviceView({ device, account, now, practiced = false, strict, strictFirst, lockdown = [], modes = false, mail }: Props) {
   const ops = useOp(device.id)
   const [live, setLive] = useState(false)
   const [edit, setEdit] = useState(false)
@@ -29,7 +29,7 @@ export function DeviceView({ device, account, now, practiced = false, strict, st
   const s = device.status, lock = device.rules === 3
   // While instructions play, nothing may replace this screen.
   if (live || s === 'ready_for_passcode' && !edit) return <><PasscodeSetup device={device} ops={ops} onLive={setLive} practiced={practiced} />{!live && <div className="narrow" style={{ marginTop: 28 }}><button className="link" onClick={() => setEdit(true)}>Go back to my choices</button></div>}</>
-  if (s === 'draft' || edit) return !account.entitled ? <NoPlan /> : !modes || lock && s !== 'draft' ? <LockdownChoices device={device} maxDays={account.maxDays} open={lockdown} first={lockdownFirst} onDone={() => setEdit(false)} /> : <Choices device={device} maxDays={account.maxDays} strict={strict} strictFirst={strictFirst} onDone={() => setEdit(false)} />
+  if (s === 'draft' || edit) return !account.entitled ? <NoPlan /> : !modes || lock && s !== 'draft' ? <LockdownChoices device={device} maxDays={account.maxDays} open={lockdown} onDone={() => setEdit(false)} /> : <Choices device={device} maxDays={account.maxDays} strict={strict} strictFirst={strictFirst} onDone={() => setEdit(false)} />
   if (s === 'configuring' && lock && !device.accountReady) return <SecondAccount device={device} onEdit={() => setEdit(true)} />
   if (s === 'configuring') return <GuideRunner device={device} onEdit={() => setEdit(true)} />
   return (

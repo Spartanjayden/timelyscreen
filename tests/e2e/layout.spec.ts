@@ -80,4 +80,10 @@ test('requests, payment trouble, support and the split password', async ({ page 
 })
 test('the setup screen', async ({ page }) => {
   await page.goto('/start'); await inspect(page, 'start')
+  const big = page.locator('.bigdays'), box = page.getByRole('spinbutton', { name: /type the number of days/ })
+  for (const n of [30, 60, 90, 7]) { await page.getByRole('button', { name: n + ' days', exact: true }).click(); await expect(big).toHaveText(n + ' days'); await expect(box).toHaveValue(String(n)) }
+  await page.getByRole('slider').fill('3'); await expect(big).toHaveText('3 days')
+  await box.fill('45'); await expect(big).toHaveText('45 days'); await expect(page.getByText('The monthly plan covers up to 30 days')).toBeVisible()
+  await box.fill('999'); await box.blur(); await expect(box).toHaveValue('365')
+  await box.fill(''); await box.blur(); await expect(box).toHaveValue('365'); await box.fill('0'); await box.blur(); await expect(big).toHaveText('1 day')
 })

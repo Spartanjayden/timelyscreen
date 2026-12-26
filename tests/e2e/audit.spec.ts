@@ -154,7 +154,7 @@ test('the built setup survives sign-up, and nothing else is kept', async ({ page
   page.on('request', (r) => sent.push(r.url() + (r.postData() ?? '')))
   await page.goto('/start')
   await expect(page.locator('.option input[type=checkbox]:disabled:checked')).toHaveCount(3)
-  await page.getByRole('checkbox', { name: /^Reddit/ }).check(); await page.getByRole('button', { name: '1 day', exact: true }).click()
+  await page.getByRole('checkbox', { name: /^Reddit/ }).check(); await page.getByRole('slider').fill('1')
   await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL('/signup')
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('detoxxx.plan')!))).toEqual({ kind: 'iphone', restrictions: { web: true, install: true, account: true, reddit: true }, days: 1, sites: [] })
