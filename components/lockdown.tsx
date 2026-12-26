@@ -1,31 +1,32 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { accountPassword } from '@/lib/actions'
-import { clearDraft, loadDraft } from '@/lib/assess'
+import { blocker, clearDraft, loadDraft } from '@/lib/draft'
 import { dayCount } from '@/lib/format'
 import { checkPath, temporary } from '@/lib/guide'
-import { kindName, type Device, type Os, type Restrictions } from '@/lib/types'
-import { DayPicker, forgetSites, Limits, loadSites, problemWith, saveSites, SiteList, Version } from './choices'
+import { kindName, osName, type Device, type Os } from '@/lib/types'
+import { forgetSites, Version } from './choices'
 import { closedFor, listOf } from './describe'
 import { StopEarly } from './emergency'
 import { SecondAccountNote } from './new-device'
 import { PasscodeSetup } from './passcode'
+import { Setup } from './setup'
 import { SaveSpare } from './spare'
 import { Problem, Track } from './ui'
 import { useOp } from './use-op'
 import { Remaining, When } from './when'
 
 type Ops = ReturnType<typeof useOp>
-const recommended: Restrictions = { web: true, install: true, account: true }
 const top = () => window.scrollTo({ top: 0, behavior: 'instant' })
 
-/** What to block, for how long, and what they are agreeing to. */
+/** The one setup, then what they are agreeing to. Someone who chose it before signing up starts at the second. */
 export function LockdownChoices({ device, maxDays, open, first, onDone }: { device: Device; maxDays: number; open: string[]; first: boolean; onDone: () => void }) {
   const { op, busy, error, setError } = useOp(device.id)
   const fresh = device.status === 'draft' && !Object.keys(device.restrictions).length
   const max = first ? Math.min(7, maxDays || 1) : maxDays || 1
-  const [page, setPage] = useState(0)
-  const [r, setR] = useState<Restrictions>(fresh ? recommended : { ...device.restrictions, account: true })
+  const name = kindName[device.kind], can = (v: Os) => open.includes(`${device.kind}:${v}`)
+  const [review, setReview] = useState(false)
+  const [reddit, setReddit] = useState(!!device.restrictions.reddit)
   const [os, setOs] = useState<Os>(device.os)
   const [days, setDays] = useState(Math.min(device.days ?? 7, max))
   const [asked, setAsked] = useState(0)
@@ -33,64 +34,53 @@ export function LockdownChoices({ device, maxDays, open, first, onDone }: { devi
   useEffect(() => {
     const d = fresh ? loadDraft() : null
     if (!d) return
-    setR({ ...d.restrictions, account: true }); setDays(Math.min(d.days, max)); setAsked(d.days)
-    if (d.restrictions.sites && !loadSites(device.id).length) saveSites(device.id, d.sites)
+    setReddit(!!d.restrictions.reddit || d.sites.includes('reddit.com')); setDays(Math.min(d.days, max)); setAsked(d.days); setReview(can(device.os))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-  const name = kindName[device.kind], closed = !open.includes(`${device.kind}:${os}`)
-  const go = (n: number) => { setError(''); setPage(n); top(); setTimeout(() => document.querySelector('h1')?.focus(), 0) }
-  function next() {
-    const p = page === 0 && (closed ? closedFor(name, os) : problemWith(r))
-    if (p) return setError(p)
-    go(page + 1)
-  }
+  const closed = !can(os), r = blocker(reddit)
+  const go = (v: boolean) => { setError(''); setReview(v); top(); setTimeout(() => document.querySelector('h1')?.focus(), 0) }
   async function save() {
     const x = await op('configure', { days, restrictions: r, terms, os, rules: '3' })
     if (!x?.ok) return
-    if (!r.sites) forgetSites(device.id)
-    clearDraft(); onDone(); top()
+    forgetSites(device.id); clearDraft(); onDone(); top()
   }
+  const short = first && asked > max && <> Yours is {dayCount(days)} instead of {dayCount(asked)}.</>
   return <div className="narrow setup stack">
     <Track at={0} />
-    {page === 0 && <>
-      <h1 tabIndex={-1}>What do you want to block on {device.name}?</h1>
-      <p className="soft">{asked ? 'We filled in your setup.' : 'We’ve ticked what we recommend.'} You can change anything except account changes.</p>
-      <Limits r={r} locked name={name} onChange={(v) => { setError(''); setR(v) }} sites={<SiteList id={device.id} />} />
+    {!review ? <>
+      <h1 tabIndex={-1}>Set up {device.name}</h1>
+      <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={first ? <p className="small soft">Your first lockdown can be up to {dayCount(max)}. After you finish one, you can go longer.{short}</p>
+        : maxDays < 365 && <p className="small soft">Your plan covers up to {maxDays} days at a time.</p>} />
       <Version kind={device.kind} os={os} onChange={(v) => { setError(''); setOs(v) }} />
       {closed && <p className="note warn" role="status"><b>Not available yet.</b> {closedFor(name, os)}</p>}
-    </>}
-    {page === 1 && <>
-      <h1 tabIndex={-1}>How long should it last?</h1>
-      <p className="soft">You can’t shorten a lockdown once it starts.</p>
-      <DayPicker days={days} max={max} onChange={setDays} />
-      {first ? <p className="note small">Your first lockdown can be up to {dayCount(max)}{asked > max && `, so yours is ${dayCount(days)} instead of ${dayCount(asked)}`}. After you finish one, you can go longer.</p>
-        : maxDays < 365 && <p className="small soft">Your plan covers up to {maxDays} days at a time.</p>}
-    </>}
-    {page === 2 && <>
+    </> : <>
       <h1 tabIndex={-1}>Check your lockdown</h1>
       <dl className="facts">
-        <dt>Device</dt><dd>{device.name}</dd>
+        <dt>Device</dt><dd>{device.name}, {osName(device.kind, os)}</dd>
         <dt>Blocked</dt><dd>{listOf(r)}</dd>
-        <dt>Length</dt><dd>{dayCount(days)}, starting when you activate it</dd>
+        <dt>Hours</dt><dd>24 hours a day, every day</dd>
+        <dt>Length</dt><dd>{dayCount(days)}, starting when you activate it{first && asked > max && <span className="soft small"><br />A first lockdown can be up to {dayCount(max)}.{short}</span>}</dd>
       </dl>
       <SecondAccountNote />
       <div className="note stack tight">
         <p><b>What you’re agreeing to</b></p>
         <ul>
+          <li>Until your date, you can’t install any app, or add or remove accounts on your {name}.</li>
+          <li>You can’t shorten a lockdown once it starts.</li>
           <li>We store your passcode and the second account’s password, encrypted. You get them back on your date.</li>
           <li>To stop early, you ask, wait 72 hours, then open the passcode within 12 hours.</li>
           <li>If something is wrong, such as safety, health or a fault, say so in the request. A person can open it sooner.</li>
           <li>Until you activate it, you can stop at once.</li>
-          <li>You could still get around it by remembering the passcode, resetting the second account with Apple, erasing the {name} or using another device.</li>
+          <li>You could still get around it by remembering the passcode, resetting the second account with Apple, erasing the {name} or using another device. Apple’s filter also misses some sites, and can’t change what apps show inside.</li>
         </ul>
       </div>
       <label className="check"><input type="checkbox" checked={terms} onChange={(e) => setTerms(e.target.checked)} /><span>This is my own device, I manage it, and I agree to this lockdown and the <a href="/terms" target="_blank">terms</a>.</span></label>
     </>}
     <Problem>{error}</Problem>
     <div className="actions">
-      {page < 2 ? <button className="btn" disabled={page === 0 && closed} onClick={next}>Continue</button>
+      {!review ? <button className="btn" disabled={closed} onClick={() => go(true)}>Continue</button>
         : <button className="btn" disabled={!terms || busy} onClick={save}>{busy ? 'Saving…' : 'Start setting up'}</button>}
-      {page > 0 ? <button className="link" onClick={() => go(page - 1)}>Back</button> : <a className="link" href="/dashboard">Finish later</a>}
+      {review ? <button className="link" onClick={() => go(false)}>Change something</button> : <a className="link" href="/dashboard">Finish later</a>}
     </div>
   </div>
 }
@@ -218,9 +208,10 @@ export function Activate({ device, ops }: { device: Device; ops: Ops }) {
   </>
 
   const mine = [
-    ...(r.web ? [['A blocked website stays blocked', 'Open example.org in Safari. It should say the website is restricted.']] : []),
+    ...(r.web ? [['The filter works', `Open example.org in Safari${r.reddit ? ', then reddit.com. Both' : '. It'} should say the website is restricted.`]] : []),
     ...(r.install ? [['New apps are blocked', 'The App Store is gone, or won’t install anything.']] : []),
     ...(device.os === '26' && (r.limits || r.schedule) ? [['Blocking is on for my limits', `Look in ${[r.limits && 'App Limits (Block at End of Limit)', r.schedule && 'Downtime (Block at Downtime)'].filter(Boolean).join(' and ')}.`]] : []),
+    ...(r.web ? [['Other browsers are gone', `Safari is the only browser on this ${name}${r.reddit ? ', and the Reddit app is deleted' : ''}.`]] : []),
     ['Screen Time asks for a passcode', `Try to change a restriction. ${temporary} no longer works. Press Cancel.`],
     ['My second account is set for recovery', `Your everyday account is still signed in, and Find My is on.`],
     ['Everything I need still opens', 'Phone, maps, bank, health, work and sign-in codes.'],
@@ -256,8 +247,9 @@ export function Running({ device, now, ops, mail }: { device: Device; now: strin
       <dt>Ends</dt><dd><When at={device.unlockAt!} /></dd>
       <dt>Started</dt><dd><When at={device.startedAt!} /></dd>
       <dt>Blocked</dt><dd>{listOf(device.restrictions)}</dd>
+      {device.restrictions.web && <><dt>Hours</dt><dd>{device.restrictions.schedule || device.restrictions.limits ? 'Websites are blocked 24 hours a day' : '24 hours a day, every day'}</dd></>}
     </dl>
-    <p className="soft small">We can’t see your {kindName[device.kind]}, so check now and then that your limits still work.</p>
+    <p className="soft small">We can’t see your {kindName[device.kind]}, so check now and then that the block still works.</p>
     <div>
       {!device.emergency && <StopEarly device={device} ops={ops} mail={mail} />}
       {device.sealedUntil && <details><summary>Download the sealed file again</summary><div className="stack tight"><p>It holds your passcode and the second account’s password. Nobody can open it before <b><When at={device.sealedUntil} day /></b>. It relies on a public time service called drand.</p><div><a className="btn alt" href={`/api/devices/${device.id}/sealed`} download>Download the sealed file</a></div></div></details>}

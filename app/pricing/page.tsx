@@ -4,14 +4,14 @@ import { currentUser, requireOverview } from '@/lib/api'
 import { planName } from '@/lib/plans'
 import { page } from '@/lib/seo'
 
-export const metadata = page('Pricing', 'Every plan includes every feature. Choose how long a lockdown can last and how many devices you can set up.', '/pricing')
+export const metadata = page('Pricing', 'Every plan blocks porn sites 24 hours a day. Choose how long a lockdown can last and how many devices you can set up.', '/pricing')
 export default async function Pricing({ searchParams }: { searchParams: Promise<{ plan?: string }> }) {
   const { plan: wanted } = await searchParams
   const user = await currentUser()
   const account = user ? (await requireOverview('/pricing')).account : null
   return (
     <main id="main"><div className="wrap stack wide">
-      <div className="stack tight"><h1 className="big">Pricing</h1><p>Every plan includes every feature. They differ in how long a lockdown can last and how many devices you can set up.</p></div>
+      <div className="stack tight"><h1 className="big">Pricing</h1><p>Every plan is the same porn blocker, on 24 hours a day. They differ in how long a lockdown can last and how many devices you can set up.</p></div>
       <Plans account={account} wanted={wanted} signedIn={!!user} />
       <div className="stack tight small soft" style={{ maxWidth: 680 }}>
         <p>Prices are in US dollars. Stripe handles payment, and we never see your card number. If you cancel, your plan runs until the end of the period you paid for.</p>

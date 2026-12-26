@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { addDevice } from '@/lib/actions'
-import { loadDraft } from '@/lib/assess'
+import { loadDraft } from '@/lib/draft'
 import { kindName, type Kind, type Os } from '@/lib/types'
 import { closedFor } from './describe'
 import { ActionForm } from './forms'

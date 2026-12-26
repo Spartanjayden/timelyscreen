@@ -48,7 +48,7 @@ function Help({ device, ops: { op, busy, error }, mail }: { device: Device; ops:
   const x = device.exits
   const list = [...reasons, x ? ['fault', 'Something isn’t working'] : ['other', 'Something else']]
   return <div className="stack">
-    <p>Phone calls and emergency calls always work, and so do the apps you allowed. If someone is in danger, call your local emergency number.</p>
+    <p>Phone calls and emergency calls always work, and so do the apps you didn’t block. If someone is in danger, call your local emergency number.</p>
     {device.recovery === 'partner' && <p>The quickest way is the person you trust. They can reset the passcode with their Apple Account.</p>}
     {device.recovery === 'own' && <p>In Standard, your own Apple Account can reset the passcode. That works on your device, without us.</p>}
     <p>{x ? 'You can also ask us. A person reads it, and can open your passcode sooner if it’s urgent.' : 'You can also ask us.'} {mail && 'We check that it’s you by email. '}{x?.helpOpensAlone === false ? 'You’ve asked before in this commitment, so this time it opens only when a person agrees.' : x ? 'If nobody has answered after 24 hours, it opens by itself.' : 'Then there’s a 24 hour wait.'} You can cancel at any point. We keep a record of the request.</p>
@@ -81,12 +81,12 @@ export function StopEarly({ device, ops, mail }: { device: Device; ops: Ops; mai
   const send = (label: string) => <button className="btn alt" disabled={!reason || urgent && note.trim().length < 10 || busy} onClick={async () => { if ((await op('stop', { reason, note }))?.ok) { setReason(''); setNote('') } }}>{busy ? 'One moment…' : label}</button>
   if (e) return <section className="note stack tight"><h2>{e.urgent ? 'A person will read your request' : 'You asked to stop early'}</h2>
     <p>{e.urgent && 'They can open your passcode sooner. If nobody has, you '}{!e.urgent && 'You '}can open it yourself from <b><When at={e.releaseAt!} /></b>, for 12 hours. If you don’t, your lockdown continues.</p>
-    {e.urgent ? <p>{mail ? 'We’ll reply by email.' : <>Our reply appears on your <a href="/support">help page</a>.</>} Calls and the apps you allowed still work. If someone is in danger, call your local emergency number.</p>
+    {e.urgent ? <p>{mail ? 'We’ll reply by email.' : <>Our reply appears on your <a href="/support">help page</a>.</>} Calls and the apps you didn’t block still work. If someone is in danger, call your local emergency number.</p>
       : <details><summary>Something is wrong</summary><div className="stack">{about(kinds.slice(1))}<p className="small soft">A person reads it and can open your passcode sooner. Your current wait keeps running.</p><div>{send('Ask a person to look')}</div></div></details>}
     <Problem>{error}</Problem><div className="actions">{cancel}</div></section>
   const blocked = reason === 'other' && (x?.endsFirst || x?.mindFrom)
   return <details id="emergency"><summary>Get help or stop early</summary><div className="stack">
-    <p>Phone calls and emergency calls always work, and so do the apps you allowed. If someone is in danger, call your local emergency number.</p>
+    <p>Phone calls and emergency calls always work, and so do the apps you didn’t block. If someone is in danger, call your local emergency number.</p>
     <p>To stop early, ask here. After 72 hours, you have 12 hours to open your passcode. You can cancel at any time. If something is wrong, a person reads your request and can open it sooner.</p>
     {about(kinds)}
     {blocked ? <p>{x?.endsFirst ? 'Your date comes before the 72 hours would be up.' : <>You asked recently. You can ask again from <b><When at={x!.mindFrom!} /></b>.</>}</p>

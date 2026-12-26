@@ -1,6 +1,6 @@
 # DETOXX
 
-Digital self-control software for adults. They block websites and limit apps with Apple Screen Time on their own iPhone, iPad or Mac, then let DETOXX hold the passcode until a date they choose. Next.js on Vercel, with every rule enforced inside a Supabase Postgres database.
+A porn blocker for adults, on their own iPhone. A web app guides them through one Apple Screen Time setup that is on 24 hours a day, then holds the passcode until a date they choose. Next.js on Vercel, with every rule enforced inside a Supabase Postgres database.
 
 The repository, Supabase project, Vercel project and Stripe lookup keys keep their original name, `timelyscreen`, because renaming them adds risk and changes nothing for customers.
 

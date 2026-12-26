@@ -6,18 +6,19 @@ import { inspect } from './inspect'
 const later = (id: string, hours = 12) => db.query(`update ts_private.devices set started_at = started_at - $2 * interval '1 hour', unlock_at = unlock_at - $2 * interval '1 hour' where id = $1`, [id, hours])
 const old = /\bStandard\b|Accountability|\bStrict\b|\bMode\b/
 
-async function start(page: Page, length?: string) {
+async function start(page: Page, chosen = false) {
   await page.goto('/devices/new')
   await page.getByLabel(/^Name/).fill('My iPhone')
   await expect(page.getByText('You’ll create a second Apple Account.')).toBeVisible()
   await page.getByRole('button', { name: 'Continue' }).click()
-  await expect(page.getByRole('heading', { name: 'What do you want to block on My iPhone?' })).toBeVisible()
-  const id = page.url().split('/').pop()!, next = page.getByRole('button', { name: 'Continue' })
-  await expect(page.getByRole('checkbox', { name: /Apple Account/ })).toBeDisabled()
-  await expect(page.getByRole('checkbox', { name: /Apple Account/ })).toBeChecked()
-  await next.click()
-  if (length) await page.getByRole('button', { name: length, exact: true }).click()
-  await next.click()
+  await expect(page.getByRole('heading', { name: chosen ? 'Check your lockdown' : 'Set up My iPhone' })).toBeVisible()
+  const id = page.url().split('/').pop()!
+  if (!chosen) {
+    for (const name of [/^Porn and adult websites/, /^No new apps/, /^No Apple Account changes/]) { const box = page.getByRole('checkbox', { name }); await expect(box).toBeDisabled(); await expect(box).toBeChecked() }
+    await expect(page.getByRole('checkbox')).toHaveCount(4); await expect(page.getByRole('checkbox', { name: /^Reddit/ })).not.toBeChecked()
+    await page.getByRole('button', { name: 'Continue' }).click()
+  }
+  await expect(page.getByText('24 hours a day, every day')).toBeVisible()
   await expect(page.getByText('We store your passcode and the second account’s password')).toBeVisible()
   await page.getByRole('checkbox', { name: /This is my own device/ }).check()
   await page.getByRole('button', { name: 'Start setting up' }).click()
@@ -81,12 +82,14 @@ test('one person sets it up, cannot undo it at 2 AM, and gets everything back', 
   page.on('request', (r) => urls.push(r.url())); page.on('console', (m) => logs.push(m.text()))
   const email = await member(page)
   await page.goto('/start')
-  for (const pick of ['Adult content', 'Reddit', 'iPhone', 'Overnight', 'Installing new apps', 'A month']) { await page.locator('.option', { hasText: pick }).first().click(); await page.getByRole('button', { name: 'Continue' }).click() }
+  await page.getByRole('checkbox', { name: /^Reddit/ }).check(); await page.getByRole('slider').fill('6')
   expect(await page.locator('main').innerText()).not.toMatch(old)
-  await page.getByRole('button', { name: 'Use this setup' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page).toHaveURL('/devices/new')
   let shown = ''
-  const id = await start(page)
+  const id = await start(page, true)
+  // What was chosen on the first screen is what the server keeps, and what the guide sets up.
+  expect((await db.query('select restrictions, days from ts_private.devices where id = $1', [id])).rows[0]).toEqual({ restrictions: { web: true, install: true, account: true, reddit: true }, days: 6 })
   const secret = await test.step('the second account comes first, with a password from us', async () => {
     await expect(page.getByRole('button', { name: 'Continue' })).toBeDisabled()
     await inspect(page, 'lockdown-account')
@@ -98,7 +101,7 @@ test('one person sets it up, cannot undo it at 2 AM, and gets everything back', 
     return again
   })
   const steps = await walkGuide(page)
-  expect(steps).toEqual(expect.arrayContaining(['Set a temporary passcode: 1234', 'Set Installing Apps to Blocked', 'Set Account Changes to Don’t Allow']))
+  expect(steps).toEqual(expect.arrayContaining(['Set a temporary passcode: 1234', 'Delete other browsers', 'Choose Limit Adult Websites', 'Block Reddit and a test website', 'Check that it works', 'Set Installing Apps to Blocked', 'Set Account Changes to Don’t Allow']))
   const heard = await test.step('the voice replaces the temporary passcode', async () => {
     await page.getByRole('button', { name: 'Play test sound' }).click()
     await page.reload()
@@ -117,6 +120,7 @@ test('one person sets it up, cannot undo it at 2 AM, and gets everything back', 
     for (const box of await page.locator('.options input[type=checkbox]').all()) await box.check()
     await page.getByRole('button', { name: 'Activate lockdown' }).click()
     await expect(page.getByRole('heading', { name: 'Your lockdown is active' })).toBeVisible()
+    await expect(page.locator('main')).toContainText('Porn and adult websites, Reddit, Installing apps, Account changes'); await expect(page.getByText('24 hours a day, every day')).toBeVisible()
     await inspect(page, 'lockdown-active')
   })
   await later(id)
@@ -180,7 +184,7 @@ test('stopping halfway asks about 1234, and nothing is lost', async ({ page }) =
   // Starting again: the account exists already, so they change its password instead of making another.
   await page.getByRole('checkbox', { name: /The passcode is off/ }).check(); await page.getByRole('button', { name: 'Finish' }).click()
   await page.getByRole('checkbox', { name: /I no longer need/ }).check(); await page.getByRole('button', { name: 'Start a new lockdown' }).click()
-  for (let i = 0; i < 2; i++) await page.getByRole('button', { name: 'Continue' }).click()
+  await page.getByRole('button', { name: 'Continue' }).click()
   await page.getByRole('checkbox', { name: /This is my own device/ }).check(); await page.getByRole('button', { name: 'Start setting up' }).click()
   await page.getByRole('button', { name: 'Show the password' }).click()
   await expect(page.getByRole('heading', { name: 'Use your second Apple Account again' })).toBeVisible()

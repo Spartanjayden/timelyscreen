@@ -4,10 +4,12 @@ export type Status =
 export type Kind = 'iphone' | 'ipad' | 'mac'
 export type Os = '27' | '26'
 export type Recovery = 'own' | 'partner' | 'solo' | 'skip' | 'second'
-/** What the customer chose to restrict. Website addresses are never sent to the server. */
+/** What is restricted. A new lockdown has web, install and account, and perhaps reddit. The rest is shelved. */
 export type Restrictions = {
   web?: boolean
   sites?: boolean
+  /** The only optional part of a new lockdown. */
+  reddit?: boolean
   install?: boolean
   remove?: boolean
   account?: boolean

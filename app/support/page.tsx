@@ -7,7 +7,7 @@ import { faq, topics as about, type Topic } from '@/lib/faq'
 import type { Ticket } from '@/lib/types'
 import { page } from '@/lib/seo'
 
-export const metadata = page('Help', 'Answers about setup, blocking, recovery and payment, and how to contact us.', '/support')
+export const metadata = page('Help', 'Answers about blocking porn, setup, recovery and payment, and how to contact us.', '/support')
 const topics = [['setup', 'Setting up'], ['passcode', 'My passcode'], ['emergency', 'An emergency request'], ['billing', 'Payment'], ['account', 'My account'], ['other', 'Something else']]
 export default async function Support({ searchParams }: { searchParams: Promise<{ topic?: string }> }) {
   const { topic } = await searchParams

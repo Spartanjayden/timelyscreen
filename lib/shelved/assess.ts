@@ -1,4 +1,7 @@
-import type { Kind, Restrictions } from './types'
+import type { Draft } from '../draft'
+import type { Restrictions } from '../types'
+
+// Shelved on December 26, 2026, when DETOXX became a porn blocker. Not used by any page. See lib/shelved/README.md.
 
 /** Answers stay in memory in the browser. Only the setup below is ever kept, and only by choice. */
 export type Answers = Partial<Record<'when' | 'length', string> & Record<'limit' | 'block' | 'devices' | 'features', string[]>>
@@ -16,7 +19,6 @@ const places: Record<string, [string, string[]]> = {
   instagram: ['Instagram', ['instagram.com']], tiktok: ['TikTok', ['tiktok.com']], youtube: ['YouTube', ['youtube.com']],
   facebook: ['Facebook', ['facebook.com']], reddit: ['Reddit', ['reddit.com']], x: ['X', ['x.com', 'twitter.com']],
 }
-export type Draft = { kind: Kind; restrictions: Restrictions; days: number; sites: string[] }
 export type Plan = Draft & { reasons: { title: string; why: string }[]; notes: string[] }
 
 /** Turns answers into an editable setup, with the reason for each part in the person's own terms. */
@@ -55,15 +57,4 @@ export function recommend(a: Answers): Plan {
   if (mine.length > 1) notes.push('Start with one device, then add the others.')
   if (has('devices', 'other')) notes.push('DETOXX doesn’t support Windows or Android.')
   return { kind, restrictions: r, days, sites, reasons, notes }
-}
-
-const key = 'detoxxx.plan'
-/** Kept in this browser so that the setup survives signing up. Removed as soon as it is used. */
-export const saveDraft = (d: Draft) => { try { localStorage.setItem(key, JSON.stringify(d)); return true } catch { return false } }
-export const clearDraft = () => { try { localStorage.removeItem(key) } catch {} }
-export function loadDraft(): Draft | null {
-  try {
-    const d = JSON.parse(localStorage.getItem(key) ?? 'null')
-    return d && typeof d.days === 'number' && d.restrictions && Array.isArray(d.sites) ? d : null
-  } catch { return null }
 }

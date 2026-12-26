@@ -1,6 +1,6 @@
 import { kindName, osName, type Kind, type Os, type Recovery, type Restrictions } from '@/lib/types'
 
-export const listOf = (r: Restrictions) => [r.web && 'Adult websites', r.sites && 'Specific websites', r.install && 'Installing apps', r.remove && 'Deleting apps', r.limits && `Apps (${r.limits} minutes a day)`, r.schedule && `Hours (${r.schedule[0]} to ${r.schedule[1]})`, r.account && 'Account changes'].filter(Boolean).join(', ')
+export const listOf = (r: Restrictions) => [r.web && 'Porn and adult websites', r.reddit && 'Reddit', r.sites && 'Specific websites', r.install && 'Installing apps', r.remove && 'Deleting apps', r.limits && `Apps (${r.limits} minutes a day)`, r.schedule && `Hours (${r.schedule[0]} to ${r.schedule[1]})`, r.account && 'Account changes'].filter(Boolean).join(', ')
 
 /** The three modes, with how each one could be undone. Said before the choice, not after. */
 export const recoveries: Record<Recovery, { name: string; strength: string; note: string; undo: string; short: string }> = {

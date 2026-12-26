@@ -11,7 +11,7 @@ export default function Security() {
       <h2 id="hold">What we store</h2>
       <p>For each lockdown, we store your Screen Time passcode and the password for your second Apple Account. Both are random and encrypted. They never appear in emails, web addresses or logs.</p>
       <p>You hear the passcode as spoken instructions while you enter it, and see the account password at two setup steps. After that, we don’t show either one until the lockdown ends.</p>
-      <p>We have no software on your phone. We can’t see your screen, your browsing, the sites you block or whether your limits are on. Our <a href="/privacy">privacy page</a> lists everything else we store.</p>
+      <p>We have no software on your phone. We can’t see your screen, your browsing, the sites you try to open or whether the block is on. Our <a href="/privacy">privacy page</a> lists everything else we store.</p>
       <h2 id="open">Who can open it</h2>
       <ul>
         <li><b>You:</b> on your date, or early as described below.</li>
@@ -31,13 +31,13 @@ export default function Security() {
         <li><b>If it’s urgent:</b> say so in the same request, for safety, health, essential access or a fault. A person reads it and can open the passcode sooner, but we can’t promise how quickly. If nobody has, you can open it after the same 72 hours.</li>
         <li><b>If you cancel or get a refund:</b> your lockdown keeps its date, and you still get your passcode. You don’t need a plan or a payment.</li>
       </ul>
-      <p>Phone calls, emergency calls and the apps you allowed always work. In an emergency, call your local emergency number.</p>
+      <p>Phone calls, emergency calls and your other apps keep working. In an emergency, call your local emergency number.</p>
       <h2 id="wrong">If DETOXX is unavailable</h2>
-      <p><b>If our site is down,</b> your limits and passcode stay as they are. You can’t open the passcode until we’re back.</p>
+      <p><b>If our site is down,</b> the block and your passcode stay as they are. You can’t open the passcode until we’re back.</p>
       <p><b>If we close,</b> use the sealed file you saved during setup. It holds the passcode and the account password, and opens two weeks after your date without us. Nobody can open it sooner, including us. It relies on a public time service called drand.</p>
       <p><b>If both of those fail,</b> Apple can help you recover the second account, because it’s in your name. As a last resort, you would have to erase the phone and restore your own backup.</p>
       <h2 id="limits">Limitations</h2>
-      <p>DETOXX makes your limits slow to undo, not impossible. You could remember the passcode, reset the second account with Apple, erase the device or use another one. See <a href="/guides/limits">every way around it</a>.</p>
+      <p>DETOXX makes the block slow to undo. It can’t make that impossible. You could remember the passcode, reset the second account with Apple, erase the device or use another one. See <a href="/guides/limits">every way around it</a>.</p>
       <p>Found a security problem? <a href="/support#contact">Contact us</a>. Never send us a passcode or password.</p>
     </article></main>
   )

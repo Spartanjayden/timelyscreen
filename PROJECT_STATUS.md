@@ -1,6 +1,6 @@
 # Project status
 
-Updated December 24, 2026.
+Updated December 26, 2026.
 
 **The lockdown is live at https://detoxx.ca. Anyone can create an account**, and on December 25, 2026 the owner opened checkout and lockdowns on iOS 27 and 26. Payments go through the owner's Astroveda Stripe account. **There are no database backups yet.** What is left, in order: LAUNCH.md.
 
@@ -11,6 +11,20 @@ Updated December 24, 2026.
 | Tested by us on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
+
+## Phase 9: a porn blocker, and nothing else
+December 26, 2026. Built and tested, **not live yet**. The owner's decision: one product, one setup.
+- **Always on, 24 hours a day:** Apple's filter for adult websites, no new apps, no Apple Account changes. The database sets these, whatever the browser sends (`20261226120000_porn_blocker.sql`).
+- **Choices:** Reddit, and the length.
+- **One screen before signing up,** instead of six questions. Someone who used it is not asked again after adding a device.
+- **Shorter guide:** the step about Always Allowed apps is gone, because only hours and app limits use that list. Other browsers, and Reddit's app if chosen, are deleted in it.
+- **Shelved, not deleted:** `lib/shelved/README.md`.
+- **Unchanged:** the passcode, the second Apple Account, the sealed file, the 72 hours, urgent requests, prices, and every existing commitment.
+- **Not tested on an iPhone since this change.** The settings are ones the guide already used, but nobody has followed the shorter guide on a phone. IPHONE_TEST.md, round 4.
+- **Meta:** on from the start in Canada outside Quebec, with a notice. The risk of using the pixel on a porn blocker is in META_AD_READINESS.md.
+
+## Vercel Web Analytics
+Live since December 26, 2026. Public pages only. MEASUREMENT.md.
 
 ## Phase 7: shorter copy
 December 25, 2026. **Live**, with the emails. Same design, prices, lock and behaviour.

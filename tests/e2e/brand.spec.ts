@@ -2,9 +2,10 @@ import { expect, test } from '@playwright/test'
 import { articles } from '../../lib/articles'
 import { brand } from '../../lib/brand'
 
+// “Porn” is allowed since December 26, 2026: it is what the product blocks. Slang, shame and diagnoses are not.
 // What a shared link, a search result and an advertising reviewer would see. Everybody gets the same pages.
 const pages = ['/', '/start', '/demo', '/security', '/pricing', '/guides', '/support', '/privacy', '/terms', ...articles.map((a) => '/guides/' + a.slug)]
-const words = /detoxxx|porn|masturbat|nofap|nsfw|relapse|\burges?\b|addict|sexual|\bshame|reddit-x/i
+const words = /detoxxx|masturbat|nofap|nsfw|relapse|\burges?\b|addict|sexual|\bshame|reddit-x/i
 
 test('public pages carry one name, plain words, and their own preview', async ({ page, request }) => {
   test.setTimeout(120_000)
@@ -27,9 +28,11 @@ test('public pages carry one name, plain words, and their own preview', async ({
   const map = await (await request.get('/sitemap.xml')).text()
   for (const p of pages) expect(map).toContain(p === '/' ? '<loc>' : p + '</loc>')
 })
-test('adult content filtering is named where the features are, not hidden', async ({ page }) => {
+test('the site says plainly what it blocks, and that no filter is perfect', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('#features')).toContainText('Adult websitesLimited by Apple’s built-in web filter.')
+  await expect(page.locator('.poster .lead')).toContainText('DETOXX is a porn blocker for your iPhone.')
+  await expect(page.locator('#features')).toContainText('Porn sitesAlways blocked'); await expect(page.locator('#features')).toContainText('Apple’s filter misses some sites')
+  for (const p of pages) { await page.goto(p); expect(await page.locator('main').innerText(), p).not.toMatch(/unbreakable|impossible to (bypass|undo|get around)|can’t be bypassed|guarantee|100%|distracting|daily limit|downtime|productiv/i) }
   await expect(page.locator('.wordmark').first()).toHaveAccessibleName('DETOXX')
 })
 test('no page contacts anyone else, or sets a cookie for a visitor', async ({ page, context, baseURL }) => {
@@ -52,6 +55,6 @@ test('visits are counted on public pages only, without what follows the address'
   await page.goto('/pricing', { referer: 'http://localhost:3100/devices/8c1f', waitUntil: 'networkidle' }); expect(loads).toBe(0)
   await page.goto('/pricing', { referer: 'http://localhost:3100/?utm_source=facebook', waitUntil: 'networkidle' }); expect(loads).toBe(1)
 })
-test('the renamed guide still opens from its old address', async ({ page }) => {
-  await page.goto('/guides/reddit-x'); await expect(page).toHaveURL('/guides/social-sites')
+test('the renamed guide still opens from its old addresses', async ({ page }) => {
+  for (const old of ['reddit-x', 'social-sites']) { await page.goto('/guides/' + old); await expect(page).toHaveURL('/guides/reddit') }
 })

@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { timelockDecrypt } from 'tlock-js'
 import { change } from '@/components/choices'
-import { questions, recommend } from '@/lib/assess'
+import { blocker } from '@/lib/draft'
+import { questions, recommend } from '@/lib/shelved/assess'
 import { daysIn, nextMilestone, totals } from '@/lib/history'
 import { chain, seal, typed } from '@/lib/seal'
 import { decode, encode, join, make } from '@/lib/split'
@@ -102,7 +103,25 @@ describe('practice', () => {
     }
   })
 })
-describe('the setup a visitor builds', () => {
+describe('the one setup', () => {
+  const plain = blocker(false), reddit = blocker(true)
+  it('always has the filter, no new apps and no account changes, and Reddit only when asked', () => {
+    expect(plain).toEqual({ web: true, install: true, account: true }); expect(reddit).toEqual({ ...plain, reddit: true })
+  })
+  it.each(['27', '26'] as const)('has a step on version %s for everything it promises, and for nothing else', (os) => {
+    for (const r of [plain, reddit]) {
+      const steps = buildGuide({ kind: 'iphone', os, restrictions: r, rules: 3 }), text = JSON.stringify(steps)
+      expect([...new Set(steps.map((s) => s.section))]).toEqual(['Get ready', 'Your apps', 'Block websites', 'Lock the App Store', 'Lock account changes'])
+      expect(steps.find((s) => s.title === 'Choose Limit Adult Websites')!.confirm).toBe('Limit Adult Websites is ticked.')
+      expect(steps.map((s) => s.title)).toEqual(expect.arrayContaining(['Delete other browsers', 'Check that it works', `Set Installing Apps to ${os === '27' ? 'Blocked' : 'Don’t Allow'}`, 'Set Account Changes to Don’t Allow']))
+      expect(/reddit/i.test(text)).toBe(r === reddit)
+      expect(text).toContain('Do the same with VPN apps')
+      expect(steps.map((s) => s.title + s.detail + s.why + s.expect + s.confirm).join()).not.toMatch(/downtime|daily limit|time allowance|schedule|social media|app limit/i)
+      if (r === reddit) { expect(steps.find((s) => s.title === 'Block Reddit and a test website')!.detail).toContain('reddit.com'); expect(steps.find((s) => s.title === 'Check that it works')!.confirm).toBe('Safari blocked example.org and reddit.com.') }
+    }
+  })
+})
+describe('the shelved setup questions still work', () => {
   it('explains every choice and stays editable', () => {
     const p = recommend({ limit: ['adult'], block: ['reddit', 'x'], devices: ['iphone', 'mac'], when: 'night', features: ['remove'], length: '30' })
     expect(p).toMatchObject({ kind: 'iphone', days: 30, sites: ['reddit.com', 'x.com', 'twitter.com'], restrictions: { web: true, sites: true, install: true, schedule: ['23:00', '07:00'], account: true, remove: true } })

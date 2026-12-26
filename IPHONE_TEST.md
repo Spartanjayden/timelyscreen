@@ -33,6 +33,18 @@ Run it on iOS 27 and on iOS 26. Neither can be your main phone.
 
 **Holds** if you get back in without erasing anything.
 
+## Round 4: does the block match what we sell?
+Added December 26, 2026. Follow the site's own guide on iOS 27 and 26, with Reddit chosen, up to the passcode. Then check:
+1. Does Safari refuse a well-known adult site you did **not** add to the list? This tests the filter, not the list.
+2. Does Safari refuse example.org and reddit.com, at any time of day?
+3. Is private browsing gone from Safari?
+4. Does the App Store refuse to install a browser and a VPN? Can a deleted app come back from the App Library?
+5. Is signing out of the Apple Account greyed out?
+6. Do Phone, Messages, Maps and your bank still open?
+7. Was any step missing, or different on the phone?
+
+**Holds** if 1, 2, 4 and 5 are refused and 6 works.
+
 **If you get stuck,** stop. Don't keep guessing codes.
 
 ## What each result means

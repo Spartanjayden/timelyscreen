@@ -1,7 +1,7 @@
 import { articles } from '@/lib/articles'
 import { page } from '@/lib/seo'
 
-export const metadata = page('Guides', 'Guides to Screen Time limits, recovery and passcodes on iPhone, iPad and Mac.', '/guides')
+export const metadata = page('Guides', 'Guides to blocking porn with Screen Time, getting your passcode back, and what the block can’t stop.', '/guides')
 export default function Guides() {
   return (
     <main id="main"><div className="narrow stack">
