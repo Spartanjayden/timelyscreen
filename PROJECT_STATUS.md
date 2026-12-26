@@ -13,7 +13,7 @@ Updated December 26, 2026.
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
 
 ## Phase 9: a porn blocker, and nothing else
-December 26, 2026. Built and tested, **not live yet**. The owner's decision: one product, one setup.
+December 26, 2026. **Live**, with its database update. The owner's decision: one product, one setup.
 - **Always on, 24 hours a day:** Apple's filter for adult websites, no new apps, no Apple Account changes. The database sets these, whatever the browser sends (`20261226120000_porn_blocker.sql`).
 - **Choices:** Reddit, and the length.
 - **One screen before signing up,** instead of six questions. Someone who used it is not asked again after adding a device.
