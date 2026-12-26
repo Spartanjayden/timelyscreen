@@ -25,3 +25,6 @@ export function billed(p: Plan) {
   if (p.months === 1) return 'Billed every month'
   return `Billed US${dollars(p.cents)} every ${p.months === 12 ? 'year' : `${p.months} months`}`
 }
+/** The plan in a link back to the price page, which is how a choice is carried through signing up. */
+export const planPath = (id: PlanId) => '/pricing?plan=' + id
+export const planIn = (path: unknown) => plans.find((p) => path === planPath(p.id))

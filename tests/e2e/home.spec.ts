@@ -35,7 +35,7 @@ test('every link on the homepage and the security page leads somewhere', async (
     }
   }
 })
-test('a plan chosen before signing up is still chosen after confirming the email', async ({ page, context }) => {
+test('a plan chosen before signing up is still chosen after confirming the email', async ({ page }) => {
   const email = address()
   await page.goto('/pricing'); await page.getByRole('button', { name: 'Choose monthly' }).click()
   await expect(page).toHaveURL(/\/signup\?/)
@@ -44,7 +44,6 @@ test('a plan chosen before signing up is still chosen after confirming the email
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
   await page.goto(await mail(email, /Confirm/))
   await expect(page).toHaveURL('/pricing?plan=monthly')
-  expect((await context.cookies()).some((c) => c.name === 'plan')).toBe(false)
   await page.getByRole('button', { name: 'Choose monthly' }).click(); await expect(page.getByRole('link', { name: 'Pay' })).toBeVisible()
 })
 test('the homepage challenge carries on when the browser never lets sound start', async ({ page }) => {

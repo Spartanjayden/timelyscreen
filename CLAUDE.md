@@ -40,7 +40,7 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `components/count.tsx` | Vercel Web Analytics. Public pages only, on the live site only, and the page address without its query |
 | `lib/seo.ts` | Title, description and preview of each public page |
 | `app/page.tsx`, `components/walkthrough.tsx` | Homepage and its demo. The demo is an illustration, and must keep its label and match the real screens |
-| `components/plans.tsx`, `lib/faq.ts` | The only copy of the prices, what to know before paying, and every answer |
+| `components/plans.tsx`, `components/pick-plan.tsx`, `lib/faq.ts` | The price page, the plan step at the end of `/start`, and every answer. Prices come only from `lib/plans.ts`. The chosen plan travels as `planPath`, then with the new account until the email is confirmed |
 | `app/security/page.tsx` | What we hold, who could open it, every way back. Keep it true to `settings`, the database and OPERATIONS.md |
 | `components/lockdown.tsx` | Every screen of a lockdown. The earlier modes have their own in `choices.tsx` and `device-view.tsx` |
 | `lib/guide.ts` | Every Screen Time step, by device, version and choice |

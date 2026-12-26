@@ -1,11 +1,14 @@
 'use client'
-import { useState } from 'react'
+import { useActionState, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { blocker, saveDraft } from '@/lib/draft'
+import { checkout } from '@/lib/actions'
+import { blocker, loadDraft, saveDraft } from '@/lib/draft'
 import { dayCount } from '@/lib/format'
-import { kindName, type Kind } from '@/lib/types'
+import { plans } from '@/lib/plans'
+import { kindName, type Kind, type PlanId } from '@/lib/types'
 import { DayPicker } from './choices'
 import { closedFor } from './describe'
+import { PickPlan } from './pick-plan'
 import { Problem } from './ui'
 
 const Fixed = ({ title, children }: { title: string; children: React.ReactNode }) =>
@@ -28,24 +31,41 @@ export function Setup({ reddit, onReddit, days, max, onDays, note }: { reddit: b
     </section>
   </>
 }
-/** The only screen before signing up. Nothing is sent: the setup waits in this browser until a device is added. */
-export function StartSetup({ then, open, max, planned }: { then: string; open: string[]; max: number; planned: boolean }) {
+/** The only screen before signing up. The setup waits in this browser until a device is added. Only the plan is sent. */
+export function StartSetup({ then, open, max, planned, selling, signedIn }: { then: string; open: string[]; max: number; planned: boolean; selling: boolean; signedIn: boolean }) {
   const router = useRouter()
   const [kind, setKind] = useState<Kind>('iphone')
   const [reddit, setReddit] = useState(false)
   const [days, setDays] = useState(Math.min(7, max))
   const [error, setError] = useState('')
+  // Coming back to change something starts from what was chosen.
+  useEffect(() => {
+    const d = loadDraft()
+    if (d) { setKind(d.kind); setReddit(!!d.restrictions.reddit); setDays(Math.min(d.days, max)) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const closed = (['27', '26'] as const).filter((v) => !open.includes(`${kind}:${v}`))
+  // Nobody is asked to pay for a device we don't support yet.
+  const pick = selling && !planned && closed.length < 2
+  const [chosen, setChosen] = useState<PlanId>('annual')
+  const plan = plans.find((p) => p.id === chosen)!.maxDays >= days ? chosen : 'annual'
+  const [answer, pay, busy] = useActionState(checkout, {})
   function keep() {
-    if (!saveDraft({ kind, restrictions: blocker(reddit), days, sites: [] })) return setError('This browser can’t save your setup. You can choose it again after you sign up.')
-    router.push(then)
+    if (error || saveDraft({ kind, restrictions: blocker(reddit), days, sites: [] })) return true
+    setError(`This browser can’t save your setup. You can choose it again after you ${signedIn ? 'pay' : 'sign up'}.`)
+    return false
   }
   return <div className="narrow stack wide">
     <div className="stack tight"><h1>Set up your porn blocker</h1><p className="soft">Nothing is blocked yet. Your choices stay in this browser until you add a device.</p></div>
     <fieldset><legend>Device</legend><div className="segment">{(['iphone', 'ipad', 'mac'] as const).map((k) => <label key={k}><input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} />{kindName[k]}</label>)}</div></fieldset>
     {closed.length > 0 && <p className="note warn" role="status"><b>{closed.length === 2 ? 'Not available yet.' : 'Check your version.'}</b> {closed.length === 2 ? `We don’t support ${kindName[kind]} yet, so wait before you pay.` : closedFor(kindName[kind], closed[0])}</p>}
     <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={planned ? max < 365 && <p className="small soft">Your plan covers up to {dayCount(max)} at a time.</p>
-      : days > 30 && <p className="small soft">The monthly plan covers up to 30 days at a time, so you’d need a longer plan{days > 180 && '. Six months covers up to 180'}.</p>} />
-    <div className="stack tight"><Problem>{error}</Problem><div className="actions"><button className="btn" onClick={keep}>Continue</button>{error && <a className="link" href={then}>Continue without saving</a>}</div></div>
+      : !pick && days > 30 && <p className="small soft">The monthly plan covers up to 30 days at a time, so you’d need a longer plan{days > 180 && '. Six months covers up to 180'}.</p>} />
+    <form className="stack" action={pay} onSubmit={(e) => { if (!keep()) e.preventDefault(); else if (!pick) { e.preventDefault(); router.push(then) } }}>
+      {pick && <PickPlan plan={plan} days={days} onPlan={setChosen} />}
+      <div className="stack tight"><Problem>{error || answer.error}</Problem>
+        <div><button className="btn" disabled={busy}>{busy ? 'One moment…' : error ? 'Continue without saving' : !pick ? 'Continue' : signedIn ? 'Continue to payment' : 'Continue to sign up'}</button></div>
+        {pick && !signedIn && <p className="small soft">You create an account and confirm your email, then pay with Stripe.</p>}</div>
+    </form>
   </div>
 }

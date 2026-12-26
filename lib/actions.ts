@@ -6,7 +6,7 @@ import { after } from 'next/server'
 import { api, currentUser, offers } from './api'
 import { safePath } from './format'
 import { tell, visitor } from './meta'
-import { lookupKey, plans } from './plans'
+import { lookupKey, planIn, planPath, plans } from './plans'
 import { brand } from './brand'
 import { siteUrl } from './site'
 import { isSocial, mustAgree } from './social'
@@ -36,16 +36,13 @@ export async function signUp(_: FormState, form: FormData): Promise<FormState> {
   const email = text(form, 'email'), password = String(form.get('password') ?? '')
   if (password.length < 10) return { email, error: 'Use at least 10 characters for your password.' }
   if (form.get('adult') !== 'on') return { email, error: 'Confirm that you are an adult setting up your own device.' }
-  const db = await supabase(), who = await visitor()
-  // Kept with the account until the address is confirmed, which may happen in another browser.
-  const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: siteUrl() + '/auth/confirm', ...(who && { data: { ads: who } }) } })
+  const db = await supabase(), who = await visitor(), plan = planIn(form.get('next'))
+  // Kept with the account until the address is confirmed, which may happen in another browser. See auth/confirm.
+  const { data, error } = await db.auth.signUp({ email, password, options: { emailRedirectTo: siteUrl() + '/auth/confirm', data: { ...(who && { ads: who }), ...(plan && { plan: plan.id }) } } })
   if (error) return { email, error: authError(error) }
   const id = data.user?.identities?.length ? data.user.id : null // none: the address already has an account
   if (who && id) after(() => tell('Lead', { id: 'lead-' + id, page: '/signup', who, email, user: id }))
   if (data.session) redirect(safePath(form.get('next')))
-  // The email link is the same for everyone, so a chosen plan waits in this browser. See auth/confirm.
-  const plan = plans.find((p) => form.get('next') === '/pricing?plan=' + p.id)
-  if (plan) (await cookies()).set('plan', plan.id, { httpOnly: true, sameSite: 'lax', secure: process.env.VERCEL === '1', path: '/auth', maxAge: 86400 })
   redirect('/signup?sent=' + encodeURIComponent(email))
 }
 export async function resend(_: FormState, form: FormData): Promise<FormState> {
@@ -198,8 +195,8 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
   const plan = plans.find((p) => p.id === form.get('plan'))
   if (!plan) return { error: 'Choose a plan.' }
   const user = await currentUser()
-  if (!user) redirect('/signup?next=' + encodeURIComponent('/pricing?plan=' + plan.id))
-  if (mustAgree(user)) redirect('/welcome?next=' + encodeURIComponent('/pricing?plan=' + plan.id))
+  if (!user) redirect('/signup?next=' + encodeURIComponent(planPath(plan.id)))
+  if (mustAgree(user)) redirect('/welcome?next=' + encodeURIComponent(planPath(plan.id)))
   if (!billingOpen()) return { error: 'Checkout is not open yet.' }
   // Nobody pays for something they could not use today.
   if (!(await offers()).selling) return { error: 'New lockdowns are not open yet, so there is nothing to buy. You have not been charged.' }
@@ -228,7 +225,7 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
         // The Stripe account belongs to another business, so say here whose checkout this is.
         branding_settings: { display_name: brand.name, button_color: '#ff3b1d' },
         success_url: siteUrl() + '/dashboard?checkout=done',
-        cancel_url: siteUrl() + '/pricing',
+        cancel_url: siteUrl() + planPath(plan.id),
       })
       url = session.url
       if (who) after(() => tell('InitiateCheckout', { id: 'start-' + session.id, page: '/pricing', who, email: user.email, user: user.id, data: { currency: 'USD', value: plan.cents / 100, content_name: plan.id } }))
