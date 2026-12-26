@@ -4,16 +4,19 @@ Nothing here has been published. Read [META_AD_READINESS.md](META_AD_READINESS.m
 
 ## Facebook Page
 - **Name:** DETOXX
-- **Category:** the closest to software in [Meta's list](https://www.facebook.com/business/help/376650512904346). Do not choose a health category.
-- **Short description:** Digital self-control software. Screen Time limits that stick.
-- **About:** DETOXX helps you block websites, limit apps and set quiet hours with Apple's own Screen Time settings. You set a randomized passcode by ear, and we hold it until the date you choose. Nothing to install. For adults, on their own iPhone, iPad or Mac. Independent, and not affiliated with Apple.
+- **Category:** Software, or the closest in Meta's list. Do not choose a health category.
+- **Bio:** Block websites and apps with iPhone Screen Time. We keep the passcode.
+- **About:** DETOXX helps adults block websites, social media and distracting apps on their own iPhone, using Apple’s Screen Time. We guide you through the settings and keep the passcode until the date you choose. There’s nothing to install. For iPhone with iOS 26 or 27. DETOXX is independent and not affiliated with Apple.
+- **Website:** https://detoxx.ca
+- **Email:** support@detoxx.ca
+- **Button:** Learn more, to https://detoxx.ca
 
 ## Instagram
 - **Display name:** DETOXX
 - **Bio:**
-  > Digital self-control software.
-  > Decide at 1 PM. Stick to it at 1 AM.
-  > Nothing to install. iPhone, iPad and Mac.
+  > Block websites and apps with iPhone Screen Time.
+  > We keep the passcode until your date.
+  > For adults, on their own iPhone.
 
 Check that the usernames are free. We have not claimed any.
 
@@ -26,32 +29,27 @@ Check that the usernames are free. We have not claimed any.
 | Posts | `brand/social/post-1.png`, `post-2.png`, `post-3.png` |
 
 ## Three posts
-**1. Easy to set. Easy to undo.**
-Screen Time asks for four digits. The trouble is that you picked them. DETOXX has you type a code you didn't choose, one instruction at a time, then holds it until your date. Try the demo and see how much you remember.
+1. **Post 1:** Most people know their own Screen Time passcode. With DETOXX, you set one you don’t know, and we keep it until your date.
+2. **Post 2:** Choose what to block and for how long. We keep the passcode until then.
+3. **Post 3:** DETOXX uses the Screen Time settings already on your iPhone. There’s no app to install, and we can’t see your screen.
 
-**2. Decide at 1 PM. Stick to it at 1 AM.**
-The limit you set in the afternoon meets a different you at night. Pick what goes, pick a date, and let someone else hold the code. You choose how hard it is to undo, and we show you how before you start.
+## Ads
+The images are the nine Instagram stills made in Higgsfield. Button: Learn more. Website: https://detoxx.ca. Every text fits before “See more”.
 
-**3. Nothing to install. Nothing to uninstall.**
-DETOXX uses the settings already on your iPhone, iPad and Mac. No app, no profile, no access to your screen. We hold one thing: the passcode.
+| Ad | Use | Primary text | Headline | Description |
+| --- | --- | --- | --- | --- |
+| 04 | Run first | Your 1 PM self gave up the Screen Time passcode. Your 1 AM self has to ask, then wait 72 hours. | Screen Time, minus the passcode | For iPhone. 7-day refund. |
+| 06 | Run first | Screen Time works better when you don’t know the passcode. DETOXX keeps it until the date you choose. | Screen Time you can’t just undo | For iPhone. 7-day refund. |
+| 02 | Run first | A very serious lock for a very serious vegetable. Block adult websites with iPhone Screen Time. We keep the passcode. | The serious corn blocker | Nothing to install. |
+| 09 | Run second | Pick what to block and for how long. DETOXX keeps the Screen Time passcode until then. | Your future self says thanks | Start with 1 to 7 days. |
+| 08 | Post on the Page | Good manners, good posture, and a Screen Time passcode kept by somebody else. | Restraint, now for iPhone | Nothing to install. |
+| 01 | May be rejected | Some things are better behind glass. Block websites and apps on your iPhone, and let us keep the passcode. | Keep it in check | For iPhone. 7-day refund. |
+| 03 | May be rejected | Make the decision early. DETOXX keeps your Screen Time passcode until the date you choose. | Decide before, not after | For iPhone. 7-day refund. |
+| 05 | May be rejected | He would like to thank his family, his team and his Screen Time passcode, which he no longer has. | Announce your retirement | Nothing to install. |
 
-## Five ad headlines
-1. Decide at 1 PM. Stick to it at 1 AM.
-2. Screen Time limits that stick
-3. Decide at 1 PM. Stick to it at 1 AM.
-4. Easy to set. Harder to undo.
-5. A Screen Time code you didn't pick
-
-Hold 2 and 4 until the results in IPHONE_TEST.md are filled in and a version is open.
-
-## Five primary texts
-1. Screen Time limits are easy to undo when you know the code. DETOXX has you set one you didn't choose, then holds it until your date. Nothing to install. Try the demo free.
-2. Block the sites. Cap the apps. Close the phone at eleven. DETOXX walks you through Apple's own settings, then keeps the passcode until the date you pick. Stopping early means asking and waiting three days. We list what it can’t stop.
-3. No app. No profile. No access to your screen. Just the Screen Time settings you already have, and a passcode that somebody else holds.
-4. Four sums, a few wrong turns, one passcode. The DETOXX demo takes about two minutes and asks for no account. See how much of the code you remember.
-5. Limits for social media, distracting websites, adult content and late nights, using what is built into iPhone, iPad and Mac. No blocker stops everything, and we list what ours can't do. From $10 a month, billed yearly.
-
-Update the price in 5 if plans change, and check that it is accurate on the day.
+- **07, the woman’s video still, has no text on purpose.** She was made with AI and seems to be a customer. Use a real person who has tried it.
+- Say whether an image was made with AI when Meta asks. That is the owner's answer to give.
+- If an ad is rejected, ask for one review. Do not disguise it and try again.
 
 ## Never in an ad
 - Anything that suggests we know something about the reader: habits, health, relationships, struggles.
