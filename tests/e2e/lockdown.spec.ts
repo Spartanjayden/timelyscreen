@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { db, endNow, hearPasscode, listen, member, password as login, readCode, signIn, skipTo, walkGuide, address, mail, password } from './helpers'
 import { inspect } from './inspect'
 
@@ -239,4 +239,18 @@ test('someone signed in without a plan pays from the setup screen, and the setup
   await page.getByRole('link', { name: 'Add your first device' }).click()
   await page.getByLabel(/^Name/).fill('My iPhone'); await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'Check your lockdown' })).toBeVisible(); await expect(page.getByText(/Porn and adult websites, Reddit/)).toBeVisible()
+})
+test('the first screen of a phone says what it is, what it costs and what to press, above the ad notice', async ({ page, context }) => {
+  await context.route('http://localhost:3100/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-ip-country': 'CA', 'x-vercel-ip-country-region': 'ON' } }))
+  await context.route('https://connect.facebook.net/**', (r) => r.fulfill({ body: '' }))
+  await page.setViewportSize({ width: 393, height: 660 }); await page.goto('/')
+  const notice = page.getByRole('complementary', { name: 'Ad measurement' }), price = page.getByText('From US$10 a month. Billed US$120 every year. Full refund within 7 days.')
+  await expect(page.getByText('Porn blocker for iPhone', { exact: true })).toBeInViewport()
+  await page.screenshot({ path: 'test-results/first-393.png' })
+  const top = async () => (await notice.boundingBox())!.y, end = async (l: Locator) => { const b = (await l.boundingBox())!; return b.y + b.height }
+  expect(await end(price)).toBeLessThanOrEqual(await top())
+  // The smallest iPhone that runs these versions still shows the button whole.
+  await page.setViewportSize({ width: 375, height: 553 }); await page.screenshot({ path: 'test-results/first-375.png' })
+  expect(await end(page.locator('.lock').getByRole('link', { name: 'Get started' }))).toBeLessThanOrEqual(await top())
+  await inspect(page, 'home-first')
 })

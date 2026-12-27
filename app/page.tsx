@@ -14,12 +14,14 @@ import { currentUser, offers, requireOverview } from '@/lib/api'
 import { brand } from '@/lib/brand'
 import { faq } from '@/lib/faq'
 import { pixelId } from '@/lib/meta'
+import { billed, dollars, plans } from '@/lib/plans'
 import { page } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
 import { billingOpen } from '@/lib/stripe'
 
 export const metadata: Metadata = { ...page(brand.title, brand.description, '/'), title: { absolute: brand.title } }
 
+const annual = plans.find((p) => p.id === 'annual')!
 const blocks = [
   ['Porn sites', 'Always blocked, with Apple’s filter for adult websites.'],
   ['Reddit', 'Optional. Blocks the whole site.'],
@@ -42,11 +44,13 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <div className="wrap">
           {deleted && <p className="note" role="status">Your account and devices were deleted.</p>}
           <div className="lock">
+            <p className="what">Porn blocker for iPhone</p>
             <h1><span className="l1">Decide at 1 PM.</span> <span className="l2">Stick to it</span> <span className="l3">at 1 AM.</span></h1>
-            <p className="lead">{brand.name} is a porn blocker for your iPhone. It uses Apple’s Screen Time, and we keep the passcode until the date you choose.</p>
+            <p className="lead">{brand.name} blocks porn sites with Apple’s Screen Time, and keeps the passcode until the date you choose.</p>
             <div className="actions"><a className="btn" href="/start">Get started</a><a className="link" href="#how">See how it works</a></div>
+            {billingOpen() && lockdown.length > 0 && <p className="from"><b>From US{dollars(annual.cents / annual.months!)} a month.</b> {billed(annual)}. Full refund within 7 days.</p>}
             <ul className="ticks">
-              <li>{lockdown.length ? `For ${listed(lockdown)}` : 'New lockdowns aren’t open yet'}</li><li>On 24 hours a day</li><li>Nothing to install</li><li>7-day refund</li>
+              <li>{lockdown.length ? `For ${listed(lockdown)}` : 'New lockdowns aren’t open yet'}</li><li>On 24 hours a day</li><li>Nothing to install</li>
             </ul>
             {!billingOpen() && <p className="small dim">Not on sale yet. You can build a setup and try the demo.</p>}
           </div>

@@ -30,7 +30,7 @@ test('public pages carry one name, plain words, and their own preview', async ({
 })
 test('the site says plainly what it blocks, and that no filter is perfect', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.poster .lead')).toContainText('DETOXX is a porn blocker for your iPhone.')
+  await expect(page.locator('.poster .lead')).toContainText('DETOXX blocks porn sites with Apple’s Screen Time')
   await expect(page.locator('#features')).toContainText('Porn sitesAlways blocked'); await expect(page.locator('#features')).toContainText('Apple’s filter misses some sites')
   for (const p of pages) { await page.goto(p); expect(await page.locator('main').innerText(), p).not.toMatch(/unbreakable|impossible to (bypass|undo|get around)|can’t be bypassed|guarantee|100%|distracting|daily limit|downtime|productiv/i) }
   await expect(page.locator('.wordmark').first()).toHaveAccessibleName('DETOXX')

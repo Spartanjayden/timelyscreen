@@ -16,6 +16,7 @@ body:has(.home) .menu > div { background: var(--paper); color: var(--ink); } bod
 .poster h1 { font-size: clamp(56px, 8.7vw, 125px); line-height: .84; letter-spacing: -.025em; font-weight: 900; text-transform: uppercase; display: grid; } .poster h1 > span { white-space: nowrap; }
 .l1 { font-stretch: 62%; } .l2 { font-stretch: 84%; } .l3 { font-stretch: 125%; }
 .lock { display: grid; grid-template-columns: minmax(0, 1fr); gap: 26px; padding-bottom: 72px; align-content: end; align-self: center; } .lock .lead { max-width: 30em; }
+.lock .what { font-weight: 700; font-size: clamp(20px, 2vw, 26px); line-height: 1.2; margin-bottom: -10px; } .lock .from { font-size: 16px; line-height: 1.45; margin-top: -6px; }
 .keys { align-self: end; text-align: center; } .keys > p { font-weight: 700; font-size: 18px; } .four { display: flex; justify-content: center; gap: 16px; color: var(--red); padding: 18px 0 26px; } .four .x { height: 34px; }
 .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #4a453e; border-left: 1px solid #4a453e; } .grid > * { border: 0 solid #4a453e; border-width: 0 1px 1px 0; }
 .grid button { background: none; color: inherit; padding: 0; aspect-ratio: 1.12; font-size: clamp(56px, 6.6vw, 104px); font-weight: 800; font-stretch: 75%; line-height: 1; cursor: pointer; position: relative; display: grid; place-items: center; touch-action: manipulation; } .grid button:hover { background: #1b1917; } .grid button:focus-visible { outline-offset: -4px; } .grid button[aria-pressed=true] span { opacity: .3; }
@@ -66,4 +67,6 @@ body:has(.home) .menu > div { background: var(--paper); color: var(--ink); } bod
   .end .marks { width: 70%; } .ticks { display: grid; gap: 5px; }
   .sticky:not([hidden]) { display: block; position: fixed; inset: auto 0 0; z-index: 4; background: var(--ink); padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid #2d2a26; } .sticky .btn { width: 100%; } .sticky :focus-visible { outline-color: var(--paper); }
 }
-@media (max-width: 600px) { .lock .actions { gap: 6px 24px; } .lock .actions .btn, .end .actions .btn { width: 100%; } }
+/* On a phone the price comes straight after the button, so both show above the ad notice. */
+@media (max-width: 600px) { .poster:first-child > .wrap { padding-top: 24px; } .lock { gap: 18px; } .lock .actions { display: contents; } .lock .actions .link { order: 1; justify-self: start; } .lock :is(.ticks, .small) { order: 2; } .lock .actions .btn, .end .actions .btn { width: 100%; } }
+@media (max-width: 600px) and (max-height: 600px) { .poster:first-child > .wrap { padding-top: 12px; } .lock { gap: 13px; } }
