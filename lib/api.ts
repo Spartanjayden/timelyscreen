@@ -1,7 +1,7 @@
 import 'server-only'
 import { cache } from 'react'
 import { redirect } from 'next/navigation'
-import { supabase } from './supabase'
+import { accountsOff, supabase } from './supabase'
 import type { Overview, Result } from './types'
 
 export async function api<T = unknown>(op: string, args: object = {}): Promise<Result<T>> {
@@ -26,6 +26,8 @@ export const currentUser = cache(async () => {
  * true only while the earlier modes are switched back on, and `selling` when there is anything to buy.
  */
 export const offers = cache(async () => {
+  // A preview has no database to ask, so it shows what is open on the live site.
+  if (accountsOff) return { lockdown: ['iphone:27', 'iphone:26'], modes: false, selling: true }
   const { data } = await (await supabase()).rpc('ts_offers').then((r) => r, () => ({ data: null }))
   const lockdown: string[] = Array.isArray(data?.lockdown) ? data.lockdown : [], modes = data?.modes === true
   return { lockdown, modes, selling: modes || lockdown.length > 0 }

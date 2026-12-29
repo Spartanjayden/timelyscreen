@@ -1,6 +1,6 @@
 # Project status
 
-Updated December 26, 2026.
+Updated December 29, 2026.
 
 **The lockdown is live at https://detoxx.ca. Anyone can create an account**, and on December 25, 2026 the owner opened checkout and lockdowns on iOS 27 and 26. Payments go through the owner's Astroveda Stripe account. **There are no database backups yet.** What is left, in order: LAUNCH.md.
 
@@ -11,6 +11,14 @@ Updated December 26, 2026.
 | Tested by us on | A local copy of the whole stack, in Chromium, Firefox and desktop WebKit |
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
+
+## Phase 10: a homepage for ad visitors
+December 29, 2026. **Live.** Not yet tried on a real iPhone. No change to sign-in, passcodes, recovery, the database, prices or billing.
+- **Order:** headline and button, short demo, “Can’t I just turn it off?”, three steps with what to know first, privacy, plans, nine questions, slogan and button.
+- **One button everywhere,** “Block porn on my iPhone”, to `/start`. On a phone it follows once the first one has gone, and hides whenever another is on screen.
+- **Moved to `/demo`:** the six-step walkthrough and the voice practice. The crossed-out keypad is gone.
+- **The headline** can change without touching code: MEASUREMENT.md.
+- **The old homepage** is commit `894fc12`, and stays on Vercel as an earlier deployment that can be rolled back to.
 
 ## Phase 9: a porn blocker, and nothing else
 December 26, 2026. **Live**, with its database update. The owner's decision: one product, one setup.

@@ -36,8 +36,33 @@ The limits in the last column are our starting guesses, not benchmarks. Replace 
 
 ## Trying changes
 One at a time, two full weeks each, all visitors. A split test needs roughly 1,000 sign-ups per version to see a one-fifth change with any confidence, so skip them until then. Watch five people use the site on their own phones instead. In this order:
-1. Headline: “Decide at 1 PM. Stick to it at 1 AM.” against “Stop overriding your own limits.”
+1. The new homepage against the old one, before and after its release. Nothing else changes meanwhile.
 2. A free or cheaper first lockdown. WaitToUnlock has a free tier, and we ask for US$20 first.
 
+### The headline
+`lib/hero.ts` has three: **a** “Block porn. Make it hard to unblock.”, **b** “The porn blocker that’s harder to quit.”, **c** “Decide at 1 PM. Stick to it at 1 AM.” Everyone sees **a**.
+- **For one ad:** end its link with `?utm_content=hero-b`. Works at once, for everyone who follows it. Meta then compares the ads.
+- **For everyone:** set `HERO` to `b` in Vercel, then redeploy. No code changes, but Vercel applies a setting only to a new deployment.
+- Nothing is random. At about 40 visitors a day, a split test would take months.
+
+## What we can and can't see
+| Step | Now | Where |
+| --- | --- | --- |
+| Homepage viewed | Yes | Vercel |
+| Setup, price page or sign-up page reached | Yes | Vercel. Not reached by an in-page jump to the plans |
+| Account created | Yes | Database, Meta |
+| Checkout started, purchase | Yes | Stripe, Meta |
+| 10 or 30 seconds on the page | **No** | |
+| Which button was pressed | **No.** Each already has a name (`data-cta`), which nothing reads | |
+| Demo, how it works or plans seen, a question opened | **No** | |
+
+**Leaving ourselves out:** open `detoxx.ca/?count=off` once in each browser you use. That browser is then left out of Vercel and of Meta's page visits. `?count=on` undoes it. Accounts, checkouts and payments still count.
+
+### Proposed, not built: needs the owner's approval
+Daily totals in our own database, such as “December 30, hero button, iPhone: 12”. One number per day, step and device type, with no visitor number, cookie, address or time, so nobody could be followed from one step to the next.
+- **Steps:** 10 seconds, 30 seconds, button pressed by place, demo seen, how it works seen, plans seen, any question opened. Never which question.
+- **Never sent to Meta.** Never on sign-in, help, account or device pages.
+- **Needs:** a migration, and this on the privacy page: “We also count how often people use parts of our homepage, such as the main button. We keep only daily totals, which can’t be traced to you.”
+
 ## Not worth it
-Scroll depth, click maps, setup answers, and which limits people pick. We told people that the last two stay private.
+Click maps, setup answers, and which limits people pick. We told people that the last two stay private.

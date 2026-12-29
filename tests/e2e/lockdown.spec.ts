@@ -244,13 +244,13 @@ test('the first screen of a phone says what it is, what it costs and what to pre
   await context.route('http://localhost:3100/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-ip-country': 'CA', 'x-vercel-ip-country-region': 'ON' } }))
   await context.route('https://connect.facebook.net/**', (r) => r.fulfill({ body: '' }))
   await page.setViewportSize({ width: 393, height: 660 }); await page.goto('/')
-  const notice = page.getByRole('complementary', { name: 'Ad measurement' }), price = page.getByText('From US$10 a month. Billed US$120 every year. Full refund within 7 days.')
+  const notice = page.getByRole('complementary', { name: 'Ad measurement' }), price = page.getByText('From US$10/month, billed annually at US$120.')
   await expect(page.getByText('Porn blocker for iPhone', { exact: true })).toBeInViewport()
   await page.screenshot({ path: 'test-results/first-393.png' })
   const top = async () => (await notice.boundingBox())!.y, end = async (l: Locator) => { const b = (await l.boundingBox())!; return b.y + b.height }
   expect(await end(price)).toBeLessThanOrEqual(await top())
   // The smallest iPhone that runs these versions still shows the button whole.
   await page.setViewportSize({ width: 375, height: 553 }); await page.screenshot({ path: 'test-results/first-375.png' })
-  expect(await end(page.locator('.lock').getByRole('link', { name: 'Get started' }))).toBeLessThanOrEqual(await top())
+  expect(await end(page.locator('.pitch').getByRole('link', { name: 'Block porn on my iPhone' }))).toBeLessThanOrEqual(await top())
   await inspect(page, 'home-first')
 })
