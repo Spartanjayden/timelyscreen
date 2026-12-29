@@ -1,5 +1,6 @@
 'use client'
 import { useEffect } from 'react'
+import { internal } from '@/lib/internal'
 
 type Fbq = { (...a: unknown[]): void; callMethod?: (...a: unknown[]) => void; queue: unknown[][]; loaded: boolean; version: string; push: Fbq }
 /** Meta's script also reads the page before this one, which could be a device or a request for help. */
@@ -15,6 +16,7 @@ function came() {
  */
 export function Visit({ pixel, page }: { pixel: string | null; page: string }) {
   useEffect(() => {
+    if (internal()) return
     const id = crypto.randomUUID(), query = new URLSearchParams(location.search), prices = page === '/pricing'
     if (pixel && came() && [...query.keys()].every((k) => /^(utm_\w+|fbclid|plan)$/.test(k))) {
       const w = window as unknown as { fbq?: Fbq; _fbq?: Fbq }

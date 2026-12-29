@@ -39,7 +39,8 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `lib/meta.ts`, `components/visit.tsx` | Meta pixel and Conversions API, off without `META_PIXEL_ID` |
 | `components/count.tsx` | Vercel Web Analytics. Public pages only, on the live site only, and the page address without its query |
 | `lib/seo.ts` | Title, description and preview of each public page |
-| `app/page.tsx`, `components/walkthrough.tsx` | Homepage and its demo. The demo is an illustration, and must keep its label and match the real screens |
+| `app/page.tsx`, `lib/hero.ts`, `components/cta.tsx` | Homepage, its three possible headlines and its one button |
+| `components/show.tsx`, `components/walkthrough.tsx` | The short demo on the homepage and the longer one on `/demo`. Both are illustrations, and must keep their label and match the real screens |
 | `components/plans.tsx`, `components/pick-plan.tsx`, `lib/faq.ts` | The price page, the plan step at the end of `/start`, and every answer. Prices come only from `lib/plans.ts`. The chosen plan travels as `planPath`, then with the new account until the email is confirmed |
 | `app/security/page.tsx` | What we hold, who could open it, every way back. Keep it true to `settings`, the database and OPERATIONS.md |
 | `components/lockdown.tsx` | Every screen of a lockdown. The earlier modes have their own in `choices.tsx` and `device-view.tsx` |
@@ -50,4 +51,4 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `components/use-op.ts` | Server calls, and the queue behind “Saved” |
 | `supabase/migrations/` | All rules. The newest file replaces `ts_private.api` |
 
-Copy: plain, natural English for someone scanning on an iPhone. One slogan only, the homepage headline. Familiar headings, no taglines, rhetorical questions, motivation, dramatic fragments, “not X, but Y” or em dashes. Say each thing once, and say “passcode”, not “code”. Never cut a recovery, security, price or compatibility disclosure to save words. No shame, no jargon, no medical claims. Say plainly that it blocks porn, and that no filter catches everything. Never say or imply that the reader has a habit or condition. Keep emails discreet: they never say what is blocked.
+Copy: plain, natural English for someone scanning on an iPhone. One slogan only, “Decide at 1 PM. Stick to it at 1 AM.”, at the foot of the homepage and on images. The homepage headline and section headings are the owner’s own wording. Elsewhere, familiar headings, no taglines, rhetorical questions, motivation, dramatic fragments, “not X, but Y” or em dashes. Say each thing once, and say “passcode”, not “code”. Never cut a recovery, security, price or compatibility disclosure to save words. No shame, no jargon, no medical claims. Say plainly that it blocks porn, and that no filter catches everything. Never say or imply that the reader has a habit or condition. Keep emails discreet: they never say what is blocked.

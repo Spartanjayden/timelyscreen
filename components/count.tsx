@@ -1,5 +1,6 @@
 'use client'
 import { useEffect } from 'react'
+import { internal } from '@/lib/internal'
 
 /** Public pages only. Never sign-in, help, devices or an account. */
 const counted = (path: string) => /^\/(demo|start|signup|pricing|security|privacy|terms|guides(\/[\w-]+)?)?$/.test(path)
@@ -12,7 +13,7 @@ function came() {
 /** Counts visits with Vercel Web Analytics: the page address alone, without anything after “?”. No cookies. */
 export function Count() {
   useEffect(() => {
-    if (!counted(location.pathname) || !came()) return
+    if (internal() || !counted(location.pathname) || !came()) return
     const w = window as unknown as { va?: (...a: unknown[]) => void; vaq?: unknown[][] }
     if (w.va) return
     w.va = (...a) => { (w.vaq ??= []).push(a) }

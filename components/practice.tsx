@@ -11,7 +11,7 @@ type Outcome = 'good' | 'missed'
 type Part = 1 | 2 | 3
 /** `code` is the made-up one. It is handed on only for the memory test page. */
 export type Round = { code: string; slow: boolean; missed: number }
-type Props = { kind?: Kind; recovery?: Recovery | null; quiz?: boolean; /** One entry instead of two, for the homepage. */ quick?: boolean; onDone?: () => void; onOutcome?: (good: boolean, round: Round) => void }
+type Props = { kind?: Kind; recovery?: Recovery | null; quiz?: boolean; onDone?: () => void; onOutcome?: (good: boolean, round: Round) => void }
 const next: Partial<Record<Recovery, string>> = {
   own: 'At this point your device asks for an Apple Account. In the real setup, you sign in with your own.',
   partner: 'At this point your device asks for an Apple Account. In the real setup, hand it to the person you trust and look away.',
@@ -20,7 +20,7 @@ const next: Partial<Record<Recovery, string>> = {
 }
 
 /** A made-up code, on a keypad in the page. Nothing here is sent anywhere, or can touch a device. */
-export function Practice({ kind = 'iphone', recovery, quiz = false, quick = false, onDone, onOutcome }: Props) {
+export function Practice({ kind = 'iphone', recovery, quiz = false, onDone, onOutcome }: Props) {
   const [slow, setSlow] = useState(false)
   const [text, setText] = useState('')
   const [count, setCount] = useState(0)
@@ -54,8 +54,8 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
     setProblem(''); setGuess(''); setTold(''); setPart('loading')
     try {
       const audio = (ctx.current ??= new AudioContext())
-      // Some in-app browsers never let sound start. The homepage has the words on screen, so it carries on without.
-      await (quick ? Promise.race([audio.resume(), new Promise((r) => setTimeout(r, 1500))]) : audio.resume())
+      // Some in-app browsers never let sound start. The demo has the words on screen, so it carries on without.
+      await (quiz ? Promise.race([audio.resume(), new Promise((r) => setTimeout(r, 1500))]) : audio.resume())
       const file = await fetch('/voice.mp3')
       if (!file.ok) throw new Error()
       const sound = await audio.decodeAudioData(await file.arrayBuffer())
@@ -69,7 +69,6 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
       }
       const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000))
       const s = sample(kind !== 'mac', check)
-      if (quick) s.passes.length = 1
       code.current = s.code
       let missed = 0
       for (const p of s.passes.keys()) {
@@ -102,11 +101,11 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
     <div className="practice">
       {label}
       <div className="stack tight" role="status">
-        <h2>{outcome === 'good' ? check ? 'You got it every time.' : quick ? 'You got it.' : 'You got it both times.' : 'That didn’t match.'}</h2>
+        <h2>{outcome === 'good' ? check ? 'You got it every time.' : 'You got it both times.' : 'That didn’t match.'}</h2>
         {!check && recovery && next[recovery] && <p>{next[recovery]}</p>}
-        <p>{outcome === 'good' ? quick ? 'In the real setup, you enter it again from different instructions.' : `You entered the same passcode ${check ? 'three times' : 'twice'} from different instructions. The real setup works the same way.` : quick ? 'If this happens in setup, you start again with a new passcode. You can also slow the voice down.' : 'Follow each instruction as you hear it, and don’t go back to fix earlier ones. The slower speed can help.'}</p>
+        <p>{outcome === 'good' ? `You entered the same passcode ${check ? 'three times' : 'twice'} from different instructions. The real setup works the same way.` : 'Follow each instruction as you hear it, and don’t go back to fix earlier ones. The slower speed can help.'}</p>
       </div>
-      {quiz && (!quick || outcome === 'good') && (told ? <div className="stack tight" role="status">
+      {quiz && (told ? <div className="stack tight" role="status">
         <p><b>{told === code.current ? 'You remembered it.' : 'That’s not it.'} The passcode was <span className="nums">{code.current}</span>.</b></p>
         <p>{told === code.current ? 'That can happen. The voice makes it hard to remember, not impossible.' : 'In the real setup, we store it and you don’t see it until your date.'}</p>
       </div> : <form className="stack tight" onSubmit={(e) => { e.preventDefault(); if (guess.length === 4) setTold(guess) }}>
@@ -115,10 +114,9 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
       </form>)}
       <div className="actions">
         {onDone && <button className="btn" onClick={onDone}>Continue</button>}
-        {quick && (told || outcome === 'missed') && <a className="btn" href="/start">Get started</a>}
-        <button className={onDone || quiz ? 'btn alt' : 'btn'} onClick={start}>{quick ? 'Try again' : 'Practice again'}</button>
+        <button className={onDone || quiz ? 'btn alt' : 'btn'} onClick={start}>Practice again</button>
       </div>
-      {!onDone && !quick && pace}
+      {!onDone && pace}
     </div>
   )
   return (
@@ -127,14 +125,14 @@ export function Practice({ kind = 'iphone', recovery, quiz = false, quick = fals
       {live || part === 'between' ? <>
         <p className="small" style={{ textAlign: 'center' }}>{part === 'between' ? 'Between entries' : ['First entry', 'Second entry', 'Checking the lock'][(part as Part) - 1]}</p>
         <p className="cue" data-n={count}>{text}</p>
-      </> : <>{!quick && pace}<button className="btn" style={{ justifySelf: 'center' }} disabled={part === 'loading'} onClick={start}>{part === 'loading' ? 'Loading sound…' : quick ? 'Start the demo' : 'Start practice'}</button></>}
+      </> : <>{pace}<button className="btn" style={{ justifySelf: 'center' }} disabled={part === 'loading'} onClick={start}>{part === 'loading' ? 'Loading sound…' : 'Start practice'}</button></>}
       {problem && <p className="note bad" role="alert">{problem}</p>}
-      {(!quick || live || part === 'between') && <><div className="dots" aria-label={`${entry.length} of 4 digits entered`} role="img">{[0, 1, 2, 3].map((i) => <i key={i} className={i < entry.length ? 'on' : ''} />)}</div>
+      <div className="dots" aria-label={`${entry.length} of 4 digits entered`} role="img">{[0, 1, 2, 3].map((i) => <i key={i} className={i < entry.length ? 'on' : ''} />)}</div>
       <div className="pad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'x'].map((k, i) => k === '' ? <span key="gap" /> : (
           <button key={k} type="button" disabled={!live} aria-label={k === 'x' ? 'Delete' : undefined} onClick={() => tap(k)}>{k === 'x' ? <Delete size={26} /> : k}{k !== 'x' && kind !== 'mac' && <small>{letters[+k]}</small>}</button>
         ))}
-      </div></>}
+      </div>
       {live && <button className="link" style={{ justifySelf: 'center' }} onClick={stop}>Stop practice</button>}
     </div>
   )

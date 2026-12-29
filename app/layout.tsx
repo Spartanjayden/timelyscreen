@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import './globals.css'
 import { Count } from '@/components/count'
+import { Cta } from '@/components/cta'
+import { Menu } from '@/components/menu'
 import { Wordmark } from '@/components/logo'
 import { currentUser } from '@/lib/api'
 import { brand } from '@/lib/brand'
@@ -9,8 +11,8 @@ import { pixelId } from '@/lib/meta'
 import { countVisits, siteUrl } from '@/lib/site'
 import { accountsOff } from '@/lib/supabase'
 
-// Fetched with the page rather than after the styles, so that headlines do not jump. Other alphabets load from globals.css when needed.
-const archivo = localFont({ src: '../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2', variable: '--archivo', adjustFontFallback: false, weight: '100 900', declarations: [{ prop: 'font-stretch', value: '62% 125%' }] })
+// Fetched with the page rather than after the styles, so that headlines do not jump. Cut by scripts/build-font.py; other letters load from globals.css when needed.
+const archivo = localFont({ src: './archivo.woff2', variable: '--archivo', adjustFontFallback: false, weight: '400 900', declarations: [{ prop: 'font-stretch', value: '62% 125%' }] })
 export const viewport: Viewport = { themeColor: '#0e0d0c' }
 export function generateMetadata(): Metadata {
   return {
@@ -21,7 +23,7 @@ export function generateMetadata(): Metadata {
     openGraph: { siteName: brand.name, type: 'website' },
   }
 }
-const links = <><a href="/#how">How it works</a><a href="/pricing">Pricing</a><a href="/security">Security</a><a href="/support">Help</a><a href="/login">Sign in</a></>
+const main = <><a href="/#how">How it works</a><a href="/#pricing">Pricing</a></>
 
 export default async function Layout({ children }: { children: React.ReactNode }) {
   const user = await currentUser()
@@ -33,8 +35,9 @@ export default async function Layout({ children }: { children: React.ReactNode }
         <header className="top"><div className="wrap">
           <a className="brand" href={user ? '/dashboard' : '/'}><Wordmark height={26} /></a>
           {user ? <nav className="app" aria-label="Main"><a href="/dashboard">Devices</a><a href="/account">Account</a><a className="opt" href="/support">Help</a></nav> : <>
-            <nav aria-label="Main">{links}<a className="btn small" href="/start">Get started</a></nav>
-            <details className="menu"><summary>Menu</summary><div>{links}<a href="/start">Get started</a></div></details>
+            <nav aria-label="Main">{main}<a href="/login">Sign in</a><Cta at="top" /></nav>
+            <a className="enter" href="/login">Sign in</a>
+            <Menu>{main}<a href="/security">Security</a><a href="/support">Help</a><a href="/guides">Guides</a><Cta at="menu" /></Menu>
           </>}
         </div></header>
         {children}

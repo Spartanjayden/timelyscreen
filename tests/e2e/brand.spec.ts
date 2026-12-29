@@ -12,7 +12,8 @@ test('public pages carry one name, plain words, and their own preview', async ({
   const titles = new Set<string>(), about = new Set<string>()
   for (const p of [...pages, '/login', '/signup', '/forgot']) {
     const html = await (await request.get(p)).text()
-    expect(html.match(words)?.[0], p).toBeUndefined()
+    // The owner's own line in the homepage comparison.
+    expect(html.replaceAll('You have to resist the urge yourself', '').match(words)?.[0], p).toBeUndefined()
     await page.goto(p)
     const meta = (k: string) => page.locator(`meta[property="${k}"], meta[name="${k}"]`).first().getAttribute('content')
     const title = await page.title(), text = (await meta('description'))!
@@ -30,8 +31,8 @@ test('public pages carry one name, plain words, and their own preview', async ({
 })
 test('the site says plainly what it blocks, and that no filter is perfect', async ({ page }) => {
   await page.goto('/')
-  await expect(page.locator('.poster .lead')).toContainText('DETOXX blocks porn sites with Apple’s Screen Time')
-  await expect(page.locator('#features')).toContainText('Porn sitesAlways blocked'); await expect(page.locator('#features')).toContainText('Apple’s filter misses some sites')
+  await expect(page.locator('.turn')).toContainText('Your iPhone does the blocking. We hold the passcode')
+  await expect(page.locator('.turn')).toContainText('harder to get around, not impossible'); await expect(page.locator('#how')).toContainText('Some sites that Apple’s filter misses')
   for (const p of pages) { await page.goto(p); expect(await page.locator('main').innerText(), p).not.toMatch(/unbreakable|impossible to (bypass|undo|get around)|can’t be bypassed|guarantee|100%|distracting|daily limit|downtime|productiv/i) }
   await expect(page.locator('.wordmark').first()).toHaveAccessibleName('DETOXX')
 })
