@@ -13,7 +13,7 @@ Updated December 29, 2026.
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
 
 ## Phase 10: a homepage for ad visitors
-December 29, 2026. **Not live.** On the development branch, waiting for the owner's review. No change to sign-in, passcodes, recovery, the database, prices or billing.
+December 29, 2026. **Live.** Not yet tried on a real iPhone. No change to sign-in, passcodes, recovery, the database, prices or billing.
 - **Order:** headline and button, short demo, “Can’t I just turn it off?”, three steps with what to know first, privacy, plans, nine questions, slogan and button.
 - **One button everywhere,** “Block porn on my iPhone”, to `/start`. On a phone it follows once the first one has gone, and hides whenever another is on screen.
 - **Moved to `/demo`:** the six-step walkthrough and the voice practice. The crossed-out keypad is gone.
