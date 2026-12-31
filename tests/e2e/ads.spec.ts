@@ -72,7 +72,7 @@ test('joining and paying are reported once, and nothing about a device ever is',
   await expect(page.getByText('Your plan is ready')).toBeVisible()
   const mine = async () => (await sent()).filter((e) => (e.user_data.em as string[] | undefined)?.[0] === hash(email))
   await expect.poll(async () => (await mine()).map((e) => e.event_name)).toEqual(['Lead', 'CompleteRegistration', 'InitiateCheckout', 'Purchase'])
-  expect((await mine())[3].custom_data).toEqual({ currency: 'USD', value: 20, content_name: 'monthly' })
+  expect((await mine())[3].custom_data).toEqual({ currency: 'CAD', value: 20, content_name: 'monthly' })
   const { rows: [{ d }] } = await db.query('select raw_user_meta_data d from auth.users where email = $1', [email]); expect(d.ads ?? null).toBeNull()
   // From here on: a device, its page, help. Not one more event, and no script, even going back to a public page.
   const before = (await sent()).length, was = loads(), outside: string[] = []

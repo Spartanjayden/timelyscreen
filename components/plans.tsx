@@ -14,7 +14,7 @@ export async function Plans({ account, wanted, signedIn, level = 'h2', short }: 
   const buy = (p: Plan) => account?.entitled && account.plan === p.id ? <p><b>Your current plan</b></p>
     : !open || account?.entitled && account.plan === 'lifetime' ? null
     : <ActionForm action={checkout} hidden={{ plan: p.id }} label={signedIn && account?.entitled && p.months ? 'Change plan' : trial(p) ? `Try ${p.name.toLowerCase()} free` : `Choose ${p.name.toLowerCase()}`} alt={p.id !== (wanted ?? 'annual')} />
-  const price = (p: Plan) => <p className="price nums"><small>US</small>{dollars(p.months ? p.cents / p.months : p.cents)}<small>{p.months ? 'a month' : 'once'}</small></p>
+  const price = (p: Plan) => <p className="price nums"><small>CA</small>{dollars(p.months ? p.cents / p.months : p.cents)}<small>{p.months ? 'a month' : 'once'}</small></p>
   const size = (p: Plan) => `Up to ${dayCount(p.maxDays)} per lockdown, ${p.maxDevices} devices`
   const card = (p: Plan) => <section className="tier" key={p.id} aria-labelledby={'plan-' + p.id}>
     <H id={'plan-' + p.id}>{p.name}{saving(p) > 0 && <em>Save {saving(p)}%<span className="sr"> compared with monthly</span></em>}</H>{price(p)}

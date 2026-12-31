@@ -6,7 +6,7 @@ import { after } from 'next/server'
 import { api, currentUser, offers } from './api'
 import { safePath } from './format'
 import { tell, visitor } from './meta'
-import { lookupKey, planIn, planPath, plans, trialDays, trialFor } from './plans'
+import { lookupKey, planIn, planPath, plans, trialDays, trialFor, currency } from './plans'
 import { brand } from './brand'
 import { siteUrl } from './site'
 import { isSocial, mustAgree } from './social'
@@ -212,7 +212,7 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
       // Changing between subscriptions happens in the portal, so nobody ends up paying twice.
       url = (await s.billingPortal.sessions.create({ customer: ids.customer, return_url: siteUrl() + '/account' })).url
     } else {
-      const { data: [price] } = await s.prices.list({ lookup_keys: [lookupKey(plan.id)], active: true, limit: 1 })
+      const { data: [price] } = await s.prices.list({ lookup_keys: [lookupKey(plan.id)], currency: currency.toLowerCase(), active: true, limit: 1 })
       if (!price) throw new Error('missing price')
       const metadata = { user_id: user.id }
       const session = await s.checkout.sessions.create({
@@ -229,7 +229,7 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
         cancel_url: siteUrl() + planPath(plan.id),
       })
       url = session.url
-      if (who) after(() => tell('InitiateCheckout', { id: 'start-' + session.id, page: '/pricing', who, email: user.email, user: user.id, data: { currency: 'USD', value: plan.cents / 100, content_name: plan.id } }))
+      if (who) after(() => tell('InitiateCheckout', { id: 'start-' + session.id, page: '/pricing', who, email: user.email, user: user.id, data: { currency, value: plan.cents / 100, content_name: plan.id } }))
     }
   } catch (e) {
     console.error('checkout failed', (e as { code?: string }).code ?? 'unknown')

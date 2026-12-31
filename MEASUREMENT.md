@@ -39,7 +39,7 @@ The limits in the last column are our starting guesses, not benchmarks. Replace 
 ## Trying changes
 One at a time, two full weeks each, all visitors. A split test needs roughly 1,000 sign-ups per version to see a one-fifth change with any confidence, so skip them until then. Watch five people use the site on their own phones instead. In this order:
 1. The new homepage against the old one, before and after its release. Nothing else changes meanwhile.
-2. A free or cheaper first lockdown. WaitToUnlock has a free tier, and we ask for US$20 first.
+2. A free or cheaper first lockdown. WaitToUnlock has a free tier, and we ask for CA$20 first.
 
 ### The headline
 `lib/hero.ts` has three: **a** “Block porn. Make it hard to unblock.”, **b** “The porn blocker that’s harder to quit.”, **c** “Decide at 1 PM. Stick to it at 1 AM.” Everyone sees **a**.

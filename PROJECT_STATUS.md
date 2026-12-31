@@ -12,6 +12,9 @@ Updated December 29, 2026.
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
 
+## Prices in Canadian dollars
+December 30, 2026. **Built, not live.** Most visitors are in Canada. Same numbers as before, now CA$20, CA$90, CA$120 and CA$297. The currency is set once, in `lib/plans.ts`. Stripe needs new prices with the same lookup keys, and the billing portal has to list them, **before** the site is released: checkout only takes a price in that currency.
+
 ## Phase 11: a free trial
 December 31, 2026. **Live**, with its database update. Not yet tried through real Stripe. The owner still has to confirm Stripe's trial reminder emails (LAUNCH.md).
 - **7 days free** on a first monthly, six-month or annual plan. Stripe takes the card, and charges after 7 days unless they cancel. Once per account. Lifetime has no trial.

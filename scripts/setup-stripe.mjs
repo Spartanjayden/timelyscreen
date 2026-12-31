@@ -2,7 +2,7 @@
 // Use a test key first. Safe to run again: it finds what it made before.
 //   STRIPE_SECRET_KEY=sk_test_... SITE_URL=https://your-domain node scripts/setup-stripe.mjs
 import Stripe from 'stripe'
-import { plans, lookupKey } from '../lib/plans.ts'
+import { currency, plans, lookupKey } from '../lib/plans.ts'
 
 const { STRIPE_SECRET_KEY: key, SITE_URL: site } = process.env
 if (!key || !site?.startsWith('https://')) throw new Error('Set STRIPE_SECRET_KEY and an https SITE_URL.')
@@ -14,8 +14,8 @@ const product = products.data.find((p) => p.metadata.app === 'timelyscreen') ?? 
 const recurring = []
 for (const p of plans) {
   const { data: [old] } = await stripe.prices.list({ lookup_keys: [lookupKey(p.id)], active: true })
-  const price = old?.unit_amount === p.cents ? old : await stripe.prices.create({
-    product: product.id, currency: 'usd', unit_amount: p.cents, nickname: p.name, lookup_key: lookupKey(p.id), transfer_lookup_key: true,
+  const price = old?.unit_amount === p.cents && old.currency === currency.toLowerCase() ? old : await stripe.prices.create({
+    product: product.id, currency: currency.toLowerCase(), unit_amount: p.cents, nickname: p.name, lookup_key: lookupKey(p.id), transfer_lookup_key: true,
     ...(p.months && { recurring: { interval: 'month', interval_count: p.months } }),
   })
   if (p.months) recurring.push(price.id)

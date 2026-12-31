@@ -17,7 +17,7 @@ import { brand } from '@/lib/brand'
 import { homeFaq } from '@/lib/faq'
 import { heroes, heroFor } from '@/lib/hero'
 import { pixelId } from '@/lib/meta'
-import { dollars, plans, trialDays } from '@/lib/plans'
+import { money, plans, trialDays } from '@/lib/plans'
 import { page } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
 import { billingOpen } from '@/lib/stripe'
@@ -25,7 +25,7 @@ import { billingOpen } from '@/lib/stripe'
 export const metadata: Metadata = { ...page(brand.title, brand.description, '/'), title: { absolute: brand.title } }
 
 const annual = plans.find((p) => p.id === 'annual')!
-const cost = `US${dollars(annual.cents / annual.months!)}/month`
+const cost = `${money(annual.cents / annual.months!)}/month`
 /** *Words between stars* are struck out. They stay readable, to people and to screen readers. */
 const line = (text: string) => text.split('*').map((t, i) => i % 2 ? <span className="struck" key={i}>{t}<Stroke /></span> : t)
 const compare = [
@@ -48,7 +48,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <h1>{heroes[heroFor(utm_content)].map(([text, wide, size = 1]) => <span key={text} style={{ fontStretch: wide + '%', fontSize: size + 'em' }}>{line(text)} </span>)}</h1>
           <p className="lead">It’s easy to turn off a blocker when you know the passcode. {brand.name} holds yours for you.</p>
           <Cta at="hero" />
-          {billingOpen() && open ? <p className="from"><b>Free for {trialDays} days.</b> Then from {cost}, billed annually at US{dollars(annual.cents)}.</p> : <p className="from">Not on sale yet. You can <a href="/demo">try the demo</a>.</p>}
+          {billingOpen() && open ? <p className="from"><b>Free for {trialDays} days.</b> Then from {cost}, billed annually at {money(annual.cents)}.</p> : <p className="from">Not on sale yet. You can <a href="/demo">try the demo</a>.</p>}
           <ul className="ticks"><li>24/7 protection</li><li>Nothing to install</li><li>Cancel any time</li></ul>
           <p className="works">{works ? `Works on ${works}.` : 'New lockdowns aren’t open yet.'}</p>
         </div>

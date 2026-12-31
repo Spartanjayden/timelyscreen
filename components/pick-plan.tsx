@@ -1,9 +1,9 @@
 'use client'
 import { dayCount } from '@/lib/format'
-import { afterTrial, billed, dollars, plans, saving, trialDays, trialFor, type Plan } from '@/lib/plans'
+import { afterTrial, billed, money, plans, saving, trialDays, trialFor, type Plan } from '@/lib/plans'
 import type { PlanId } from '@/lib/types'
 
-const each = (p: Plan) => `US${dollars(p.months ? p.cents / p.months : p.cents)} ${p.months ? 'a month' : 'once'}`
+const each = (p: Plan) => `${money(p.months ? p.cents / p.months : p.cents)} ${p.months ? 'a month' : 'once'}`
 /** What to know before paying, wherever a plan is one step from checkout. The full list is on the price page. */
 export const PayNote = ({ trial }: { trial?: boolean }) => <p className="small soft">{trial && <>You enter a card to start the trial. Cancel in your account within {trialDays} days and you pay nothing. During the trial, a lockdown can last up to {trialDays} days. </>}You can get a full refund within 7 days of your first payment. Subscriptions renew until you cancel. Setup takes about half an hour and needs a second Apple Account, which is free. <a href="/pricing#before">Before you pay</a></p>
 export const PlanLine = ({ plan: p, trial }: { plan: Plan; trial?: boolean }) => <><b>{p.name}, {each(p)}.</b> {trial ? afterTrial(p) + ', until you cancel' : billed(p)}. Up to {dayCount(p.maxDays)} per lockdown.</>

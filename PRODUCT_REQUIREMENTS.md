@@ -39,7 +39,7 @@ Short, direct, dry. No shame, diagnosis, scores, war talk or miracle claims. Cop
 | Days are described as committed, never as abstinent | Dashboard |
 
 ## Plans
-| Plan | Price (USD) | Longest commitment | Devices |
+| Plan | Price (CAD) | Longest commitment | Devices |
 | --- | --- | --- | --- |
 | Monthly | $20 | 30 days | 5 |
 | Six months | $90 | 180 days | 5 |

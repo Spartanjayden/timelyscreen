@@ -39,7 +39,7 @@ createServer(async (req, res) => {
     const s = sessions.get(url.searchParams.get('id')), user = s.get('client_reference_id'), customer = s.get('customer') ?? 'cus_' + user
     const plan = s.get('line_items[0][price]').replace('price_timelyscreen_', '')
     if (s.get('mode') === 'subscription') await deliver(event('customer.subscription.created', { id: 'sub_' + user, customer, status: s.get('subscription_data[trial_period_days]') ? 'trialing' : 'active', metadata: { user_id: user }, cancel_at_period_end: false, cancel_at: null, items: { data: [{ price: { lookup_key: 'timelyscreen_' + plan }, current_period_end: Math.floor(Date.now() / 1000) + 86400 * (s.get('subscription_data[trial_period_days]') ?? 30) }] } }))
-    await deliver(event('checkout.session.completed', { id: url.searchParams.get('id'), mode: s.get('mode'), customer, client_reference_id: user, payment_status: s.get('subscription_data[trial_period_days]') ? 'no_payment_required' : 'paid', metadata: pick('metadata'), amount_total: 2000, currency: 'usd', customer_details: { email: s.get('customer_email'), address: { country: 'US' } }, payment_intent: s.get('mode') === 'payment' ? 'pi_' + user : null }))
+    await deliver(event('checkout.session.completed', { id: url.searchParams.get('id'), mode: s.get('mode'), customer, client_reference_id: user, payment_status: s.get('subscription_data[trial_period_days]') ? 'no_payment_required' : 'paid', metadata: pick('metadata'), amount_total: 2000, currency: 'cad', customer_details: { email: s.get('customer_email'), address: { country: 'US' } }, payment_intent: s.get('mode') === 'payment' ? 'pi_' + user : null }))
     res.writeHead(303, { location: s.get('success_url') }); return res.end()
   }
   res.writeHead(404).end('{}')
