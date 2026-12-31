@@ -11,6 +11,9 @@ The promise is on `/pricing` and `/terms`: the first payment, in full, if asked 
 
 This has only been tested against the Stripe stand-in.
 
+## Free trials
+The first subscription starts with 7 free days. Someone who cancels in time is charged nothing, and their lockdown and passcode carry on to their date. If they say they forgot to cancel, the 7-day refund on a first payment covers them.
+
 ## Releasing a new version
 1. The owner approves the release.
 2. Apply new migrations first. They only add, so the live version keeps working.

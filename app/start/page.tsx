@@ -8,5 +8,5 @@ export const metadata = page('Set up your porn blocker', 'See what DETOXX blocks
 export default async function Start() {
   const [user, { lockdown, selling }] = await Promise.all([currentUser(), offers()])
   const mine = user ? await requireOverview('/start') : null, most = mine?.account.maxDays
-  return <main id="main"><StartSetup open={lockdown} selling={selling && billingOpen()} signedIn={!!user} planned={!!most} max={most || 365} then={user ? '/devices/new' : '/signup'} /><Ads page="/start" /></main>
+  return <main id="main"><StartSetup open={lockdown} selling={selling && billingOpen()} signedIn={!!user} customer={!!mine?.account.customer} planned={!!most} max={most || 365} then={user ? '/devices/new' : '/signup'} /><Ads page="/start" /></main>
 }

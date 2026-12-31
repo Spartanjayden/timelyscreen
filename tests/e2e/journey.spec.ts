@@ -33,8 +33,10 @@ test('a stranger can buy, set up, keep and finish a commitment', async ({ page, 
   })
   await test.step('choose a plan and pay in the stand-in', async () => {
     await page.getByRole('link', { name: 'See plans' }).click()
-    await page.getByRole('button', { name: 'Choose annual' }).click()
-    await page.getByRole('link', { name: 'Pay' }).click()
+    await expect(page.getByRole('button', { name: 'Try annual free' })).toBeVisible()
+    // The later steps extend by more than the trial covers.
+    await page.goto('/pricing?plan=annual'); await page.getByRole('button', { name: 'Pay today instead' }).click()
+    await page.getByRole('link', { name: 'Pay', exact: true }).click()
     await expect(page.getByText('Your plan is ready')).toBeVisible()
   })
   let id = ''

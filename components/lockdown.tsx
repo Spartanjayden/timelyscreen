@@ -1,4 +1,5 @@
 'use client'
+import { trialDays } from '@/lib/plans'
 import { useEffect, useState } from 'react'
 import { accountPassword } from '@/lib/actions'
 import { blocker, clearDraft, loadDraft } from '@/lib/draft'
@@ -49,7 +50,7 @@ export function LockdownChoices({ device, maxDays, open, onDone }: { device: Dev
     <Track at={0} />
     {!review ? <>
       <h1 tabIndex={-1}>Set up {device.name}</h1>
-      <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={maxDays < 365 && <p className="small soft">Your plan covers up to {dayCount(max)} at a time.{short}</p>} />
+      <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={maxDays < 365 && <p className="small soft">Your {max === trialDays ? 'free trial' : 'plan'} covers up to {dayCount(max)} at a time.{max === trialDays && ' Longer ones open with your first payment.'}{short}</p>} />
       <Version kind={device.kind} os={os} onChange={(v) => { setError(''); setOs(v) }} />
       {closed && <p className="note warn" role="status"><b>Not available yet.</b> {closedFor(name, os)}</p>}
     </> : <>
@@ -58,7 +59,7 @@ export function LockdownChoices({ device, maxDays, open, onDone }: { device: Dev
         <dt>Device</dt><dd>{device.name}, {osName(device.kind, os)}</dd>
         <dt>Blocked</dt><dd>{listOf(r)}</dd>
         <dt>Hours</dt><dd>24 hours a day, every day</dd>
-        <dt>Length</dt><dd>{dayCount(days)}, starting when you activate it{asked > max && <span className="soft small"><br />Your plan covers up to {dayCount(max)} at a time.{short}</span>}</dd>
+        <dt>Length</dt><dd>{dayCount(days)}, starting when you activate it{asked > max && <span className="soft small"><br />Your {max === trialDays ? 'free trial' : 'plan'} covers up to {dayCount(max)} at a time.{max === trialDays && ' Longer ones open with your first payment.'}{short}</span>}</dd>
       </dl>
       <SecondAccountNote />
       <div className="note stack tight">

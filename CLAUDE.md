@@ -41,7 +41,8 @@ Production deploys and migrations, opening a version, spending, domains, live ch
 | `lib/seo.ts` | Title, description and preview of each public page |
 | `app/page.tsx`, `lib/hero.ts`, `components/cta.tsx` | Homepage, its three possible headlines and its one button |
 | `components/show.tsx`, `components/walkthrough.tsx` | The short demo on the homepage and the longer one on `/demo`. Both are illustrations, and must keep their label and match the real screens |
-| `components/plans.tsx`, `components/pick-plan.tsx`, `lib/faq.ts` | The price page, the plan step at the end of `/start`, and every answer. Prices come only from `lib/plans.ts`. The chosen plan travels as `planPath`, then with the new account until the email is confirmed |
+| `components/plans.tsx`, `components/pick-plan.tsx`, `lib/faq.ts` | The price page, the plan step at the end of `/start`, and every answer. Prices and the free trial come only from `lib/plans.ts`, and `ts_private.access` must match the trial's length. The chosen plan travels as `planPath`, then with the new account until the email is confirmed |
+| `lib/reviews.ts`, `components/reviews.tsx` | Real reviews only. Hidden while empty |
 | `app/security/page.tsx` | What we hold, who could open it, every way back. Keep it true to `settings`, the database and OPERATIONS.md |
 | `components/lockdown.tsx` | Every screen of a lockdown. The earlier modes have their own in `choices.tsx` and `device-view.tsx` |
 | `lib/guide.ts` | Every Screen Time step, by device, version and choice |

@@ -25,6 +25,11 @@ export function billed(p: Plan) {
   if (p.months === 1) return 'Billed every month'
   return `Billed US${dollars(p.cents)} every ${p.months === 12 ? 'year' : `${p.months} months`}`
 }
+/** Free days on a first subscription. The database limits a lockdown to the same length until the first payment (`ts_private.access`). */
+export const trialDays = 7
+/** Once per account: Stripe already knows anyone who has subscribed or paid before. Lifetime is one payment, so it has no trial. */
+export const trialFor = (p: Plan, customer: boolean) => !!p.months && !customer
+export const afterTrial = (p: Plan) => `Free for ${trialDays} days, then US${dollars(p.cents)} every ${p.months === 12 ? 'year' : p.months === 1 ? 'month' : `${p.months} months`}`
 /** The plan in a link back to the price page, which is how a choice is carried through signing up. */
 export const planPath = (id: PlanId) => '/pricing?plan=' + id
 export const planIn = (path: unknown) => plans.find((p) => path === planPath(p.id))

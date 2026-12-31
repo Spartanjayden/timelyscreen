@@ -38,5 +38,5 @@ export function PaymentPending() {
     const t = setInterval(() => router.refresh(), 2500), s = setTimeout(() => setSlow(true), 45000)
     return () => { clearInterval(t); clearTimeout(s) }
   }, [router])
-  return <div className="note" role="status"><p><b>{slow ? 'This is taking longer than usual' : 'Confirming your payment…'}</b></p><p>{slow ? <>Please don’t pay again. If nothing changes in ten minutes, <a href="/support">contact us</a>.</> : 'This usually takes a few seconds.'}</p></div>
+  return <div className="note" role="status"><p><b>{slow ? 'This is taking longer than usual' : 'Confirming your plan…'}</b></p><p>{slow ? <>Please don’t pay again. If nothing changes in ten minutes, <a href="/support">contact us</a>.</> : 'This usually takes a few seconds.'}</p></div>
 }

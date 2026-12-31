@@ -21,7 +21,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         <div className="stack tight">
           <p><b>{a.entitled ? planName(a.plan) : 'No active plan'}</b></p>
           {a.entitled && a.plan === 'lifetime' && !a.periodEnd && <p className="soft">Paid once. It does not renew.</p>}
-          {a.periodEnd && <p className="soft">{a.status === 'past_due' ? 'Your last payment failed. Update your card to keep your plan.' : !a.entitled ? <>Ended <When at={a.periodEnd} day />.</> : a.cancelAtPeriodEnd || !a.customer ? <>Ends on <When at={a.periodEnd} day />.</> : <>Renews on <When at={a.periodEnd} day />.</>}</p>}
+          {a.periodEnd && <p className="soft">{a.status === 'past_due' ? 'Your last payment failed. Update your card to keep your plan.' : !a.entitled ? <>Ended <When at={a.periodEnd} day />.</> : a.cancelAtPeriodEnd || !a.customer ? <>Ends on <When at={a.periodEnd} day />.</> : a.status === 'trialing' ? <>Free trial until <When at={a.periodEnd} day />. Your first payment is then, unless you cancel before it.</> : <>Renews on <When at={a.periodEnd} day />.</>}</p>}
           <p className="soft small">If you cancel, you still get your passcode on its date.</p>
         </div>
         <div className="actions">{manage && <form action={portal}><button className="btn alt">Manage or cancel billing</button></form>}{(!a.entitled || a.plan !== 'lifetime') && <a className={manage ? 'link' : 'btn alt'} href="/pricing">See plans</a>}</div>

@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation'
 import { checkout } from '@/lib/actions'
 import { blocker, loadDraft, saveDraft } from '@/lib/draft'
 import { dayCount } from '@/lib/format'
-import { plans } from '@/lib/plans'
+import { planPath, plans, trialDays, trialFor } from '@/lib/plans'
 import { kindName, type Kind, type PlanId } from '@/lib/types'
 import { DayPicker } from './choices'
 import { closedFor } from './describe'
@@ -32,7 +32,7 @@ export function Setup({ reddit, onReddit, days, max, onDays, note }: { reddit: b
   </>
 }
 /** The only screen before signing up. The setup waits in this browser until a device is added. Only the plan is sent. */
-export function StartSetup({ then, open, max, planned, selling, signedIn }: { then: string; open: string[]; max: number; planned: boolean; selling: boolean; signedIn: boolean }) {
+export function StartSetup({ then, open, max, planned, selling, signedIn, customer }: { then: string; open: string[]; max: number; planned: boolean; selling: boolean; signedIn: boolean; customer: boolean }) {
   const router = useRouter()
   const [kind, setKind] = useState<Kind>('iphone')
   const [reddit, setReddit] = useState(false)
@@ -49,6 +49,7 @@ export function StartSetup({ then, open, max, planned, selling, signedIn }: { th
   const pick = selling && !planned && closed.length < 2
   const [chosen, setChosen] = useState<PlanId>('annual')
   const plan = plans.find((p) => p.id === chosen)!.maxDays >= days ? chosen : 'annual'
+  const trial = trialFor(plans.find((p) => p.id === plan)!, customer)
   const [answer, pay, busy] = useActionState(checkout, {})
   function keep() {
     if (error || saveDraft({ kind, restrictions: blocker(reddit), days, sites: [] })) return true
@@ -59,13 +60,15 @@ export function StartSetup({ then, open, max, planned, selling, signedIn }: { th
     <div className="stack tight"><h1>Set up your porn blocker</h1><p className="soft">Nothing is blocked yet. Your choices stay in this browser until you add a device.</p></div>
     <fieldset><legend>Device</legend><div className="segment">{(['iphone', 'ipad', 'mac'] as const).map((k) => <label key={k}><input type="radio" name="kind" checked={kind === k} onChange={() => setKind(k)} />{kindName[k]}</label>)}</div></fieldset>
     {closed.length > 0 && <p className="note warn" role="status"><b>{closed.length === 2 ? 'Not available yet.' : 'Check your version.'}</b> {closed.length === 2 ? `We don’t support ${kindName[kind]} yet, so wait before you pay.` : closedFor(kindName[kind], closed[0])}</p>}
-    <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={planned ? max < 365 && <p className="small soft">Your plan covers up to {dayCount(max)} at a time.</p>
+    <Setup reddit={reddit} onReddit={setReddit} days={days} max={max} onDays={setDays} note={planned ? max < 365 && <p className="small soft">Your {max === trialDays ? 'trial' : 'plan'} covers up to {dayCount(max)} at a time.</p>
       : !pick && days > 30 && <p className="small soft">The monthly plan covers up to 30 days at a time, so you’d need a longer plan{days > 180 && '. Six months covers up to 180'}.</p>} />
-    <form className="stack" action={pay} onSubmit={(e) => { if (!keep()) e.preventDefault(); else if (!pick) { e.preventDefault(); router.push(then) } }}>
-      {pick && <PickPlan plan={plan} days={days} onPlan={setChosen} />}
+    <form className="stack" action={pay} onSubmit={(e) => { if (!keep()) e.preventDefault(); else if (!pick) { e.preventDefault(); router.push(then) }
+      // A longer lockdown than the trial covers: the price page offers both ways to pay.
+      else if (signedIn && trial && days > trialDays) { e.preventDefault(); router.push(planPath(plan)) } }}>
+      {pick && <PickPlan plan={plan} days={days} customer={customer} onPlan={setChosen} />}
       <div className="stack tight"><Problem>{error || answer.error}</Problem>
-        <div><button className="btn" disabled={busy}>{busy ? 'One moment…' : error ? 'Continue without saving' : !pick ? 'Continue' : signedIn ? 'Continue to payment' : 'Continue to sign up'}</button></div>
-        {pick && !signedIn && <p className="small soft">You create an account and confirm your email, then pay with Stripe.</p>}</div>
+        <div><button className="btn" disabled={busy}>{busy ? 'One moment…' : error ? 'Continue without saving' : !pick ? 'Continue' : signedIn ? trial ? days > trialDays ? 'Continue' : 'Start my free trial' : 'Continue to payment' : 'Continue to sign up'}</button></div>
+        {pick && !signedIn && <p className="small soft">You create an account and confirm your email, then {trial ? 'start your trial' : 'pay'} with Stripe.</p>}</div>
     </form>
   </div>
 }
