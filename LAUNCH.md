@@ -29,7 +29,7 @@ The owner chose to use the existing Stripe account, Astroveda. On December 25, 2
 - [x] **Owner:** save the live key in Vercel as `STRIPE_SECRET_KEY`, for Production only. Redeploy.
 - [ ] **Owner:** turn off Astroveda's webhook if that site is closed. It gets DETOXX customers' purchase events too.
 - [ ] **Owner:** get Stripe's approval in writing. Its rules [restrict adult content](https://stripe.com/legal/restricted-businesses) and do not mention tools for blocking it.
-- [ ] **Owner, before the free trial goes live:** in Stripe, under Settings, Billing, Subscriptions and emails, turn on the reminder for trials that are ending. [Card networks require it](https://docs.stripe.com/billing/subscriptions/trials/manage-trial-compliance).
+- [ ] **Owner, now that the free trial is live:** in Stripe, under Settings, Billing, Subscriptions and emails, turn on the reminder for trials that are ending. [Card networks require it](https://docs.stripe.com/billing/subscriptions/trials/manage-trial-compliance).
 - [ ] Buy one plan with a real card, check that access arrives, cancel and refund. Checkout only opens together with lockdowns, so this comes right after someone joins the support desk.
 
 ## 6. Support and safety
