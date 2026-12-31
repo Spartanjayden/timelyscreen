@@ -6,7 +6,7 @@ import { after } from 'next/server'
 import { api, currentUser, offers } from './api'
 import { safePath } from './format'
 import { tell, visitor } from './meta'
-import { lookupKey, planIn, planPath, plans } from './plans'
+import { lookupKey, planIn, planPath, plans, trialDays, trialFor } from './plans'
 import { brand } from './brand'
 import { siteUrl } from './site'
 import { isSocial, mustAgree } from './social'
@@ -203,6 +203,7 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
   const db = await supabase()
   const { data: ids, error } = await db.rpc('ts_billing_ids')
   if (error) return { error: 'We could not check your current plan. Please try again.' }
+  const trial = trialFor(plan, !!ids?.customer) && form.get('now') !== 'yes'
   let url: string | null = null
   const who = await visitor()
   try {
@@ -221,7 +222,7 @@ export async function checkout(_: FormState, form: FormData): Promise<FormState>
         // The webhook reports the purchase, and only if these say that the visitor allowed it.
         metadata: { ...metadata, ...(who && { ads: 'yes', plan: plan.id, ...who }) },
         ...(ids?.customer ? { customer: ids.customer } : { customer_email: user.email }),
-        ...(plan.months ? { subscription_data: { metadata } } : { payment_intent_data: { metadata }, ...(!ids?.customer && { customer_creation: 'always' as const }) }),
+        ...(plan.months ? { subscription_data: { metadata, ...(trial && { trial_period_days: trialDays }) } } : { payment_intent_data: { metadata }, ...(!ids?.customer && { customer_creation: 'always' as const }) }),
         // The Stripe account belongs to another business, so say here whose checkout this is.
         branding_settings: { display_name: brand.name, button_color: '#ff3b1d' },
         success_url: siteUrl() + '/dashboard?checkout=done',

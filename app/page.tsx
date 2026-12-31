@@ -4,8 +4,11 @@ import { Ads } from '@/components/ads'
 import { Cta } from '@/components/cta'
 import { listed } from '@/components/describe'
 import { X } from '@/components/logo'
+import { Later } from '@/components/later'
+import { Peek } from '@/components/peek'
 import { Plans } from '@/components/plans'
 import { Questions } from '@/components/questions'
+import { Reviews } from '@/components/reviews'
 import { Show } from '@/components/show'
 import { Sticky } from '@/components/sticky'
 import { Stroke } from '@/components/strike'
@@ -14,7 +17,7 @@ import { brand } from '@/lib/brand'
 import { homeFaq } from '@/lib/faq'
 import { heroes, heroFor } from '@/lib/hero'
 import { pixelId } from '@/lib/meta'
-import { dollars, plans } from '@/lib/plans'
+import { dollars, plans, trialDays } from '@/lib/plans'
 import { page } from '@/lib/seo'
 import { siteUrl } from '@/lib/site'
 import { billingOpen } from '@/lib/stripe'
@@ -45,8 +48,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <h1>{heroes[heroFor(utm_content)].map(([text, wide, size = 1]) => <span key={text} style={{ fontStretch: wide + '%', fontSize: size + 'em' }}>{line(text)} </span>)}</h1>
           <p className="lead">It’s easy to turn off a blocker when you know the passcode. {brand.name} holds yours for you.</p>
           <Cta at="hero" />
-          {billingOpen() && open ? <p className="from"><b>From {cost},</b> billed annually at US{dollars(annual.cents)}.</p> : <p className="from">Not on sale yet. You can <a href="/demo">try the demo</a>.</p>}
-          <ul className="ticks"><li>24/7 protection</li><li>Nothing to install</li><li>7-day refund</li></ul>
+          {billingOpen() && open ? <p className="from"><b>Free for {trialDays} days.</b> Then from {cost}, billed annually at US{dollars(annual.cents)}.</p> : <p className="from">Not on sale yet. You can <a href="/demo">try the demo</a>.</p>}
+          <ul className="ticks"><li>24/7 protection</li><li>Nothing to install</li><li>Cancel any time</li></ul>
           <p className="works">{works ? `Works on ${works}.` : 'New lockdowns aren’t open yet.'}</p>
         </div>
         <Show />
@@ -67,6 +70,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           <li><h3>Follow the setup</h3><p>We guide you through your iPhone’s settings, and a voice helps you set a random passcode.</p></li>
           <li><h3>Leave the passcode with us</h3><p>You get it back on the date you chose.</p></li>
         </ol>
+        <Peek />
         <div className="stack"><h3>Before you start</h3>
           <dl className="facts">
             <dt>Time</dt><dd>About half an hour, once.</dd>
@@ -78,6 +82,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
           </dl>
           <p><a href="/demo">See every step, or try the voice</a></p></div>
       </div></section>
+
+      <Reviews />
 
       <section className="know" id="trust" aria-labelledby="know-h"><div className="wrap">
         <div className="stack"><h2 id="know-h">Your browsing stays private.</h2>
@@ -103,7 +109,8 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ d
         <h2 id="end-h"><span>Decide at 1 PM.</span> <span>Stick to it</span> <span>at 1 AM.</span></h2>
         <p className="lead">Make the decision now, while you’re thinking clearly.</p>
         <Cta at="end" />
-        <p className="small">Full refund within 7 days of your first payment.</p>
+        {billingOpen() && open && <p className="small">Free for {trialDays} days, then your plan renews until you cancel.</p>}
+        <Later />
       </div></section>
       <Ads page="/" />
       <Sticky clear=".home [data-cta]:not([data-cta=sticky]), .home .tier .btn, footer" />

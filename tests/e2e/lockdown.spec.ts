@@ -63,7 +63,7 @@ const setUp = async (page: Page) => {
 test('a version that is not open says so, next to one that is', async ({ page }) => {
   await page.goto('/pricing')
   await expect(page.getByText('iPhone with iOS 27. Check your version')).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Choose / }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Try / }).first()).toBeVisible()
   await member(page); await page.goto('/devices/new')
   await expect(page.getByText('Not available yet.')).toHaveCount(0)
   await page.getByText('26', { exact: true }).click()
@@ -206,19 +206,20 @@ test('keeping going stops where the saved file opens', async ({ page }) => {
 test('the setup screen ends with a plan, which survives opening the email in another browser, and leads to payment', async ({ page, browser }) => {
   const email = address(), button = page.getByRole('button', { name: /^Continue/ }), radio = (name: RegExp) => page.getByRole('radio', { name })
   await page.goto('/start')
-  await expect(radio(/^Annual, US\$10 a month/)).toBeChecked(); await expect(page.getByText('Billed US$120 every year.')).toBeVisible(); await expect(page.getByText('You can get a full refund within 7 days')).toBeVisible()
+  await expect(radio(/^Annual, US\$10 a month/)).toBeChecked(); await expect(page.getByText('Free for 7 days, then US$120 every year.')).toBeVisible(); await expect(page.getByText('You can get a full refund within 7 days')).toBeVisible()
   await inspect(page, 'start-plans')
   // A length the plan can't cover is never sold.
   await radio(/^Monthly, US\$20 a month/).check(); await page.getByRole('button', { name: '60 days', exact: true }).click()
   await expect(radio(/^Monthly/)).toBeDisabled(); await expect(radio(/^Annual/)).toBeChecked(); await expect(page.getByText('it can’t cover 60 days')).toBeVisible()
+  await expect(page.getByText('The free trial covers a lockdown of up to 7 days. To start with 60 days, choose “Pay today instead”')).toBeVisible()
   await page.getByRole('button', { name: '7 days', exact: true }).click(); await expect(radio(/^Monthly/)).toBeChecked()
   // Nor is anything for a device we don't support.
   await page.locator('label', { hasText: /^iPad$/ }).click(); await expect(radio(/^Monthly/)).toHaveCount(0); await expect(button).toHaveText('Continue')
   await page.locator('label', { hasText: /^iPhone$/ }).click(); await page.getByRole('slider').fill('8'); await expect(button).toHaveText('Continue to sign up'); await button.click()
-  await expect(page).toHaveURL('/signup?next=' + encodeURIComponent('/pricing?plan=monthly')); await expect(page.getByText('You pay after you confirm your email.')).toBeVisible(); await expect(page.getByText('Monthly, US$20 a month.')).toBeVisible()
+  await expect(page).toHaveURL('/signup?next=' + encodeURIComponent('/pricing?plan=monthly')); await expect(page.getByText('Your trial starts after you confirm your email.')).toBeVisible(); await expect(page.getByText('Monthly, US$20 a month.')).toBeVisible()
   await inspect(page, 'signup-plan')
   await page.getByRole('link', { name: 'Change it' }).click(); await expect(page.locator('.bigdays')).toHaveText('8 days')
-  await radio(/^Monthly/).check(); await button.click(); await expect(page.getByText('You pay after you confirm your email.')).toBeVisible()
+  await radio(/^Monthly/).check(); await button.click(); await expect(page.getByText('Your trial starts after you confirm your email.')).toBeVisible()
   await page.getByLabel('Email').fill(email); await page.getByLabel('Password', { exact: true }).fill(password)
   await page.getByRole('checkbox', { name: /I am an adult/ }).check(); await page.getByRole('button', { name: 'Create account' }).click()
   await expect(page.getByRole('heading', { name: 'Check your email' })).toBeVisible()
@@ -227,15 +228,17 @@ test('the setup screen ends with a plan, which survives opening the email in ano
   await expect(other.getByRole('heading', { name: 'Your plan' })).toBeVisible(); await inspect(other, 'pricing-chosen')
   expect((await db.query('select raw_user_meta_data d from auth.users where email = $1', [email])).rows[0].d.plan ?? null).toBeNull()
   // Someone signed in without a plan goes straight from the setup screen to payment.
-  await other.goto('/start'); await expect(other.getByRole('button', { name: 'Continue to payment' })).toBeVisible()
-  await other.goto('/pricing?plan=monthly'); await other.getByRole('button', { name: 'Continue to payment' }).click()
-  await other.getByRole('link', { name: 'Pay' }).click(); await expect(other.getByText('Your plan is ready')).toBeVisible()
+  await other.goto('/start'); await expect(other.getByRole('button', { name: 'Start my free trial' })).toBeVisible()
+  // Someone who wants longer than the trial covers can pay on the first day.
+  await other.getByRole('button', { name: '30 days', exact: true }).click(); await other.getByRole('radio', { name: /^Monthly/ }).check(); await other.getByRole('button', { name: 'Continue', exact: true }).click()
+  await expect(other).toHaveURL('/pricing?plan=monthly'); await other.getByRole('button', { name: 'Pay today instead' }).click()
+  await other.getByRole('link', { name: 'Pay', exact: true }).click(); await expect(other.getByText('Your plan is ready')).toBeVisible()
   await other.goto('/start'); await expect(other.getByRole('radio', { name: /^Annual/ })).toHaveCount(0); await expect(other.getByText('Your plan covers up to 30 days')).toBeVisible()
   await other.context().close()
 })
 test('someone signed in without a plan pays from the setup screen, and the setup is still there after', async ({ page }) => {
   await member(page, null); await page.goto('/start'); await page.getByRole('checkbox', { name: /^Reddit/ }).check()
-  await page.getByRole('button', { name: 'Continue to payment' }).click(); await page.getByRole('link', { name: 'Pay' }).click()
+  await page.getByRole('button', { name: 'Start my free trial' }).click(); await page.getByRole('link', { name: 'Pay', exact: true }).click()
   await page.getByRole('link', { name: 'Add your first device' }).click()
   await page.getByLabel(/^Name/).fill('My iPhone'); await page.getByRole('button', { name: 'Continue' }).click()
   await expect(page.getByRole('heading', { name: 'Check your lockdown' })).toBeVisible(); await expect(page.getByText(/Porn and adult websites, Reddit/)).toBeVisible()
@@ -244,7 +247,7 @@ test('the first screen of a phone says what it is, what it costs and what to pre
   await context.route('http://localhost:3100/**', (r) => r.continue({ headers: { ...r.request().headers(), 'x-vercel-ip-country': 'CA', 'x-vercel-ip-country-region': 'ON' } }))
   await context.route('https://connect.facebook.net/**', (r) => r.fulfill({ body: '' }))
   await page.setViewportSize({ width: 393, height: 660 }); await page.goto('/')
-  const notice = page.getByRole('complementary', { name: 'Ad measurement' }), price = page.getByText('From US$10/month, billed annually at US$120.')
+  const notice = page.getByRole('complementary', { name: 'Ad measurement' }), price = page.getByText('Free for 7 days. Then from US$10/month, billed annually at US$120.')
   await expect(page.getByText('Porn blocker for iPhone', { exact: true })).toBeInViewport()
   await page.screenshot({ path: 'test-results/first-393.png' })
   const top = async () => (await notice.boundingBox())!.y, end = async (l: Locator) => { const b = (await l.boundingBox())!; return b.y + b.height }

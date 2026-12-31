@@ -18,7 +18,7 @@ const account = async (email: string) => (await db.query('select raw_user_meta_d
 
 test('a new person can join with Google, says they are an adult, and keeps the plan they chose', async ({ page }) => {
   const email = address(); await answer(page, email)
-  await page.goto('/pricing'); await page.getByRole('button', { name: 'Choose monthly' }).click()
+  await page.goto('/pricing'); await page.getByRole('button', { name: 'Try monthly free' }).click()
   await page.getByRole('button', { name: 'Continue with Google' }).click()
   await expect(page.getByRole('heading', { name: 'Finish creating your account' })).toBeVisible()
   await expect(page.getByText(email)).toBeVisible()

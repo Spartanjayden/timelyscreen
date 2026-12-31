@@ -21,6 +21,8 @@ Only what META_AD_READINESS.md lists: visit, price page, sign-up, confirmed, che
 ## 3. Vercel Web Analytics: how many people came
 Added on December 26, 2026, at the owner's request. Page views, visitors, where they came from, country and device, on public pages only. No cookies. We send the page address without anything after “?”, so no ad labels, email or token goes. It does not run on sign-in, help, account or device pages (`components/count.tsx`). Adding any event about setup, blocks or lockdowns needs the owner's approval.
 
+Labels an ad adds to the homepage link, other than `utm_…` and `fbclid`, are dropped from the address once it opens. Before that, they left the next page uncounted.
+
 Arrivals from one of those pages are left out too, so page views run slightly low. On the free Vercel plan the monthly number of events is limited.
 
 ## What to compare

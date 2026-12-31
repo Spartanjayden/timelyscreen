@@ -22,10 +22,11 @@ export const faq: { q: string; a: string; topic: Topic; link?: [string, string] 
   { topic: 'setup', q: 'Can I use it on more than one device?', a: 'Yes. Each device needs its own setup and its own second Apple Account.' },
   { topic: 'setup', q: 'Do you ask for my Apple password?', a: 'Never for your everyday account. We keep only the password we make for your second one, encrypted, until your date.', link: ['/security#account', 'How we handle it'] },
   { topic: 'setup', q: 'Can DETOXX see my browsing history?', a: 'No. We have no software on your phone. We can’t see your screen, your browsing or the sites you try to open. We can’t even see whether the block is on.' },
+  { topic: 'pay', q: 'Is there a free trial?', a: 'Yes, 7 days on your first monthly, six-month or annual plan. You enter a card, and you pay nothing if you cancel before the 7 days end. A lockdown can last up to 7 days during the trial.', link: ['/terms#trial', 'Trial terms'] },
   { topic: 'pay', q: 'Can I get a refund?', a: 'Yes, in full, within 7 days of your first payment. A lockdown that’s already running keeps its date, and you still get your passcode.', link: ['/terms#refunds', 'Refund terms'] },
-  { topic: 'pay', q: 'What happens if I cancel?', a: 'Your plan runs to the end of the time you’ve paid for. A lockdown that’s already running keeps its date, and you still get your passcode then. You don’t need a plan or a payment for that.' },
+  { topic: 'pay', q: 'What happens if I cancel?', a: 'Your plan runs to the end of the time you’ve paid for, or of your free trial. A lockdown that’s already running keeps its date, and you still get your passcode then. You don’t need a plan or a payment for that.' },
   { topic: 'pay', q: 'Does it renew?', a: 'Monthly, six-month and annual plans renew until you cancel in your account. Lifetime is one payment. Prices are in US dollars.' },
 ]
 /** The ones that decide a purchase, in the order people ask them. */
-export const homeFaq = ['Can’t I just turn it off?', 'Why can’t I use Screen Time for free?', 'Does it block every porn website?', 'Can DETOXX see my browsing history?', 'What if I need my passcode early?', 'Why do I need a second Apple Account?', 'Can I still use my other apps?', 'What happens if I cancel?', 'What happens if DETOXX shuts down?']
+export const homeFaq = ['Can’t I just turn it off?', 'Why can’t I use Screen Time for free?', 'Does it block every porn website?', 'Can DETOXX see my browsing history?', 'What if I need my passcode early?', 'Why do I need a second Apple Account?', 'Can I still use my other apps?', 'Is there a free trial?', 'What happens if I cancel?', 'What happens if DETOXX shuts down?']
   .map((q) => faq.find((x) => x.q === q)!)

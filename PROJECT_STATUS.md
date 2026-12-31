@@ -12,6 +12,15 @@ Updated December 29, 2026.
 | Tested on an iPhone | The owner reports that everything passed. The exact versions and Apple's waiting time in round 2 are not written down yet |
 | Open versions | On December 24, 2026 the owner asked to open lockdowns. iOS 27 and 26 are listed. Email works since December 25, 2026. The owner is on the support desk since December 25, 2026, so both are open. iPad and Mac are closed |
 
+## Phase 11: a free trial
+December 30, 2026. **Built, not live.** Needs the owner's approval, the database update first, and Stripe's trial reminder emails (LAUNCH.md).
+- **7 days free** on a first monthly, six-month or annual plan. Stripe takes the card, and charges after 7 days unless they cancel. Once per account. Lifetime has no trial.
+- **Up to 7 days per lockdown during the trial,** enforced by the database (`20261231030000_free_trial.sql`). “Pay today instead” skips the trial for a longer one.
+- **Meta hears nothing about a trial or the payment after it.** `Purchase` is sent only when someone pays at checkout, so Meta will show fewer sales than there are. Reporting trials needs the owner's approval.
+- **Homepage:** three steps from the guide, and a button that opens the phone's share sheet to save the link. We never see an address.
+- **Reviews:** `lib/reviews.ts` is empty, so the section does not show. Only real words, with written permission and a line on how they came to use it.
+- **Counting:** labels an ad adds to the homepage link are dropped once it opens, so the next page is counted.
+
 ## Phase 10: a homepage for ad visitors
 December 29, 2026. **Live.** Not yet tried on a real iPhone. No change to sign-in, passcodes, recovery, the database, prices or billing.
 - **Order:** headline and button, short demo, “Can’t I just turn it off?”, three steps with what to know first, privacy, plans, nine questions, slogan and button.
